@@ -859,6 +859,10 @@
       "stay": "Rester dans le groupe"
     },
     "post": {
+      "reportA11y": "Signaler ou bloquer {{name}}",
+      "reportHint": "Appui long pour signaler ou bloquer",
+      "goneTitle": "Cette publication n’est plus là",
+      "goneText": "Elle a été retirée ou n’est plus visible pour toi.",
       "fallbackTitle": "Publication",
       "comments": "Commentaires",
       "count_one": "{{count}} commentaire",
@@ -1446,11 +1450,18 @@
   },
   "safety": {
     "reasons": {
+      "contenu": "Contenu choquant, haineux ou sexuel",
       "harcelement": "Propos ou gestes déplacés",
       "argent": "Me demande de l’argent",
       "donnees": "Veut mon numéro ou mes réseaux",
       "faux_profil": "Faux profil",
       "autre": "Autre chose"
+    },
+    "community": {
+      "reportText": "Seule l’équipe DALILI lit ton signalement, avec une copie du message. {{name}} n’est pas prévenu·e.",
+      "blockChoiceText": "Vous ne voyez plus vos publications ni vos commentaires.",
+      "blockLine1": "Vous ne voyez plus vos publications ni vos commentaires, dans un sens comme dans l’autre.",
+      "blockLine2": "Plus aucune demande d’appel ne passe entre vous ; celles en cours sont annulées."
     },
     "notSent": "Pas envoyé. Vérifie ta connexion et réessaie.",
     "refused": {
@@ -1484,18 +1495,18 @@
   },
   "blocked": {
     "title": "Personnes bloquées",
-    "intro": "Vous ne vous voyez plus dans le mentorat, et aucune demande ne passe entre vous. Elles ne savent pas que tu les as bloquées.",
+    "intro": "Vous ne vous voyez plus, ni dans le mentorat ni dans la communauté, et aucune demande ne passe entre vous. Elles ne savent pas que tu les as bloquées.",
     "thisPerson": "cette personne",
     "unblockTitle": "Débloquer {{name}} ?",
-    "unblockText": "Vous pourrez de nouveau vous voir et vous envoyer des demandes. Les demandes annulées ne reviennent pas.",
+    "unblockText": "Vous pourrez de nouveau vous voir, lire vos publications et vous envoyer des demandes. Les demandes annulées ne reviennent pas.",
     "keep": "Garder bloqué·e",
     "unblock": "Débloquer",
     "unblockA11y": "Débloquer {{name}}",
     "unblocked": "{{name}} est débloqué·e.",
     "failed": "Pas débloqué. Vérifie ta connexion et réessaie.",
     "loadError": "Impossible de charger la liste. Vérifie ta connexion.",
-    "emptyDemo": "En mode démo, personne n’est bloqué. Avec un compte, tu bloques depuis la fiche d’un mentor ou une demande reçue.",
-    "empty": "Tu n’as bloqué personne. Si un jour quelqu’un te met mal à l’aise, touche le drapeau sur sa fiche ou sa demande.",
+    "emptyDemo": "En mode démo, personne n’est bloqué. Avec un compte, tu bloques depuis la fiche d’un mentor, une demande reçue, une publication ou un commentaire.",
+    "empty": "Tu n’as bloqué personne. Si un jour quelqu’un te met mal à l’aise, touche le drapeau sur sa fiche ou sa demande, ou « … » sur sa publication.",
     "noName": "Sans prénom",
     "mentorSince": "Mentor · bloqué·e le {{date}}",
     "studentSince": "Étudiant·e · bloqué·e le {{date}}"

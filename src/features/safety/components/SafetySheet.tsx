@@ -22,10 +22,12 @@ import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius, type Tone } from '@/theme/tokens';
 import { track } from '@/lib/analytics';
 
-import { SafetyRefused, type ReportReason, type ReportTarget } from '../api';
+import { isContent, SafetyRefused, type ReportReason, type ReportTarget } from '../api';
 import { useBlockUser, useSendReport } from '../hooks';
 
 const REASONS: ReportReason[] = ['harcelement', 'argent', 'donnees', 'faux_profil', 'autre'];
+/** Une publication ou un commentaire : d'abord le contenu lui-même (choquant, haineux ou sexuel). */
+const CONTENT_REASONS: ReportReason[] = ['contenu', ...REASONS];
 
 type Step = 'choose' | 'report' | 'block';
 
@@ -33,6 +35,7 @@ type Step = 'choose' | 'report' | 'block';
  * « Un souci avec … ? » : signaler à l'équipe (un motif, un mot, obligatoire pour « Autre chose »)
  * ou bloquer (après confirmation). Les numéros d'urgence restent à portée de main.
  * La personne n'est jamais prévenue. `onBlocked` : par exemple quitter une fiche qui va disparaître.
+ * Depuis une publication ou un commentaire, les motifs et les explications parlent du contenu.
  */
 export function SafetySheet({
   visible,
@@ -57,6 +60,8 @@ export function SafetySheet({
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [comment, setComment] = useState('');
   const ready = !!target && !!reason && (reason !== 'autre' || comment.trim().length > 0);
+  const content = !!target && isContent(target);
+  const reasons = content ? CONTENT_REASONS : REASONS;
   const failed = (e: Error) => toast(e instanceof SafetyRefused ? t(`safety.refused.${e.kind}`) : t('safety.notSent'), 'info');
 
   const report = () => {
@@ -114,7 +119,7 @@ export function SafetySheet({
             icon={Ban}
             tone="red"
             title={t('safety.blockChoice', { name })}
-            text={t('safety.blockChoiceText')}
+            text={content ? t('safety.community.blockChoiceText') : t('safety.blockChoiceText')}
             onPress={() => setStep('block')}
           />
           <Danger onClose={onClose} />
@@ -124,11 +129,11 @@ export function SafetySheet({
           <View style={{ gap: 4 }}>
             <Text variant="h2">{t('safety.reportTitle', { name })}</Text>
             <Text variant="small" color={c.subtle}>
-              {t('safety.reportText', { name })}
+              {content ? t('safety.community.reportText', { name }) : t('safety.reportText', { name })}
             </Text>
           </View>
           <View style={styles.reasons} accessibilityRole="radiogroup">
-            {REASONS.map((r) => (
+            {reasons.map((r) => (
               <PressableScale
                 key={r}
                 haptic="select"
@@ -154,7 +159,11 @@ export function SafetySheet({
         <Animated.View key="block" entering={rise()} style={styles.body}>
           <Text variant="h2">{t('safety.blockTitle', { name })}</Text>
           <View style={{ gap: 8 }}>
-            {[t('safety.blockLine1'), t('safety.blockLine2'), t('safety.blockLine3', { name })].map((line) => (
+            {[
+              content ? t('safety.community.blockLine1') : t('safety.blockLine1'),
+              content ? t('safety.community.blockLine2') : t('safety.blockLine2'),
+              t('safety.blockLine3', { name }),
+            ].map((line) => (
               <View key={line} style={styles.line}>
                 <View style={styles.dot} />
                 <Text variant="small" color={c.subtle} style={{ flex: 1 }}>

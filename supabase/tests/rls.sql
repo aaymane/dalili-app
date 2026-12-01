@@ -1375,6 +1375,73 @@ delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select tests.must_count('compte effacé : plus aucune version gardée', 'select * from public.message_history', 0);
 rollback;
 
+-- ───────────── communauté : signaler un contenu, bloquer son auteur (règle 1.2 d'Apple) ─────────────
+begin;
+update public.profiles set first_name = 'Aymen', last_name = 'Amri' where id = '00000000-0000-0000-0000-00000000000a';
+update public.profiles set first_name = 'Salma', last_name = 'Bennani' where id = '00000000-0000-0000-0000-00000000000b';
+insert into public.group_members (group_id, user_id) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a'),
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000b');
+insert into public.posts (id, group_id, author_id, body) values
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a', 'Message choquant'),
+  ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000b', 'Qui vient samedi ?');
+insert into public.comments (id, post_id, author_id, body) values
+  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-00000000000a', 'Commentaire choquant');
+
+set local role anon;
+select tests.must_fail('anon signale une publication', $q$select public.report_content('contenu', null, '00000000-0000-0000-0000-0000000000e1')$q$);
+select tests.must_fail('anon bloque un auteur', $q$select public.block_author('00000000-0000-0000-0000-0000000000e1')$q$);
+reset role;
+
+set local role authenticated;
+-- C n'est pas membre du groupe : il ne peut ni signaler ni bloquer ce qu'il ne voit pas.
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select tests.must_fail('C, hors du groupe, signale une publication', $q$select public.report_content('contenu', null, '00000000-0000-0000-0000-0000000000e1')$q$);
+select tests.must_fail('C, hors du groupe, bloque son auteur', $q$select public.block_author('00000000-0000-0000-0000-0000000000e1')$q$);
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.must_count('B signale la publication de A', $q$select 1 where public.report_content('contenu', '  Insultant  ', '00000000-0000-0000-0000-0000000000e1') = 'sent'$q$, 1);
+select tests.must_count('… puis un commentaire de A : déjà entre les mains de l''équipe',
+  $q$select 1 where public.report_content('harcelement', null, null, '00000000-0000-0000-0000-0000000000f1') = 'already'$q$, 1);
+select tests.must_fail('B signale sa propre publication', $q$select public.report_content('autre', 'test', '00000000-0000-0000-0000-0000000000e2')$q$);
+select tests.must_fail('B invente un motif', $q$select public.report_content('pirate', null, '00000000-0000-0000-0000-0000000000e1')$q$);
+select tests.must_fail('B lit les signalements', 'select * from public.mentorat_reports');
+reset role;
+select tests.must_count('le signalement garde la publication, l''auteur, le motif, le mot et une copie du texte',
+  $q$select * from public.mentorat_reports where post_id = '00000000-0000-0000-0000-0000000000e1' and reported_id = '00000000-0000-0000-0000-00000000000a'
+     and reporter_role = 'student' and reason = 'contenu' and comment = 'Insultant' and content_excerpt = 'Message choquant'$q$, 1);
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.must_count('avant : B voit les deux publications', 'select * from public.posts_with_author', 2);
+select tests.must_fail('B se bloque lui-même', $q$select public.block_author('00000000-0000-0000-0000-0000000000e2')$q$);
+select public.block_author(null, '00000000-0000-0000-0000-0000000000f1');
+select tests.must_count('B ne voit plus la publication de A', 'select * from public.posts_with_author', 1);
+select tests.must_count('… ni le commentaire de A sous sa propre publication', 'select * from public.comments_with_author', 0);
+select tests.must_count('… ni dans le fil', $q$select * from public.posts_with_author where json_array_length(comments) > 0$q$, 0);
+select tests.must_fail('B commente la publication de A', $q$insert into public.comments (post_id, body) values ('00000000-0000-0000-0000-0000000000e1', 'Toujours là ?')$q$);
+select tests.must_fail('B aime la publication de A', $q$insert into public.post_likes (post_id, user_id) values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-00000000000b')$q$);
+select tests.must_count('B retrouve A dans ses personnes bloquées', $q$select * from public.my_blocks() where name = 'Aymen A.'$q$, 1);
+
+-- Dans les deux sens : A ne voit plus B non plus.
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select tests.must_count('A ne voit plus la publication de B', $q$select * from public.posts_with_author where author_name = 'Salma B.'$q$, 0);
+select tests.must_fail('A commente la publication de B', $q$insert into public.comments (post_id, body) values ('00000000-0000-0000-0000-0000000000e2', 'Coucou')$q$);
+select tests.must_count('A ne voit pas qui l''a bloqué', 'select * from public.my_blocks()', 0);
+
+-- B débloque : tout revient.
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select public.unblock_user(id) from public.my_blocks();
+select tests.must_count('débloqué : B revoit les deux publications', 'select * from public.posts_with_author', 2);
+select tests.must_count('… et le commentaire de A', 'select * from public.comments_with_author', 1);
+reset role;
+
+-- A efface sa publication : le signalement reste, avec la copie du texte.
+delete from public.posts where id = '00000000-0000-0000-0000-0000000000e1';
+select tests.must_count('publication effacée : le signalement garde la copie du texte',
+  $q$select * from public.mentorat_reports where post_id is null and content_excerpt = 'Message choquant'$q$, 1);
+rollback;
+
 -- ───────────── serveur du site (clé service) ─────────────
 begin;
 set local role service_role;

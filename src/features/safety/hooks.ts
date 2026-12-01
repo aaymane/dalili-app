@@ -4,13 +4,15 @@ import { blockUser, fetchMyBlocks, sendReport, unblockUser, type Block, type Rep
 
 const BLOCKS = ['safety', 'blocks'] as const;
 
-/** Un blocage change ce que tu vois : la liste des mentors, tes demandes, celles que tu reçois. */
+/** Un blocage change ce que tu vois : la liste des mentors, tes demandes, celles que tu reçois, le fil, les commentaires. */
 const refreshAfterBlock = (qc: QueryClient) =>
   Promise.all([
     qc.invalidateQueries({ queryKey: BLOCKS }),
     qc.invalidateQueries({ queryKey: ['mentors'] }),
     qc.invalidateQueries({ queryKey: ['bookings', 'mine'] }),
     qc.invalidateQueries({ queryKey: ['mentor', 'requests'] }),
+    qc.invalidateQueries({ queryKey: ['posts'] }),
+    qc.invalidateQueries({ queryKey: ['comments'] }),
   ]);
 
 export function useSendReport() {

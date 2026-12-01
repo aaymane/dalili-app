@@ -1,15 +1,26 @@
 /**
- * Signaler ou bloquer une personne du mentorat : un étudiant et son mentor, dans un sens ou dans l'autre.
- * La base retrouve elle-même la personne et vérifie le lien (voir supabase/migrations/20261028120000_signalements_mentorat.sql
- * et 20261028150000_blocages_mentorat.sql). Seuls les fondateurs lisent les signalements ; personne ne lit les blocages.
- * Sans Supabase ou sans session (mode démo) : rien n'est envoyé.
+ * Signaler ou bloquer une personne : dans le mentorat (un étudiant et son mentor, dans un sens ou dans l'autre) et dans
+ * la communauté (l'auteur d'une publication ou d'un commentaire). La base retrouve elle-même la personne et vérifie le
+ * lien (supabase/migrations/20261028120000_signalements_mentorat.sql, 20261028150000_blocages_mentorat.sql,
+ * 20261201180000_signaler_bloquer_communaute.sql). Seuls les fondateurs lisent les signalements ; personne ne lit les
+ * blocages. Un blocage vaut partout. Sans Supabase ou sans session (mode démo) : rien n'est envoyé.
  */
 import { supabase } from '@/lib/supabase';
 
-export type ReportReason = 'harcelement' | 'argent' | 'donnees' | 'faux_profil' | 'autre';
+/** `contenu` (choquant, haineux ou sexuel) ne sert qu'aux publications et aux commentaires. */
+export type ReportReason = 'contenu' | 'harcelement' | 'argent' | 'donnees' | 'faux_profil' | 'autre';
 
-/** Depuis la fiche d'un mentor (`mentorId`), ou depuis une demande entre vous deux (`bookingId`). Sert aussi à bloquer. */
-export type ReportTarget = { mentorId: string; bookingId?: undefined } | { bookingId: string; mentorId?: undefined };
+type TargetKey = 'mentorId' | 'bookingId' | 'postId' | 'commentId';
+type Only<K extends TargetKey> = { [P in K]: string } & { [P in Exclude<TargetKey, K>]?: undefined };
+
+/**
+ * D'où on signale ou bloque. Mentorat : la fiche d'un mentor (`mentorId`) ou une demande entre vous deux (`bookingId`).
+ * Communauté : une publication (`postId`) ou un commentaire (`commentId`), dont on vise l'auteur.
+ */
+export type ReportTarget = Only<'mentorId'> | Only<'bookingId'> | Only<'postId'> | Only<'commentId'>;
+
+/** La cible est un contenu de la communauté (publication ou commentaire). */
+export const isContent = (target: ReportTarget) => !!(target.postId || target.commentId);
 
 /** `already` : ton signalement précédent sur cette personne est encore entre les mains de l'équipe. */
 export type ReportResult = 'sent' | 'already' | 'demo';
@@ -35,6 +46,16 @@ async function online() {
 export async function sendReport(target: ReportTarget, reason: ReportReason, comment: string): Promise<ReportResult> {
   const db = await online();
   if (!db) return 'demo';
+  if (isContent(target)) {
+    const { data, error } = await db.rpc('report_content', {
+      p_reason: reason,
+      p_comment: comment.trim() || null,
+      p_post_id: target.postId ?? null,
+      p_comment_id: target.commentId ?? null,
+    });
+    if (error) throw refused(error);
+    return data === 'already' ? 'already' : 'sent';
+  }
   const { data, error } = await db.rpc('report_user', {
     p_reason: reason,
     p_comment: comment.trim() || null,
@@ -45,11 +66,16 @@ export async function sendReport(target: ReportTarget, reason: ReportReason, com
   return data === 'already' ? 'already' : 'sent';
 }
 
-/** Bloquer : vous ne vous voyez plus, plus aucune demande ne passe, celles en cours sont annulées. */
+/**
+ * Bloquer : vous ne vous voyez plus (fiche, demandes, publications, commentaires), plus aucune demande ne passe,
+ * celles en cours sont annulées.
+ */
 export async function blockUser(target: ReportTarget): Promise<'blocked' | 'demo'> {
   const db = await online();
   if (!db) return 'demo';
-  const { error } = await db.rpc('block_user', { p_mentor_id: target.mentorId ?? null, p_booking_id: target.bookingId ?? null });
+  const { error } = isContent(target)
+    ? await db.rpc('block_author', { p_post_id: target.postId ?? null, p_comment_id: target.commentId ?? null })
+    : await db.rpc('block_user', { p_mentor_id: target.mentorId ?? null, p_booking_id: target.bookingId ?? null });
   if (error) throw refused(error);
   return 'blocked';
 }

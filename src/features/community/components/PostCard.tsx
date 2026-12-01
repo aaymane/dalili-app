@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Heart, MessageCircle, Share2 } from 'lucide-react-native';
+import { Heart, MessageCircle, MoreHorizontal, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
@@ -11,6 +11,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useDeletePost, useEditPost, useToggleLike, type PostWithState } from '@/data/hooks';
+import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useT } from '@/i18n';
 import { timeAgo } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -21,6 +22,7 @@ import { radius } from '@/theme/tokens';
  * Un post du fil. `onOpen` : ouvrir la publication et tous ses commentaires (sur la carte, les 2 derniers).
  * `hideComments` : sur l'écran du post, qui les affiche lui-même.
  * La tienne : appui long (en-tête, texte ou photo) pour la modifier ou la supprimer ; `onDeleted` après la suppression.
+ * Celle d'un autre : « … » ou appui long pour la signaler ou bloquer son auteur ; `onAuthorBlocked` après le blocage.
  */
 export function PostCard({
   p,
@@ -28,12 +30,14 @@ export function PostCard({
   onOpen,
   hideComments,
   onDeleted,
+  onAuthorBlocked,
 }: {
   p: PostWithState;
   city?: string;
   onOpen?: () => void;
   hideComments?: boolean;
   onDeleted?: () => void;
+  onAuthorBlocked?: () => void;
 }) {
   const { c: colors } = useTheme();
   const t = useT();
@@ -43,6 +47,7 @@ export function PostCard({
   const heart = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const [viewing, setViewing] = useState(false);
   const [menu, setMenu] = useState<OwnContent | null>(null);
+  const [safety, setSafety] = useState(false);
   const editPost = useEditPost(p.groupId);
   const deletePost = useDeletePost(p.groupId);
   const hasText = p.body.trim().length > 0;
@@ -59,7 +64,15 @@ export function PostCard({
         });
       }
     : undefined;
-  const ownHint = openMenu ? t('own.hint') : undefined;
+  // La publication d'un autre : la signaler ou bloquer son auteur (exigé par Apple, règle 1.2).
+  const openSafety = p.mine
+    ? undefined
+    : () => {
+        haptics.select();
+        setSafety(true);
+      };
+  const longPress = openMenu ?? openSafety;
+  const ownHint = openMenu ? t('own.hint') : t('community.post.reportHint');
   const header = (
     <>
       <Avatar name={p.author} size={40} color={p.authorColor} uri={p.authorAvatarUrl} cacheKey={p.authorAvatarPath} />
@@ -71,6 +84,11 @@ export function PostCard({
           {p.editedAt ? ` · ${t('own.edited')}` : ''}
         </Text>
       </View>
+      {openSafety ? (
+        <PressableScale onPress={openSafety} hitSlop={10} style={styles.dots} accessibilityRole="button" accessibilityLabel={t('community.post.reportA11y', { name: p.author })}>
+          <MoreHorizontal size={20} color={colors.muted} />
+        </PressableScale>
+      ) : null}
     </>
   );
   return (
@@ -82,10 +100,10 @@ export function PostCard({
       ) : (
         <View style={styles.header}>{header}</View>
       )}
-      {!hasText ? null : onOpen || openMenu ? (
+      {!hasText ? null : onOpen || longPress ? (
         <PressableScale
           onPress={onOpen}
-          onLongPress={openMenu}
+          onLongPress={longPress}
           delayLongPress={350}
           scaleTo={0.99}
           haptic={false}
@@ -101,7 +119,7 @@ export function PostCard({
         // La photo de la publication : carrée dans le fil, en entier quand on la touche.
         <PressableScale
           onPress={() => setViewing(true)}
-          onLongPress={openMenu}
+          onLongPress={longPress}
           delayLongPress={350}
           scaleTo={0.99}
           style={styles.photo}
@@ -182,7 +200,9 @@ export function PostCard({
             onDeleted?.();
           }}
         />
-      ) : null}
+      ) : (
+        <SafetySheet visible={safety} onClose={() => setSafety(false)} target={{ postId: p.id }} name={p.author} onBlocked={onAuthorBlocked} />
+      )}
     </View>
   );
 }
@@ -194,5 +214,6 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 18, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 12 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   more: { minHeight: 36, justifyContent: 'center' },
+  dots: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginEnd: -6 },
   comment: { flexDirection: 'row', gap: 8, padding: 10, borderRadius: radius.md, backgroundColor: c.fill },
 }));

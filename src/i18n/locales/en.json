@@ -859,6 +859,10 @@
       "stay": "Stay in the group"
     },
     "post": {
+      "reportA11y": "Report or block {{name}}",
+      "reportHint": "Long press to report or block",
+      "goneTitle": "This post is no longer here",
+      "goneText": "It was removed or is no longer visible to you.",
       "fallbackTitle": "Post",
       "comments": "Comments",
       "count_one": "{{count}} comment",
@@ -1446,11 +1450,18 @@
   },
   "safety": {
     "reasons": {
+      "contenu": "Shocking, hateful or sexual content",
       "harcelement": "Inappropriate words or behaviour",
       "argent": "Asks me for money",
       "donnees": "Wants my number or social media",
       "faux_profil": "Fake profile",
       "autre": "Something else"
+    },
+    "community": {
+      "reportText": "Only the DALILI team reads your report, with a copy of the message. {{name}} isn’t told.",
+      "blockChoiceText": "You no longer see each other’s posts or comments.",
+      "blockLine1": "You no longer see each other’s posts or comments, either way.",
+      "blockLine2": "No call request can go through between you; pending ones are cancelled."
     },
     "notSent": "Not sent. Check your connection and try again.",
     "refused": {
@@ -1484,18 +1495,18 @@
   },
   "blocked": {
     "title": "Blocked people",
-    "intro": "You no longer see each other in mentoring, and no request can pass between you. They don’t know you blocked them.",
+    "intro": "You no longer see each other, in mentoring or in the community, and no request can go through between you. They don’t know you blocked them.",
     "thisPerson": "this person",
     "unblockTitle": "Unblock {{name}}?",
-    "unblockText": "You’ll be able to see each other and send requests again. Cancelled requests don’t come back.",
+    "unblockText": "You’ll be able to see each other again, read each other’s posts and send requests. Cancelled requests don’t come back.",
     "keep": "Keep blocked",
     "unblock": "Unblock",
     "unblockA11y": "Unblock {{name}}",
     "unblocked": "{{name}} is unblocked.",
     "failed": "Not unblocked. Check your connection and try again.",
     "loadError": "Couldn’t load the list. Check your connection.",
-    "emptyDemo": "In demo mode, nobody is blocked. With an account, you block from a mentor’s profile or a request you received.",
-    "empty": "You haven’t blocked anyone. If someone ever makes you uncomfortable, tap the flag on their profile or request.",
+    "emptyDemo": "In demo mode, nobody is blocked. With an account, you block from a mentor’s profile, a request you received, a post or a comment.",
+    "empty": "You haven’t blocked anyone. If someone ever makes you uncomfortable, tap the flag on their profile or request, or “…” on their post.",
     "noName": "No first name",
     "mentorSince": "Mentor · blocked on {{date}}",
     "studentSince": "Student · blocked on {{date}}"

@@ -19,6 +19,7 @@
 > Au 08/11 : toutes les fonctionnalités du MVP sont codées, sauf la règle des mineurs. Ce qui reste avant les premiers vrais étudiants (tests sur iPhone, décisions, réglages) est listé dans `docs/ETAT.md` › « À faire à la fin ».
 
 - [x] **Sécurité du mentorat** : charte et mentors de 18 ans vérifiés (24/10), signaler et bloquer un mentor ou un étudiant (28/10)
+- [x] **Signaler et bloquer dans la communauté** (code du 01/12, exigé par Apple, règle 1.2) : « … » ou appui long sur la publication d'un autre, appui long sur son commentaire → signaler (motif dont « Contenu choquant, haineux ou sexuel », un mot) ou bloquer son auteur (vous ne voyez plus vos publications ni vos commentaires, dans les deux sens ; un blocage vaut partout, mentorat compris). Débloquer dans Profil › Personnes bloquées. Reste : l'admin du site montre la publication en cause (aujourd'hui : motif, personnes, mot ; le texte est gardé en base)
 - [ ] **Mineurs** : règle A, B ou C à choisir par les fondateurs. Le site a déjà le guide « Étudier en France à 17 ans » (01/11)
 
 - [x] **Messagerie mentor ↔ étudiant (temps réel)** : ouverte quand le mentor accepte (29/10)
