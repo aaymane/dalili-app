@@ -58,7 +58,7 @@
 - [x] **Internationalisation FR / العربية / EN** (avec RTL pour l'arabe) : toute l'app, 3 étapes faites le 29/10 — reste la relecture de l'arabe par un arabophone, et les notifications push du site en 3 langues
   > `/fonctionnalite Internationalisation avec expo-localization + i18next : extraire tous les textes en fichiers fr.json/ar.json/en.json, gérer le RTL pour l'arabe (I18nManager), sélecteur de langue dans le Profil.`
 - [x] **Mode sombre** : thème vivant, bascule instantanée, Profil › Apparence (Auto / Clair / Sombre) (29/10)
-- [x] **Guides synchronisés avec dalili.study** (20/10) : l'app lit les guides, le parcours et les chiffres du site (`/api/content/v1`, `src/data/content.ts`). Le site a 77 guides au 08/11 ; l'instantané hors ligne (`assets/content/`, 75 guides, 20/10) est à refaire avec `npm run content:snapshot`
+- [x] **Guides synchronisés avec dalili.study** (20/10) : l'app lit les guides, le parcours et les chiffres du site (`/api/content/v1`, `src/data/content.ts`). Le site a 77 guides au 08/11 ; l'instantané hors ligne (`assets/content/`) a été refait le 01/12 avec 78 guides
 - [ ] **Espace Hôte (V2)** : annonces d'hébergement temporaire, vérification d'identité, réservation
 - [x] **Analytics** (PostHog, serveur européen) : après accord, anonyme, 13 événements, projet UE configuré (29/10)
 - [x] **Tests** : Jest 30 + jest-expo 58 + Testing Library (29/10) ; 73 tests (coffre et PDF des scans, parcours, synchronisation, candidature mentor, agenda du mentor, heure de Paris, créneaux et avis, rendez-vous, présentation des écoles, chiffres, appels, dates, rappels, démo messagerie et sécurité). `npm test`, et `npm run check` = types + lint + tests
