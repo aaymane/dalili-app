@@ -28,7 +28,7 @@
     "minutes": "≈ {{n}} min"
   },
   "roles": {
-    "student": "Étudiant",
+    "student": "Étudiant·e",
     "mentor": "Mentor",
     "host": "Hôte"
   },
@@ -177,7 +177,7 @@
   "auth": {
     "welcomeA": "Bienvenue dans",
     "welcomeB": "ton arrivée.",
-    "tagline": "Mentors, hôtes, IA — tout pour t’aider à poser tes valises en France.",
+    "tagline": "Mentors, IA, communauté — tout pour t’aider à poser tes valises en France.",
     "google": "Continuer avec Google",
     "apple": "Continuer avec Apple",
     "or": "OU",
@@ -326,7 +326,7 @@
       "space": "Construction de ton espace perso",
       "student1": "Sélection de mentors adaptés",
       "student2": "Cartographie de tes démarches",
-      "student3": "Recherche d’hôtes à proximité"
+      "student3": "Recherche de ta communauté"
     },
     "mentor": {
       "cityTitle": "Dans quelle ville\nvis-tu ?",
@@ -659,7 +659,7 @@
     "needs": "Ce qu’il te faut",
     "terms": "Les mots à connaître",
     "action": "Ta seule action maintenant",
-    "officialSite": "Ouvrir le site officiel",
+    "officialSite": "Site officiel",
     "seeHow": "Voir comment faire",
     "fromGuide": "D’après notre guide",
     "readTime": "{{n}} min de lecture",
@@ -1149,6 +1149,9 @@
     "threadError": "Impossible de charger les messages. Vérifie ta connexion.",
     "first": "Écris le premier message à {{name}}.",
     "firstNoName": "Écris le premier message.",
+    "missingTitle": "Cette conversation n’est plus là",
+    "missingText": "Elle n’est plus disponible. Tes autres conversations t’attendent dans Messages.",
+    "missingCta": "Voir mes messages",
     "notSent": "Pas envoyé. Vérifie ta connexion, puis touche la bulle pour renvoyer.",
     "slowDown": "Doucement : attends un peu avant d’envoyer d’autres messages.",
     "notSentA11y": "Pas envoyé. Toucher pour renvoyer",

@@ -154,12 +154,22 @@ export async function notifyServer(event: ServerEvent['event'], id: string) {
   }).catch(() => {});
 }
 
-/** Toucher une alerte ouvre le bon écran, dans le bon rôle (une demande reçue ouvre l'espace Mentor). */
-export function openFromNotification(response: Notifications.NotificationResponse | null) {
+/**
+ * Feuilles natives refermées avant d'ouvrir l'écran d'une alerte : sinon il s'ouvre dessous, invisible.
+ * L'appel vidéo, lui, reste ouvert (l'écran attend derrière, on le retrouve en raccrochant).
+ */
+const SHEETS_TO_CLOSE = [/^\/etape\//, /^\/ecole\/decouvrir/];
+
+/**
+ * Toucher une alerte ouvre le bon écran, dans le bon rôle (une demande reçue ouvre l'espace Mentor).
+ * `path` : l'écran affiché au moment du toucher.
+ */
+export function openFromNotification(response: Notifications.NotificationResponse | null, path?: string) {
   const data = response?.notification.request.content.data as { url?: string; role?: 'student' | 'mentor' } | undefined;
   if (!data?.url) return;
   const { profile, setActiveRole } = useProfile.getState();
   if (data.role && profile.roles.includes(data.role)) setActiveRole(data.role);
+  if (path && SHEETS_TO_CLOSE.some((sheet) => sheet.test(path)) && router.canGoBack()) router.back();
   router.push(data.url as Href);
   Notifications.clearLastNotificationResponse();
 }

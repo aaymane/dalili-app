@@ -94,7 +94,7 @@ export function MentorRow({ m }: { m: Mentor }) {
           <Text variant="h3" numberOfLines={1} style={{ flex: 1 }}>
             {m.firstName} {m.lastName}
           </Text>
-          <ReviewerFaces m={m} size={20} />
+          {/* Pas de visages ici : la ligne est serrée, le nom passe d'abord (ils restent sur la carte et la fiche). */}
           <Rating value={m.rating} />
         </View>
         <Text variant="small" color={c.muted} numberOfLines={1}>

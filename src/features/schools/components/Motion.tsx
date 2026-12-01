@@ -43,7 +43,8 @@ export function CountUp({ value, delay = 0, style, color, variant = 'h1' }: { va
   }, [value, reduced, delay]);
 
   return (
-    <Text variant={variant} color={color} style={[{ fontVariant: ['tabular-nums'] }, style]} accessibilityLabel={value}>
+    // Un chiffre ne se coupe jamais en deux (« 1 / 080 ») : en grand texte, il rétrécit plutôt.
+    <Text variant={variant} color={color} style={[{ fontVariant: ['tabular-nums'] }, style]} accessibilityLabel={value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
       {shown}
     </Text>
   );

@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, FileText, Flag, Image as ImageIcon, ShieldAlert } from 'lucide-react-native';
+import { Camera, FileText, Flag, Image as ImageIcon, MessageCircleOff, ShieldAlert } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
@@ -10,7 +11,9 @@ import { toast } from '@/components/feedback/Toast';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { ChevronLeft } from '@/components/ui/DirIcons';
+import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { MAX_ATTACHMENT_BYTES } from '@/data/media';
@@ -24,6 +27,7 @@ import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { pickPdf, pickPhoto } from '@/lib/pick';
 import { useRoleTheme } from '@/theme';
+import { rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
@@ -42,7 +46,7 @@ export default function Thread() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useRoleTheme();
   const qc = useQueryClient();
-  const { data: c } = useConversation(id);
+  const { data: c, isSuccess: listLoaded, isFetching: listFetching, dataUpdatedAt, errorUpdatedAt, refetch: refetchList } = useConversation(id);
   const thread = useThread(id);
   const send = useSendMessage(id);
   const editMessage = useEditMessage(id);
@@ -57,6 +61,15 @@ export default function Thread() {
   // Ouverture de l'écran : seules les bulles arrivées après montent en douceur.
   const [openedAt] = useState(Date.now);
   const messages = thread.data ?? [];
+  // Absente de la liste : elle vient peut-être de s'ouvrir (on relit une fois), sinon elle n'existe plus
+  // (fermée, bloquée, vieille alerte) et on le dit au lieu d'ouvrir un fil vide.
+  // Hors connexion, la relecture échoue une fois et on n'insiste pas : le champ reste grisé.
+  const unknown = listLoaded && !c;
+  const relisted = dataUpdatedAt >= openedAt;
+  useEffect(() => {
+    if (unknown && !listFetching && !relisted && errorUpdatedAt < openedAt) void refetchList();
+  }, [unknown, listFetching, relisted, errorUpdatedAt, openedAt, refetchList]);
+  const missing = unknown && !listFetching && relisted;
   const name = c ? nameOf(c) : '';
   const first = name.split(' ')[0] || name;
 
@@ -125,6 +138,32 @@ export default function Thread() {
     pendingAttach.current = null;
     if (source) void attach(source);
   };
+
+  if (missing) {
+    return (
+      <Screen
+        top={theme.top}
+        scroll={false}
+        header={
+          <View style={styles.header}>
+            <PressableScale onPress={() => router.back()} style={styles.round} accessibilityLabel={t('common.back')}>
+              <ChevronLeft size={20} color={colors.navy} />
+            </PressableScale>
+          </View>
+        }>
+        <Animated.View entering={rise()} style={styles.missing}>
+          <IconTile icon={MessageCircleOff} size={56} />
+          <Text variant="h3" align="center">
+            {t('messages.missingTitle')}
+          </Text>
+          <Text variant="small" color={colors.subtle} align="center">
+            {t('messages.missingText')}
+          </Text>
+          <Button label={t('messages.missingCta')} onPress={() => router.replace('/(app)/messages')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
+        </Animated.View>
+      </Screen>
+    );
+  }
 
   const header = (
     <View style={styles.header}>
@@ -254,4 +293,5 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   closed: { padding: 14, borderRadius: radius.lg, backgroundColor: c.surface },
   attachRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 56 },
   reminder: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: c.warningSoft },
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 60 },
 }));

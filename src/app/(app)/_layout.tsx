@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
-import { router, Stack } from 'expo-router';
-import { useEffect } from 'react';
+import { router, Stack, usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { useMyBookings } from '@/data/hooks';
@@ -40,6 +40,12 @@ function useTicketUnlock() {
  */
 function usePushNotifications() {
   const uid = useAuth((s) => s.user?.id);
+  // L'écran affiché au moment du toucher : une fiche d'étape ouverte se referme d'abord.
+  const pathname = usePathname();
+  const path = useRef(pathname);
+  useEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
   useEffect(() => {
     void syncNotifications();
     const sub = AppState.addEventListener('change', (state) => {
@@ -48,8 +54,8 @@ function usePushNotifications() {
     return () => sub.remove();
   }, [uid]);
   useEffect(() => {
-    openFromNotification(Notifications.getLastNotificationResponse());
-    const sub = Notifications.addNotificationResponseReceivedListener(openFromNotification);
+    openFromNotification(Notifications.getLastNotificationResponse(), path.current);
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => openFromNotification(r, path.current));
     return () => sub.remove();
   }, []);
 }

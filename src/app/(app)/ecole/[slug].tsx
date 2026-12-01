@@ -79,6 +79,8 @@ export default function SchoolScreen() {
   const withdraw = useWithdrawInterest();
   const [sheet, setSheet] = useState<{ program: string | null } | null>(null);
   const [sent, setSent] = useState(false);
+  // La couverture grandit avec son texte : le badge ne passe jamais sous le bouton retour (nom long, grand texte).
+  const [hero, setHero] = useState(HERO);
   // Le bouton final de la présentation ouvre « Je suis intéressé·e » ici, une fois la présentation refermée.
   const ctaSlug = useStoryCta((s) => s.slug);
   const clearCta = useStoryCta((s) => s.clear);
@@ -97,15 +99,15 @@ export default function SchoolScreen() {
   });
   const heroStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: interpolate(y.value, [-HERO, 0, HERO], [-HERO / 2, 0, -HERO * 0.45], Extrapolation.CLAMP) },
-      { scale: interpolate(y.value, [-HERO, 0], [1.6, 1], Extrapolation.CLAMP) },
+      { translateY: interpolate(y.value, [-hero, 0, hero], [-hero / 2, 0, -hero * 0.45], Extrapolation.CLAMP) },
+      { scale: interpolate(y.value, [-hero, 0], [1.6, 1], Extrapolation.CLAMP) },
     ],
   }));
-  const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [HERO - 140, HERO - 80], [0, 1], Extrapolation.CLAMP) }));
+  const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [hero - 140, hero - 80], [0, 1], Extrapolation.CLAMP) }));
   // Barre d'état claire sur la photo, sombre une fois l'en-tête clair affiché.
   const [overPhoto, setOverPhoto] = useState(true);
   useAnimatedReaction(
-    () => y.value < HERO - 110,
+    () => y.value < hero - 110,
     (now, before) => {
       if (now !== before) scheduleOnRN(setOverPhoto, now);
     },
@@ -137,7 +139,7 @@ export default function SchoolScreen() {
     <View style={styles.root}>
       <StatusBar style={overPhoto ? 'light' : 'dark'} animated />
       <Animated.View style={[styles.hero, heroStyle]}>
-        <SchoolCover school={school} height={HERO} cinematic />
+        <SchoolCover school={school} height={hero} cinematic />
       </Animated.View>
 
       <Animated.ScrollView
@@ -146,7 +148,10 @@ export default function SchoolScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
         {/* Le titre et « Découvrir » défilent avec la page (et restent touchables) ; la photo glisse plus lentement derrière. */}
-        <View style={[styles.heroText, { height: HERO - 28, paddingBottom: 44 }]} pointerEvents="box-none">
+        <View
+          style={[styles.heroText, { minHeight: HERO - 28, paddingTop: insets.top + 60, paddingBottom: 44 }]}
+          onLayout={(e) => setHero(Math.max(HERO, Math.ceil(e.nativeEvent.layout.height) + 28))}
+          pointerEvents="box-none">
           <PartnerBadge dark />
           <Text variant="hero" color={c.white} style={styles.heroTitle}>
             {school.name}

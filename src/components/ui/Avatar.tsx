@@ -39,7 +39,8 @@ export function Avatar({ name, size = 44, color, uri, cacheKey, ring, online }: 
           <Image source={{ uri, cacheKey: cacheKey ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
         ) : (
           <LinearGradient colors={[shade(color, 40), shade(color, -30)]} style={[StyleSheet.absoluteFill, styles.center]}>
-            <Text variant="h3" color="#fff" style={{ fontSize: size * 0.36, lineHeight: size * 0.44 }}>
+            {/* Le rond garde sa taille : les initiales aussi, sinon le grand texte les fait déborder. */}
+            <Text variant="h3" color="#fff" style={{ fontSize: size * 0.36, lineHeight: size * 0.44 }} allowFontScaling={false}>
               {initials || '·'}
             </Text>
           </LinearGradient>

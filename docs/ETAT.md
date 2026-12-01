@@ -1,6 +1,6 @@
 # DALILI — Où on en est
 
-> Mis à jour le 09/11/2026. À relire en début de session, et à mettre à jour à la fin de chaque étape.
+> Mis à jour le 01/12/2026. À relire en début de session, et à mettre à jour à la fin de chaque étape.
 > Détails : `docs/SUPABASE.md` (base), `docs/VISION.md` (plan), `docs/AUDIT.md` (audit site ↔ app).
 
 ## Jalons
@@ -95,6 +95,15 @@ Ordre décidé le 21/10 : **l'app d'abord (e, f, g), le site ensuite.**
 10. **Modifier, supprimer (code du 09/11)** : appui long sur son message, son commentaire ou sa publication → « Modifier » / « Supprimer » (l'auteur seulement, vérifié par la base). Un message se modifie 15 minutes et se supprime pour les deux ; « modifié » s'affiche partout ; l'autre voit le changement tout de suite (canal temps réel). L'ancienne version d'un message est gardée 30 jours pour l'équipe (Confidentialité le dit). ✅ Migration `modifier_supprimer` appliquée le 09/11. **Reste** : pousser, puis publier la mise à jour (pas avant : la nouvelle app lit `messages.edited_at`).
 
 11. **Accueil mentor refait (code du 09/11)** : « le hall des arrivées » (voir `docs/DIRECTION.md`, L'espace Mentor) : grand tableau à volets, porte en petit interrupteur, tampon « ACCEPTÉ », « Ils te disent merci » avec les visages, « Ta vitrine ». Vu dans le simulateur (Expo Go, profil de démo et compte réel) ; reste à juger la fluidité sur un vrai iPhone (build de production).
+12. **Mises à jour `preview` publiées** : la dernière (groupe fbc63301, « Accueil mentor, Face ID animé, modifier/supprimer, photos visibles, avis avec photo ») contient tout le code jusqu'au commit 9fab157. Les « Reste : publier la mise à jour » des points 8 à 10 sont faits ; reste à refaire le test à deux iPhones.
+13. **Audit dans le simulateur (01/12)** : environ 60 écrans en clair, sombre, arabe et grand texte, étudiant, mentor et connexion (par liens directs : le toucher automatique ne marche pas sur ce Mac, macOS 13). Corrigé :
+   - une alerte touchée referme d'abord la fiche d'étape ou la présentation d'école ouverte (sinon l'écran s'ouvrait dessous, invisible) ; jamais l'appel vidéo ;
+   - fiche école : la couverture grandit avec son texte (le badge passait sous le bouton retour), chiffres jamais coupés en deux en grand texte ;
+   - conversation introuvable (vieille alerte, blocage) : message clair et « Voir mes messages » au lieu d'un fil vide ; la liste est relue une fois avant de le dire ;
+   - initiales des avatars à taille fixe (elles débordaient en grand texte) ; plus de visages d'avis dans la ligne compacte d'Explorer (le nom passe d'abord) ;
+   - « Site officiel » au lieu de « Ouvrir le site officiel » (tenait sur 2 lignes) ; badge « Étudiant·e » ; plus de promesse « hôtes » à l'accueil ni au chargement de l'onboarding (l'onglet « Hôtes · Bientôt » reste).
+   - Site : source exacte du repas Crous à 1 € (etudiant.gouv.fr).
+   **Reste** : Google et Apple désactivés dans Supabase (vérifié le 01/12) alors que leurs boutons s'affichent, à régler avec les comptes App Store et Play Store ; source exacte des frais de visa (99 €) sur France-Visas, à relever dans un navigateur par l'équipe (le site bloque les robots ; ni service-public ni Campus France ne donnent le montant) ; refaire l'instantané (`npm run content:snapshot`) une fois le site poussé.
 
 ## Plus tard : le site
 

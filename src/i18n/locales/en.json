@@ -177,7 +177,7 @@
   "auth": {
     "welcomeA": "Welcome to",
     "welcomeB": "your arrival.",
-    "tagline": "Mentors, hosts, AI — everything to help you settle in France.",
+    "tagline": "Mentors, AI, community — everything to help you settle in France.",
     "google": "Continue with Google",
     "apple": "Continue with Apple",
     "or": "OR",
@@ -326,7 +326,7 @@
       "space": "Building your personal space",
       "student1": "Picking the right mentors",
       "student2": "Mapping your paperwork",
-      "student3": "Finding hosts nearby"
+      "student3": "Finding your community"
     },
     "mentor": {
       "cityTitle": "Which city\ndo you live in?",
@@ -659,7 +659,7 @@
     "needs": "What you need",
     "terms": "Words to know",
     "action": "Your one action now",
-    "officialSite": "Open the official site",
+    "officialSite": "Official site",
     "seeHow": "See how",
     "fromGuide": "From our guide",
     "readTime": "{{n}} min read",
@@ -1149,6 +1149,9 @@
     "threadError": "Couldn’t load the messages. Check your connection.",
     "first": "Write the first message to {{name}}.",
     "firstNoName": "Write the first message.",
+    "missingTitle": "This conversation is no longer here",
+    "missingText": "It’s no longer available. Your other conversations are in Messages.",
+    "missingCta": "See my messages",
     "notSent": "Not sent. Check your connection, then tap the bubble to resend.",
     "slowDown": "Easy there: wait a moment before sending more messages.",
     "notSentA11y": "Not sent. Tap to resend",
