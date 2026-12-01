@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { ChevronLeft, ChevronRight } from '@/components/ui/DirIcons';
 import { useIsRTL, useT } from '@/i18n';
-import { isSameDay, monthTitle, startOfDay, weekInitials } from '@/lib/date';
+import { formatFullDate, isSameDay, monthTitle, startOfDay, toISODate, weekInitials } from '@/lib/date';
 import { pop, slideIn, slideOut } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
@@ -73,10 +73,11 @@ export function Calendar({ selected, onSelect, marked = [], highlight, initialMo
           <Text variant="h3">{monthTitle(cursor.y, cursor.m)}</Text>
         </Animated.View>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          <PressableScale onPress={() => move(-1)} style={styles.nav} accessibilityLabel={t('calendar.prev')}>
+          {/* Rond de 30 px, zone de toucher de 46 px (cibles ≥ 44 px). */}
+          <PressableScale onPress={() => move(-1)} style={styles.nav} hitSlop={8} accessibilityLabel={t('calendar.prev')}>
             <ChevronLeft size={16} color={c.subtle} />
           </PressableScale>
-          <PressableScale onPress={() => move(1)} style={styles.nav} accessibilityLabel={t('calendar.next')}>
+          <PressableScale onPress={() => move(1)} style={styles.nav} hitSlop={8} accessibilityLabel={t('calendar.next')}>
             <ChevronRight size={16} color={c.subtle} />
           </PressableScale>
         </View>
@@ -105,6 +106,9 @@ export function Calendar({ selected, onSelect, marked = [], highlight, initialMo
                   haptic="select"
                   disabled={disabled || !onSelect}
                   onPress={() => onSelect?.(d)}
+                  // VoiceOver lit la date entière (« 12 mars 2027, aujourd'hui, échéance »), pas seulement « 12 ».
+                  accessibilityLabel={[formatFullDate(toISODate(d)), today && t('calendar.today'), hasMark && t('calendar.deadline')].filter(Boolean).join(', ')}
+                  accessibilityState={{ selected: !!isSel, disabled: disabled || !onSelect }}
                   style={[styles.day, isHi && { backgroundColor: c.lilac }, today && !isSel && { borderWidth: 1.5, borderColor: accent }]}>
                   {/* Le jour choisi se pose (au lieu de changer de couleur d'un coup). */}
                   {isSel && <Animated.View entering={pop()} style={[StyleSheet.absoluteFill, { borderRadius: 11, backgroundColor: accent }]} />}

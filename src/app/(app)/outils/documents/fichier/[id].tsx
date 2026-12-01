@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { FileText, FolderInput, PencilLine, Trash2 } from 'lucide-react-native';
+import { CalendarClock, FileText, FolderInput, PencilLine, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -18,8 +18,8 @@ import { Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { openDocument } from '@/features/documents/api';
 import { CATEGORY_LOOK } from '@/features/documents/categories';
-import { DeleteSheet, MoveSheet, RenameSheet } from '@/features/documents/components/DocumentSheets';
-import { categoryName, docMeta } from '@/features/documents/format';
+import { DeleteSheet, ExpirySheet, MoveSheet, RenameSheet } from '@/features/documents/components/DocumentSheets';
+import { categoryName, docMeta, expiryBadge, expiryLabel } from '@/features/documents/format';
 import { useDeleteDocument, useDocumentUrl, useVaultDocument } from '@/features/documents/hooks';
 import { keepOpen } from '@/features/documents/lock';
 import { useT } from '@/i18n';
@@ -29,7 +29,10 @@ import { rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
-/** Un document du coffre : l'aperçu, l'ouvrir (Quick Look : zoom, partage), le renommer, le ranger ailleurs, le supprimer. */
+/**
+ * Un document du coffre : l'aperçu, l'ouvrir (Quick Look : zoom, partage), noter sa date d'expiration (rappels),
+ * le renommer, le ranger ailleurs, le supprimer.
+ */
 export default function VaultDocument() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c, gradients, tones } = useTheme();
@@ -38,7 +41,7 @@ export default function VaultDocument() {
   const { doc, isPending } = useVaultDocument(id);
   const url = useDocumentUrl(doc);
   const remove = useDeleteDocument();
-  const [sheet, setSheet] = useState<'rename' | 'move' | 'delete' | null>(null);
+  const [sheet, setSheet] = useState<'expiry' | 'rename' | 'move' | 'delete' | null>(null);
   const [viewing, setViewing] = useState(false);
   const [opening, setOpening] = useState(false);
 
@@ -56,6 +59,7 @@ export default function VaultDocument() {
 
   const isPdf = doc.type === 'application/pdf';
   const tone = tones[CATEGORY_LOOK[doc.category].tone];
+  const badge = expiryBadge(doc);
 
   const open = async () => {
     setOpening(true);
@@ -108,6 +112,13 @@ export default function VaultDocument() {
           <Text variant="h1">{doc.title}</Text>
           <View style={styles.tags}>
             <Tag label={categoryName(doc.category)} color={tone.ink} bg={tone.bg} />
+            {badge ? (
+              <Tag
+                label={badge.label}
+                color={badge.tone === 'danger' ? c.danger : c.warningInk}
+                bg={badge.tone === 'danger' ? c.dangerSoft : c.warningSoft}
+              />
+            ) : null}
             <Text variant="caption" color={c.muted}>
               {t('vault.addedOn', { date: formatDayMonth(doc.createdAt) })}
             </Text>
@@ -120,6 +131,7 @@ export default function VaultDocument() {
 
         <Animated.View entering={rise(140)}>
           <ListGroup>
+            <ListRow icon={CalendarClock} label={t('vault.expiry')} sub={expiryLabel(doc)} onPress={() => setSheet('expiry')} />
             <ListRow icon={PencilLine} label={t('vault.rename')} onPress={() => setSheet('rename')} />
             <ListRow icon={FolderInput} label={t('vault.move')} sub={categoryName(doc.category)} onPress={() => setSheet('move')} />
             <ListRow icon={Trash2} label={t('vault.delete')} danger onPress={() => setSheet('delete')} />
@@ -128,6 +140,7 @@ export default function VaultDocument() {
       </View>
 
       <PhotoViewer uri={viewing ? (url.data ?? null) : null} cacheKey={doc.path} secret label={doc.title} onClose={() => setViewing(false)} />
+      <ExpirySheet doc={doc} visible={sheet === 'expiry'} onClose={() => setSheet(null)} />
       <RenameSheet doc={doc} visible={sheet === 'rename'} onClose={() => setSheet(null)} />
       <MoveSheet doc={doc} visible={sheet === 'move'} onClose={() => setSheet(null)} />
       <DeleteSheet doc={doc} visible={sheet === 'delete'} onClose={() => setSheet(null)} onConfirm={confirmDelete} />

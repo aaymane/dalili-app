@@ -41,8 +41,8 @@ export const demoMentors: Mentor[] = [
     avatarColor: '#3D78FF',
   },
   {
-    id: 'm-salma',
-    firstName: 'Salma',
+    id: 'm-nour',
+    firstName: 'Nour',
     lastName: 'Bennani',
     headline: 'Doctorante en chimie',
     study: 'Doctorat · Chimie',

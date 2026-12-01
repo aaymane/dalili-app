@@ -58,7 +58,9 @@
   },
   "calendar": {
     "prev": "Previous month",
-    "next": "Next month"
+    "next": "Next month",
+    "today": "today",
+    "deadline": "deadline"
   },
   "status": {
     "done": "Done",
@@ -1521,6 +1523,15 @@
     "tomorrowBody": "It’s tomorrow. Check that everything is ready, we’re here if you get stuck.",
     "channel": "Deadline reminders"
   },
+  "vaultReminders": {
+    "channel": "Vault reminders",
+    "title90": "One of your papers expires in 3 months",
+    "body90": "Remember to start the renewal in time. Open your vault to see which one.",
+    "title30": "One of your papers expires in 1 month",
+    "body30": "Time to deal with it, if you haven’t already.",
+    "title7": "One of your papers expires in 7 days",
+    "body7": "Check where your renewal stands. We’re here if you’re stuck."
+  },
   "callReminders": {
     "channel": "Call reminders",
     "studentHourTitle": "Your call is in 1 hour",
@@ -1808,6 +1819,32 @@
       "faceIdLabel": "Face ID"
     },
     "kb": "{{n}} KB",
-    "mb": "{{n}} MB"
+    "mb": "{{n}} MB",
+    "expiry": "Expiry date",
+    "expiryNone": "Add it to get a heads-up before",
+    "expiresIn_one": "{{date}} · in {{count}} day",
+    "expiresIn_other": "{{date}} · in {{count}} days",
+    "expiresToday": "{{date}} · today",
+    "expiredOn": "Expired on {{date}}",
+    "soonBadge_one": "Expires in {{count}} day",
+    "soonBadge_other": "Expires in {{count}} days",
+    "todayBadge": "Expires today",
+    "expiredBadge": "Expired",
+    "expiryTitle": "Expiry date",
+    "expiryText": "Pick the year, then the day. We’ll remind you 3 months, 1 month and 1 week before, on your phone.",
+    "expiryTextOff": "Pick the year, then the day. To get reminders before, turn them on in Profile › Reminders.",
+    "expiryYears": "Year",
+    "expirySave": "Save · {{date}}",
+    "expiryPick": "Pick a day",
+    "expiryRemove": "Remove the date",
+    "expirySaved": "Expiry date saved",
+    "expiryRemoved": "Date removed",
+    "attentionSoon_one": "{{title}} expires in {{count}} day",
+    "attentionSoon_other": "{{title}} expires in {{count}} days",
+    "attentionToday": "{{title}} expires today",
+    "attentionExpired": "{{title}} has expired",
+    "attentionSub": "Remember to start the renewal in time.",
+    "attentionMore_one": "And {{count}} other paper to keep an eye on.",
+    "attentionMore_other": "And {{count}} other papers to keep an eye on."
   }
 }

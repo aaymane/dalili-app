@@ -74,7 +74,9 @@
   },
   "calendar": {
     "prev": "الشهر السابق",
-    "next": "الشهر التالي"
+    "next": "الشهر التالي",
+    "today": "اليوم",
+    "deadline": "موعد نهائي"
   },
   "status": {
     "done": "تمّ",
@@ -1665,6 +1667,15 @@
     "tomorrowBody": "الموعد غدًا. تأكّد أن كل شيء جاهز، نحن هنا إن تعثّرت.",
     "channel": "تذكيرات المواعيد"
   },
+  "vaultReminders": {
+    "channel": "تذكيرات الخزنة",
+    "title90": "إحدى أوراقك تنتهي صلاحيتها بعد 3 أشهر",
+    "body90": "تذكّر أن تبدأ التجديد في الوقت المناسب. افتح خزنتك لترى أيّها.",
+    "title30": "إحدى أوراقك تنتهي صلاحيتها بعد شهر",
+    "body30": "حان وقت الاهتمام بها، إن لم تفعل بعد.",
+    "title7": "إحدى أوراقك تنتهي صلاحيتها بعد 7 أيام",
+    "body7": "تحقّق من مرحلة التجديد. نحن هنا إن واجهتك صعوبة."
+  },
   "callReminders": {
     "channel": "تذكير المكالمات",
     "studentHourTitle": "مكالمتك بعد ساعة",
@@ -1984,6 +1995,48 @@
       "faceIdLabel": "Face ID"
     },
     "kb": "{{n}} كيلوبايت",
-    "mb": "{{n}} ميغابايت"
+    "mb": "{{n}} ميغابايت",
+    "expiry": "تاريخ انتهاء الصلاحية",
+    "expiryNone": "أضِفه لنُنبّهك قبل الموعد",
+    "expiresIn_zero": "{{date}} · اليوم",
+    "expiresIn_one": "{{date}} · بعد يوم واحد",
+    "expiresIn_two": "{{date}} · بعد يومين",
+    "expiresIn_few": "{{date}} · بعد {{count}} أيام",
+    "expiresIn_many": "{{date}} · بعد {{count}} يومًا",
+    "expiresIn_other": "{{date}} · بعد {{count}} يوم",
+    "expiresToday": "{{date}} · اليوم",
+    "expiredOn": "انتهت صلاحيته في {{date}}",
+    "soonBadge_zero": "تنتهي صلاحيته اليوم",
+    "soonBadge_one": "تنتهي صلاحيته بعد يوم واحد",
+    "soonBadge_two": "تنتهي صلاحيته بعد يومين",
+    "soonBadge_few": "تنتهي صلاحيته بعد {{count}} أيام",
+    "soonBadge_many": "تنتهي صلاحيته بعد {{count}} يومًا",
+    "soonBadge_other": "تنتهي صلاحيته بعد {{count}} يوم",
+    "todayBadge": "تنتهي صلاحيته اليوم",
+    "expiredBadge": "منتهي الصلاحية",
+    "expiryTitle": "تاريخ انتهاء الصلاحية",
+    "expiryText": "اختر السنة ثم اليوم. سنُذكّرك قبل 3 أشهر وشهر وأسبوع، على هاتفك.",
+    "expiryTextOff": "اختر السنة ثم اليوم. لتصلك التذكيرات مسبقًا، فعّلها من الملف الشخصي › التذكيرات.",
+    "expiryYears": "السنة",
+    "expirySave": "حفظ · {{date}}",
+    "expiryPick": "اختر يومًا",
+    "expiryRemove": "إزالة التاريخ",
+    "expirySaved": "تم حفظ تاريخ انتهاء الصلاحية",
+    "expiryRemoved": "تمت إزالة التاريخ",
+    "attentionSoon_zero": "«{{title}}» تنتهي صلاحيته اليوم",
+    "attentionSoon_one": "«{{title}}» تنتهي صلاحيته بعد يوم واحد",
+    "attentionSoon_two": "«{{title}}» تنتهي صلاحيته بعد يومين",
+    "attentionSoon_few": "«{{title}}» تنتهي صلاحيته بعد {{count}} أيام",
+    "attentionSoon_many": "«{{title}}» تنتهي صلاحيته بعد {{count}} يومًا",
+    "attentionSoon_other": "«{{title}}» تنتهي صلاحيته بعد {{count}} يوم",
+    "attentionToday": "«{{title}}» تنتهي صلاحيته اليوم",
+    "attentionExpired": "«{{title}}» انتهت صلاحيته",
+    "attentionSub": "تذكّر أن تبدأ التجديد في الوقت المناسب.",
+    "attentionMore_zero": "لا أوراق أخرى تحتاج إلى متابعة.",
+    "attentionMore_one": "وورقة أخرى تحتاج إلى متابعة.",
+    "attentionMore_two": "وورقتان أخريان تحتاجان إلى متابعة.",
+    "attentionMore_few": "و{{count}} أوراق أخرى تحتاج إلى متابعة.",
+    "attentionMore_many": "و{{count}} ورقة أخرى تحتاج إلى متابعة.",
+    "attentionMore_other": "و{{count}} ورقة أخرى تحتاج إلى متابعة."
   }
 }

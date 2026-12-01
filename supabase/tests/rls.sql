@@ -1059,6 +1059,9 @@ select tests.must_fail('A déclare un PDF qui est une photo',
   $q$insert into public.vault_documents (category, title, file_path, file_type, file_size) values ('other', 'X', '00000000-0000-0000-0000-00000000000a/fauxpdf.pdf', 'application/pdf', 900)$q$);
 update public.vault_documents set title = 'Passeport marocain', category = 'identity', kind = null;
 select tests.must_count('A renomme son document', $q$select * from public.vault_documents where title = 'Passeport marocain'$q$, 1);
+update public.vault_documents set expires_on = '2027-03-12';
+select tests.must_count('A note la date d''expiration de son document', $q$select * from public.vault_documents where expires_on = '2027-03-12'$q$, 1);
+select tests.must_fail('A note une date d''expiration absurde', $q$update public.vault_documents set expires_on = '1900-01-01'$q$);
 select tests.must_fail('A remplace le fichier d''un document',
   $q$update public.vault_documents set file_path = '00000000-0000-0000-0000-00000000000a/fauxpdf.pdf'$q$);
 select tests.must_fail('A change la taille enregistrée', $q$update public.vault_documents set file_size = 1$q$);
@@ -1073,15 +1076,17 @@ select tests.must_count('B ne voit pas les fichiers de A', $q$select * from stor
 select tests.must_fail('B range le fichier de A dans son coffre',
   $q$insert into public.vault_documents (category, title, file_path, file_type, file_size) values ('identity', 'Volé', '00000000-0000-0000-0000-00000000000a/passp1.jpg', 'image/jpeg', 10)$q$);
 update public.vault_documents set title = 'Volé';
+update public.vault_documents set expires_on = '2030-01-01';
 delete from public.vault_documents;
 delete from storage.objects where bucket_id = 'vault';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
-select tests.must_count('… A garde son document intact', $q$select * from public.vault_documents where title = 'Passeport marocain'$q$, 1);
+select tests.must_count('… A garde son document intact', $q$select * from public.vault_documents where title = 'Passeport marocain' and expires_on = '2027-03-12'$q$, 1);
 select tests.must_count('… et ses deux fichiers', $q$select * from storage.objects where bucket_id = 'vault'$q$, 2);
 reset role;
 
 set local role anon;
 select tests.must_fail('anon lit le coffre', 'select * from public.vault_documents');
+select tests.must_fail('anon note une date d''expiration', $q$update public.vault_documents set expires_on = '2030-01-01'$q$);
 select tests.must_count('anon ne voit aucun fichier du coffre', $q$select * from storage.objects where bucket_id = 'vault'$q$, 0);
 select tests.must_fail('anon dépose dans le coffre',
   $q$insert into storage.objects (bucket_id, name) values ('vault', '00000000-0000-0000-0000-00000000000a/anon01.jpg')$q$);

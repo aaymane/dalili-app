@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { FolderLock, Plus } from 'lucide-react-native';
+import { CalendarClock, FolderLock, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ import { CategoryTile } from '@/features/documents/components/CategoryTile';
 import { SecurityCard } from '@/features/documents/components/SecurityCard';
 import { useLockSupport } from '@/features/documents/components/VaultGate';
 import { CATEGORIES, SUGGESTIONS } from '@/features/documents/categories';
+import { needingAttention } from '@/features/documents/expiry';
 import { useByCategory, useReadiness, useVaultDocuments } from '@/features/documents/hooks';
 import { useT } from '@/i18n';
 import { rise } from '@/theme/motion';
@@ -36,6 +37,16 @@ export default function Vault() {
   const bar = useAnimatedStyle(() => ({ width: withSpring(`${pct * 100}%`, motion.springSoft) }));
   // « À préparer » mène à la première rubrique où il manque un papier.
   const next = SUGGESTIONS.find((s) => !readiness.ready(s.id))?.category ?? 'identity';
+  // Le papier le plus urgent (expiré ou qui expire dans moins de 3 mois) passe en tête du coffre.
+  const urgent = needingAttention(docs ?? []);
+  const first = urgent[0];
+  const firstTitle = first
+    ? first.expiry.status === 'expired'
+      ? t('vault.attentionExpired', { title: first.doc.title })
+      : first.expiry.days === 0
+        ? t('vault.attentionToday', { title: first.doc.title })
+        : t('vault.attentionSoon', { title: first.doc.title, count: first.expiry.days })
+    : '';
 
   return (
     <Screen top={gradients.peach} padded={false} header={<AppHeader back />}>
@@ -50,6 +61,28 @@ export default function Vault() {
         <Animated.View entering={rise(60)}>
           <Button label={t('vault.add')} size="lg" full iconLeft={<Plus size={20} color={c.onAccent} />} onPress={() => setAdding(true)} />
         </Animated.View>
+
+        {first ? (
+          <Animated.View entering={rise(80)}>
+            <PressableScale
+              onPress={() => router.push({ pathname: '/(app)/outils/documents/fichier/[id]', params: { id: first.doc.id } })}
+              scaleTo={0.985}
+              style={[styles.alert, first.expiry.status === 'expired' && styles.alertExpired]}
+              accessibilityRole="button"
+              accessibilityLabel={firstTitle}>
+              <CalendarClock size={22} color={first.expiry.status === 'expired' ? c.danger : c.warningInk} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="bodyStrong" color={first.expiry.status === 'expired' ? c.danger : c.warningInk}>
+                  {firstTitle}
+                </Text>
+                <Text variant="small" color={c.muted}>
+                  {urgent.length > 1 ? `${t('vault.attentionSub')} ${t('vault.attentionMore', { count: urgent.length - 1 })}` : t('vault.attentionSub')}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={c.subtle} />
+            </PressableScale>
+          </Animated.View>
+        ) : null}
 
         {isError && !docs ? (
           <Text variant="small" color={c.danger} align="center">
@@ -120,6 +153,8 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
   empty: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
   progress: { gap: 10, padding: 16, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.xl, backgroundColor: c.warningSoft },
+  alertExpired: { backgroundColor: c.dangerSoft },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   track: { height: 10, borderRadius: 5, backgroundColor: c.fill, overflow: 'hidden' },
   fill: { height: 10, borderRadius: 5, backgroundColor: c.success },

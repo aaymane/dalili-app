@@ -5,6 +5,7 @@
  *
  * - Échéances du Parcours-quête : 7 jours avant et la veille de chaque étape à faire.
  * - Appels (calls.ts) : 1 heure et 10 minutes avant chaque appel confirmé.
+ * - Coffre : 3 mois, 1 mois et 1 semaine avant la date d'expiration d'un papier.
  *
  * Chaque famille a son préfixe : replanifier les échéances ne touche jamais aux rappels d'appel, ni aux autres
  * notifications du téléphone. On replanifie quand la liste change, on annule tout quand les notifications sont
@@ -80,8 +81,8 @@ function scheduler(prefix: string, channel: string, channelName: () => string) {
 const PREFIX = 'reminder:';
 /** Heure d'envoi : 10 h, heure du téléphone. */
 const HOUR = 10;
-/** iOS garde au plus 64 notifications planifiées par app : 50 échéances, la place restante pour les appels. */
-const MAX = 50;
+/** iOS garde au plus 64 notifications planifiées par app : 44 échéances, 12 rappels d'appel, 6 du coffre. */
+const MAX = 44;
 const LEADS = [7, 1] as const;
 
 /** Les rappels à planifier, du plus proche au plus lointain. Ceux dont l'heure est passée sont ignorés. */
@@ -118,7 +119,7 @@ export const cancelReminders = deadlines.cancel;
 const CALL_PREFIX = 'call:';
 /** 1 heure et 10 minutes avant l'heure de l'appel. */
 const CALL_LEADS = [60, 10] as const;
-/** Au plus 6 appels à venir (12 rappels) : avec les 50 échéances, on reste sous la limite d'iOS. */
+/** Au plus 6 appels à venir (12 rappels) : avec les échéances et le coffre, on reste sous la limite d'iOS. */
 const CALL_MAX = 12;
 
 export type CallToRemind = { id: string; startsAt: string; topic: string; with?: string | null };
@@ -163,3 +164,42 @@ export function planCallReminders(calls: CallToRemind[], role: 'student' | 'ment
 const calls = scheduler(CALL_PREFIX, 'calls', () => t('callReminders.channel'));
 export const syncCallReminders = calls.sync;
 export const cancelCallReminders = calls.cancel;
+
+// ───────────── Papiers du coffre qui expirent ─────────────
+
+const VAULT_PREFIX = 'vault:';
+/** 3 mois, 1 mois et 1 semaine avant la date d'expiration, à 10 h. */
+const VAULT_LEADS = [90, 30, 7] as const;
+/** Les 6 plus proches : la place qui reste sous la limite d'iOS. */
+const VAULT_MAX = 6;
+
+export type PaperToRemind = { id: string; expiresOn: string | null };
+
+/**
+ * Les rappels des papiers qui expirent. Discrets : l'écran verrouillé ne montre jamais le nom du papier (le coffre
+ * est fermé par Face ID), seulement le délai ; toucher le rappel ouvre la fiche, derrière le verrou.
+ */
+export function planVaultReminders(papers: PaperToRemind[], now = new Date()): Reminder[] {
+  const out: Reminder[] = [];
+  for (const paper of papers) {
+    const [y, m, d] = (paper.expiresOn ?? '').split('-').map(Number);
+    if (!y || !m || !d) continue;
+    for (const lead of VAULT_LEADS) {
+      const date = new Date(y, m - 1, d - lead, HOUR, 0, 0, 0);
+      if (date.getTime() <= now.getTime()) continue;
+      out.push({
+        id: `${VAULT_PREFIX}${paper.id}:${lead}`,
+        date,
+        title: t(`vaultReminders.title${lead}`),
+        body: t(`vaultReminders.body${lead}`),
+        url: `/(app)/outils/documents/fichier/${paper.id}`,
+        role: 'student',
+      });
+    }
+  }
+  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, VAULT_MAX);
+}
+
+const papers = scheduler(VAULT_PREFIX, 'vault', () => t('vaultReminders.channel'));
+export const syncVaultReminders = papers.sync;
+export const cancelVaultReminders = papers.cancel;

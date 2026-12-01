@@ -58,7 +58,9 @@
   },
   "calendar": {
     "prev": "Mois précédent",
-    "next": "Mois suivant"
+    "next": "Mois suivant",
+    "today": "aujourd’hui",
+    "deadline": "échéance"
   },
   "status": {
     "done": "Fait",
@@ -1521,6 +1523,15 @@
     "tomorrowBody": "C’est demain. Vérifie que tout est prêt, on est là si tu bloques.",
     "channel": "Rappels d’échéances"
   },
+  "vaultReminders": {
+    "channel": "Rappels du coffre",
+    "title90": "Un de tes papiers expire dans 3 mois",
+    "body90": "Pense à lancer le renouvellement à temps. Ouvre ton coffre pour voir lequel.",
+    "title30": "Un de tes papiers expire dans 1 mois",
+    "body30": "Il est temps de t’en occuper, si ce n’est pas déjà fait.",
+    "title7": "Un de tes papiers expire dans 7 jours",
+    "body7": "Vérifie où en est ton renouvellement. On est là si tu bloques."
+  },
   "callReminders": {
     "channel": "Rappels d’appel",
     "studentHourTitle": "Ton appel est dans 1 heure",
@@ -1808,6 +1819,32 @@
       "faceIdLabel": "Face ID"
     },
     "kb": "{{n}} Ko",
-    "mb": "{{n}} Mo"
+    "mb": "{{n}} Mo",
+    "expiry": "Date d’expiration",
+    "expiryNone": "Ajoute-la pour être prévenu·e avant",
+    "expiresIn_one": "{{date}} · dans {{count}} jour",
+    "expiresIn_other": "{{date}} · dans {{count}} jours",
+    "expiresToday": "{{date}} · aujourd’hui",
+    "expiredOn": "Expiré le {{date}}",
+    "soonBadge_one": "Expire dans {{count}} jour",
+    "soonBadge_other": "Expire dans {{count}} jours",
+    "todayBadge": "Expire aujourd’hui",
+    "expiredBadge": "Expiré",
+    "expiryTitle": "Date d’expiration",
+    "expiryText": "Choisis l’année, puis le jour. On te prévient 3 mois, 1 mois et 1 semaine avant, sur ton téléphone.",
+    "expiryTextOff": "Choisis l’année, puis le jour. Pour être prévenu·e avant, active les rappels dans Profil › Rappels.",
+    "expiryYears": "Année",
+    "expirySave": "Enregistrer · {{date}}",
+    "expiryPick": "Choisis un jour",
+    "expiryRemove": "Retirer la date",
+    "expirySaved": "Date d’expiration enregistrée",
+    "expiryRemoved": "Date retirée",
+    "attentionSoon_one": "{{title}} expire dans {{count}} jour",
+    "attentionSoon_other": "{{title}} expire dans {{count}} jours",
+    "attentionToday": "{{title}} expire aujourd’hui",
+    "attentionExpired": "{{title}} a expiré",
+    "attentionSub": "Pense à lancer le renouvellement à temps.",
+    "attentionMore_one": "Et {{count}} autre papier à surveiller.",
+    "attentionMore_other": "Et {{count}} autres papiers à surveiller."
   }
 }

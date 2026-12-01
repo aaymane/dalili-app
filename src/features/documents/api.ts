@@ -23,7 +23,7 @@ export const VAULT_LIMITS = { count: 200, bytes: 250 * 1024 * 1024 };
 /** Coffre plein : l'écran l'explique (retirer de vieux documents). */
 export class VaultFull extends Error {}
 
-const COLUMNS = 'id, category, kind, title, file_type, file_size, created_at, file_path';
+const COLUMNS = 'id, category, kind, title, file_type, file_size, created_at, file_path, expires_on';
 
 async function session() {
   if (!supabase) return null;
@@ -40,6 +40,7 @@ const toDoc = (r: Record<string, any>): VaultDoc => ({
   size: r.file_size,
   createdAt: r.created_at,
   path: r.file_path,
+  expiresOn: r.expires_on ?? null,
 });
 
 const extOf = (doc: Pick<VaultDoc, 'type'>) => (doc.type === 'application/pdf' ? 'pdf' : 'jpg');
@@ -47,7 +48,8 @@ const extOf = (doc: Pick<VaultDoc, 'type'>) => (doc.type === 'application/pdf' ?
 /** Tes documents, du plus récent au plus ancien. */
 export async function listDocuments(): Promise<VaultDoc[]> {
   const s = await session();
-  if (!s) return useVaultDemo.getState().docs;
+  // Un coffre de démo d'avant les dates d'expiration n'a pas le champ.
+  if (!s) return useVaultDemo.getState().docs.map((d) => ({ ...d, expiresOn: d.expiresOn ?? null }));
   const { data, error } = await s.sb.from('vault_documents').select(COLUMNS).order('created_at', { ascending: false });
   if (error) throw error;
   const docs = (data ?? []).map(toDoc);
@@ -82,6 +84,7 @@ export async function addDocument(input: NewDocument, existing: VaultDoc[]): Pro
       size: file.bytes.length,
       createdAt: new Date().toISOString(),
       path: name,
+      expiresOn: null,
     };
     useVaultDemo.getState().add(doc);
     return doc;
@@ -101,12 +104,16 @@ export async function addDocument(input: NewDocument, existing: VaultDoc[]): Pro
   return toDoc(data);
 }
 
-/** Renommer, changer de rubrique (le fichier ne change jamais). */
-export async function updateDocument(id: string, patch: Partial<Pick<VaultDoc, 'title' | 'category' | 'kind'>>) {
+export type DocumentPatch = Partial<Pick<VaultDoc, 'title' | 'category' | 'kind' | 'expiresOn'>>;
+
+/** Renommer, changer de rubrique, noter ou effacer la date d'expiration (le fichier ne change jamais). */
+export async function updateDocument(id: string, patch: DocumentPatch) {
   const clean = { ...patch, ...(patch.title !== undefined ? { title: patch.title.trim().slice(0, 80) } : {}) };
   const s = await session();
   if (!s) return useVaultDemo.getState().update(id, clean);
-  const { error } = await s.sb.from('vault_documents').update(clean).eq('id', id);
+  const { expiresOn, ...rest } = clean;
+  const row = expiresOn === undefined ? rest : { ...rest, expires_on: expiresOn };
+  const { error } = await s.sb.from('vault_documents').update(row).eq('id', id);
   if (error) throw error;
 }
 

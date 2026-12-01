@@ -16,7 +16,7 @@ import { makeStyles, useTheme } from '@/theme/scheme';
 import { motion } from '@/theme/tokens';
 
 import { CATEGORY_LOOK, SUGGESTIONS } from '../categories';
-import { docMeta } from '../format';
+import { docMeta, expiryBadge } from '../format';
 import type { VaultDoc } from '../store';
 
 /** Un document du coffre : son type, son nom, « PDF · 1,2 Mo · 3 novembre ». */
@@ -24,8 +24,13 @@ export function DocumentRow({ doc, onPress }: { doc: VaultDoc; onPress: () => vo
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
+  const badge = expiryBadge(doc);
   return (
-    <PressableScale onPress={onPress} scaleTo={0.985} style={styles.row} accessibilityLabel={t('vault.openA11y', { name: doc.title })}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.985}
+      style={styles.row}
+      accessibilityLabel={[t('vault.openA11y', { name: doc.title }), badge?.label].filter(Boolean).join('. ')}>
       <IconTile icon={doc.type === 'application/pdf' ? FileText : ImageIcon} tone={CATEGORY_LOOK[doc.category].tone} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong" numberOfLines={1}>
@@ -34,6 +39,11 @@ export function DocumentRow({ doc, onPress }: { doc: VaultDoc; onPress: () => vo
         <Text variant="caption" color={c.muted} numberOfLines={1}>
           {docMeta(doc)}
         </Text>
+        {badge ? (
+          <Text variant="caption" color={badge.tone === 'danger' ? c.danger : c.warningInk} numberOfLines={1}>
+            {badge.label}
+          </Text>
+        ) : null}
       </View>
       <ChevronRight size={18} color={c.subtle} />
     </PressableScale>

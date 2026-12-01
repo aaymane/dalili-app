@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { useMyBookings } from '@/data/hooks';
 import { useAuth } from '@/features/auth/store';
+import { useVaultDocuments } from '@/features/documents/hooks';
 import { useJourney, useJourneyStore } from '@/features/journey/store';
 import { useMentorRequests, useMentorRoleSync } from '@/features/mentors/hooks';
 import { AnalyticsConsentSheet, useAnalyticsTracking } from '@/features/profile/components/AnalyticsConsent';
@@ -12,10 +13,13 @@ import { openFromNotification, syncNotifications } from '@/features/notification
 import {
   cancelCallReminders,
   cancelReminders,
+  cancelVaultReminders,
   planCallReminders,
   planReminders,
+  planVaultReminders,
   syncCallReminders,
   syncReminders,
+  syncVaultReminders,
   type CallToRemind,
   type Reminder,
 } from '@/features/notifications/reminders';
@@ -61,13 +65,15 @@ function usePushNotifications() {
 }
 
 /**
- * Garde planifiée sur le téléphone exactement `list` (null = tout annuler). La liste change de forme à chaque
- * rendu : on suit son contenu, pas l'objet.
+ * Garde planifiée sur le téléphone exactement `list` (null = tout annuler, undefined = pas encore lue : on ne touche
+ * à rien). La liste change de forme à chaque rendu : on suit son contenu, pas l'objet.
  */
-function usePlanned(list: Reminder[] | null, sync: (l: Reminder[]) => Promise<void>, cancel: () => Promise<void>) {
+function usePlanned(list: Reminder[] | null | undefined, sync: (l: Reminder[]) => Promise<void>, cancel: () => Promise<void>) {
   const language = useCurrentLanguage();
-  const key = list ? `${language}|${list.map((r) => `${r.id}@${r.date.getTime()}|${r.title}|${r.body}`).join(';')}` : 'off';
+  const key =
+    list === undefined ? 'wait' : list ? `${language}|${list.map((r) => `${r.id}@${r.date.getTime()}|${r.title}|${r.body}`).join(';')}` : 'off';
   useEffect(() => {
+    if (list === undefined) return;
     if (list) void sync(list);
     else void cancel();
     // `list` est décrit par `key`.
@@ -100,12 +106,23 @@ function useCallReminders() {
   usePlanned(enabled ? planCallReminders(confirmed, isMentor ? 'mentor' : 'student') : null, syncCallReminders, cancelCallReminders);
 }
 
+/**
+ * Rappels des papiers du coffre qui expirent (3 mois, 1 mois et 1 semaine avant), pour un compte étudiant.
+ * Tant que la liste n'est pas lue, on garde ceux déjà planifiés.
+ */
+function useVaultReminders() {
+  const enabled = useProfile((s) => s.profile.notificationsEnabled && s.profile.roles.includes('student'));
+  const { data } = useVaultDocuments({ enabled });
+  usePlanned(enabled ? (data ? planVaultReminders(data) : undefined) : null, syncVaultReminders, cancelVaultReminders);
+}
+
 export default function AppLayout() {
   const { c } = useTheme();
   useTicketUnlock();
   usePushNotifications();
   useDeadlineReminders();
   useCallReminders();
+  useVaultReminders();
   useAnalyticsTracking();
   useMentorRoleSync();
   return (

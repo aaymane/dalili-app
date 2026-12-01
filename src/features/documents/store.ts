@@ -16,6 +16,8 @@ export type VaultDoc = {
   size: number;
   createdAt: string;
   path: string;
+  /** Date d'expiration notée par l'étudiant (« 2027-03-12 »), pour ses rappels ; rien si le papier n'expire pas. */
+  expiresOn: string | null;
 };
 
 /**
@@ -25,7 +27,7 @@ export type VaultDoc = {
 type VaultDemo = {
   docs: VaultDoc[];
   add: (d: VaultDoc) => void;
-  update: (id: string, patch: Partial<Pick<VaultDoc, 'title' | 'category' | 'kind'>>) => void;
+  update: (id: string, patch: Partial<Pick<VaultDoc, 'title' | 'category' | 'kind' | 'expiresOn'>>) => void;
   remove: (id: string) => void;
   reset: () => void;
 };

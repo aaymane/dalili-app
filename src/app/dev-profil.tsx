@@ -3,6 +3,9 @@ import { useEffect } from 'react';
 
 import { useLocalDb } from '@/data/local-db';
 import { useAuth } from '@/features/auth/store';
+import { VAULT_KEY } from '@/features/documents/hooks';
+import { unlockVault } from '@/features/documents/lock';
+import { useVaultDemo } from '@/features/documents/store';
 import { useJourneyStore } from '@/features/journey/store';
 import { useProfile } from '@/features/profile/store';
 import { emptyProfile, type Profile } from '@/features/profile/types';
@@ -20,6 +23,8 @@ import { queryClient } from '@/lib/query';
  * /dev-profil?p=salma&langue=ar → même profil, app en arabe (fr, ar, en ou system).
  * /dev-profil?p=aymen&faites=bourses,tcf → même profil, avec ces étapes en plus déjà faites.
  * /dev-profil?p=salma&deblocage=1 → même profil, et l'écran de déblocage du billet s'ouvre comme si le visa venait d'être coché.
+ * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
+ *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
  */
 // `__DEV__` vaut false dans le build de production : le minifieur retire ces profils de test.
@@ -63,7 +68,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -71,6 +76,7 @@ export default function DevProfil() {
     deblocage?: string;
     faites?: string;
     langue?: LanguagePreference;
+    coffre?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -87,10 +93,27 @@ export default function DevProfil() {
     // Le profil arrive avec son visa déjà validé : pas de déblocage, sauf si on veut le tester.
     if (!deblocage) useJourneyStore.getState().markTicketSeen();
     if (langue) useLanguage.getState().setPreference(langue);
+    if (coffre) {
+      // Des fiches sans fichier (PDF) : assez pour voir la liste, les badges et la date d'expiration.
+      const doc = (id: string, title: string, days: number | null, kind: string | null) => ({
+        id: `demo-${id}`,
+        category: 'identity' as const,
+        kind,
+        title,
+        type: 'application/pdf' as const,
+        size: 240_000,
+        createdAt: new Date().toISOString(),
+        path: `${id}.pdf`,
+        expiresOn: days == null ? null : toISODate(addDays(new Date(), days)),
+      });
+      useVaultDemo.setState({ docs: [doc('titre', 'Titre de séjour', 20, null), doc('passeport', 'Passeport', 730, 'passport'), doc('attestation', 'Attestation d’hébergement', null, null)] });
+      unlockVault();
+      void queryClient.invalidateQueries({ queryKey: VAULT_KEY });
+    }
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

@@ -4,14 +4,14 @@ import { useEffect, useMemo, useRef } from 'react';
 import { celebrate } from '@/components/feedback/Confetti';
 import { useLocalDb } from '@/data/local-db';
 
-import { addDocument, deleteDocument, documentUrl, listDocuments, updateDocument, type NewDocument, type VaultDoc } from './api';
+import { addDocument, deleteDocument, documentUrl, listDocuments, updateDocument, type DocumentPatch, type NewDocument, type VaultDoc } from './api';
 import { SUGGESTIONS, type Category } from './categories';
 
 /** Jamais gardé hors ligne (seul le contenu du site l'est) et oublié quand un autre compte se connecte. */
 export const VAULT_KEY = ['vault', 'documents'] as const;
 
-export function useVaultDocuments() {
-  return useQuery({ queryKey: VAULT_KEY, queryFn: listDocuments });
+export function useVaultDocuments(options?: { enabled?: boolean }) {
+  return useQuery({ queryKey: VAULT_KEY, queryFn: listDocuments, enabled: options?.enabled ?? true });
 }
 
 export function useVaultDocument(id?: string) {
@@ -27,7 +27,7 @@ export function useAddDocument() {
   });
 }
 
-type Patch = { id: string; patch: Partial<Pick<VaultDoc, 'title' | 'category' | 'kind'>> };
+type Patch = { id: string; patch: DocumentPatch };
 
 /** Renommer ou déplacer : affiché tout de suite, remis comme avant si la base refuse. */
 export function useUpdateDocument() {

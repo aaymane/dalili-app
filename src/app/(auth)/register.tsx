@@ -193,7 +193,12 @@ export default function Register() {
               placeholder={t('auth.register.birthPlaceholder')}
               error={errors.birth}
             />
-            <PressableScale onPress={() => setCgu((v) => !v)} haptic="select" style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 }}>
+            <PressableScale
+              onPress={() => setCgu((v) => !v)}
+              haptic="select"
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: cgu }}
+              style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 }}>
               <View style={[{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' }, cgu && { backgroundColor: c.electric, borderColor: c.electric }]}>
                 {cgu && <Check size={14} color="#fff" strokeWidth={3} />}
               </View>

@@ -35,9 +35,9 @@ describe('rappels d’échéances', () => {
     expect(planReminders([custom], NOW)[0]).toMatchObject({ id: 'reminder:custom-1:1', url: '/(app)/parcours' });
   });
 
-  it('au plus 50 rappels (iOS en garde 64 : la place restante est pour les appels)', () => {
+  it('au plus 44 rappels (iOS en garde 64 : la place restante est pour les appels et le coffre)', () => {
     const many = Array.from({ length: 50 }, (_, i) => official(`s${i}`, 10 + i));
-    expect(planReminders(many, NOW)).toHaveLength(50);
+    expect(planReminders(many, NOW)).toHaveLength(44);
   });
 
   it('sans autorisation, rien n’est planifié ; avec, la liste remplace les anciens rappels et seulement eux', async () => {
