@@ -17,6 +17,8 @@ import { useJourney } from '@/features/journey/store';
 import { askNotifications, turnOffNotifications } from '@/features/notifications/push';
 import { AvatarSheet } from '@/features/profile/components/AvatarSheet';
 import { daysFromToday } from '@/lib/date';
+import { PassportPage } from '@/features/journey/components/PassportPage';
+import { usePassport } from '@/features/journey/passport';
 import { IdentityCard, type IdentityStat } from '@/features/profile/components/IdentityCard';
 import { LanguageSheet } from '@/features/profile/components/LanguageSheet';
 import { NameCard } from '@/features/profile/components/NameCard';
@@ -67,6 +69,7 @@ export default function Profil() {
     ]);
   };
 
+  const passport = usePassport();
   const city = mentor?.city ?? profile.mentorCity ?? t('common.france');
   // Le compte à rebours seulement avec une vraie date d'arrivée (sans elle, le parcours en suppose une).
   const daysLeft = profile.arrivalDate ? daysFromToday(j.arrival) : null;
@@ -108,6 +111,13 @@ export default function Profil() {
             accent={accent}
             onAvatar={() => setAvatarOpen(true)}
             avatarA11y={profile.avatarUri ? t('profile.changePhoto') : t('profile.addPhoto')}
+            back={isMentor ? undefined : <PassportPage stamps={passport} />}
+            flipLabels={{
+              open: t('passport.open'),
+              close: t('passport.close'),
+              openA11y: `${t('passport.openA11y')}, ${passport.length ? t('passport.count', { count: passport.length }) : t('passport.none')}`,
+              closeA11y: t('passport.closeA11y'),
+            }}
           />
         </Animated.View>
 

@@ -56,7 +56,8 @@ async function pullFromServer() {
   const [saved, journey] = await Promise.all([fetchProfile(), fetchJourney()]);
   if (journey) {
     const merged = mergeJourney(before.journey, useJourneyStore.getState(), journey);
-    useJourneyStore.setState({ overrides: merged.overrides, custom: merged.custom });
+    // Les dates du téléphone gagnent : elles disent quand l'étudiant a vraiment coché.
+    useJourneyStore.setState((s) => ({ overrides: merged.overrides, custom: merged.custom, doneAt: { ...journey.doneAt, ...s.doneAt } }));
     // Cochées sur ce téléphone quand l'envoi avait échoué : on les renvoie maintenant.
     merged.toPush.forEach((id) => syncStep(id, merged.overrides[id]).catch(() => {}));
   }

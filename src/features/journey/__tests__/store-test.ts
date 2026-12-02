@@ -11,6 +11,20 @@ describe('parcours', () => {
     expect(useJourneyStore.getState().overrides.cvec).toBe(false);
   });
 
+  it('date le tampon quand on coche, l’efface quand on décoche', () => {
+    const avant = Date.now();
+    useJourneyStore.getState().toggle('cvec', true);
+    const at = useJourneyStore.getState().doneAt.cvec;
+    expect(new Date(at).getTime()).toBeGreaterThanOrEqual(avant);
+    useJourneyStore.getState().toggle('cvec', false);
+    expect(useJourneyStore.getState().doneAt.cvec).toBeUndefined();
+    const item = useJourneyStore.getState().addCustom('Acheter un adaptateur', '2026-11-10');
+    useJourneyStore.getState().toggleCustom(item.id);
+    expect(useJourneyStore.getState().doneAt[item.id]).toBeDefined();
+    useJourneyStore.getState().toggleCustom(item.id);
+    expect(useJourneyStore.getState().doneAt[item.id]).toBeUndefined();
+  });
+
   it('cocher le visa ouvre le billet une seule fois', () => {
     const s = useJourneyStore.getState();
     s.toggle('visa', true);

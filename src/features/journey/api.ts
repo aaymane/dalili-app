@@ -28,13 +28,15 @@ export async function fetchJourney() {
   // Sans compte, une liste vide effacerait le parcours du téléphone (le serveur gagne) : on ne rend rien.
   if (!uid) return null;
   const [steps, custom] = await Promise.all([
-    supabase.from('step_progress').select('step_id, done').eq('user_id', uid),
+    supabase.from('step_progress').select('step_id, done, updated_at').eq('user_id', uid),
     supabase.from('custom_steps').select('id, title, due_date, done').eq('user_id', uid).order('due_date'),
   ]);
   if (steps.error) throw steps.error;
   if (custom.error) throw custom.error;
   return {
     overrides: Object.fromEntries(steps.data.map((r) => [r.step_id, r.done])) as Record<string, boolean>,
+    // La dernière fois que l'étape a été cochée : la date de son tampon sur un nouveau téléphone.
+    doneAt: Object.fromEntries(steps.data.filter((r) => r.done && r.updated_at).map((r) => [r.step_id, r.updated_at as string])) as Record<string, string>,
     custom: custom.data.map((r) => ({ id: `custom-${r.id}`, title: r.title, date: r.due_date, done: r.done })),
   };
 }

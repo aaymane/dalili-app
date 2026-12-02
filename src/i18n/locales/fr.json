@@ -1865,5 +1865,21 @@
     "attentionSub": "Pense à lancer le renouvellement à temps.",
     "attentionMore_one": "Et {{count}} autre papier à surveiller.",
     "attentionMore_other": "Et {{count}} autres papiers à surveiller."
+  },
+  "stamp": {
+    "done": "FAIT"
+  },
+  "passport": {
+    "open": "Passeport",
+    "close": "Ma carte",
+    "title": "Passeport DALILI",
+    "count_one": "{{count}} tampon",
+    "count_other": "{{count}} tampons",
+    "none": "Aucun tampon",
+    "emptyStamp": "Ton 1er tampon",
+    "empty": "Coche une étape de ton parcours : son tampon se posera ici.",
+    "openA11y": "Retourner ta carte et voir ton passeport",
+    "closeA11y": "Retourner pour revoir ta carte",
+    "a11yStamps": "Tes tampons : {{list}}"
   }
 }

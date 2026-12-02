@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
+import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 
-import { celebrate } from '@/components/feedback/Confetti';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { daysFromToday, formatDayMonth } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -14,7 +15,9 @@ import { makeStyles, useTheme } from '@/theme/scheme';
 import { motion } from '@/theme/tokens';
 import { pop } from '@/theme/motion';
 
+import { stampLine } from '../passport';
 import { useJourneyStore, type JourneyItem } from '../store';
+import { StampBurst } from './InkStamp';
 
 /**
  * Où en est l'étape, en quelques mots à droite de la ligne : à toi de jouer, en retard, bientôt.
@@ -47,7 +50,10 @@ export function StepStatus({ item }: { item: JourneyItem }) {
 
 /** Ligne d'étape du Parcours-quête (officielle ou perso), dans la liste de sa phase, avec validation animée. */
 export function StepRow({ item }: { item: JourneyItem }) {
-  const { c } = useTheme();
+  const { c, tones } = useTheme();
+  const profile = useProfile((s) => s.profile);
+  // Le tampon « FAIT » posé sur la ligne au moment où on la coche (la ligne reste en place : PhaseSteps).
+  const [stamp, setStamp] = useState<{ id: number; line: string } | null>(null);
   const styles = useStyles();
   const toggle = useJourneyStore((s) => s.toggle);
   const toggleCustom = useJourneyStore((s) => s.toggleCustom);
@@ -64,10 +70,12 @@ export function StepRow({ item }: { item: JourneyItem }) {
   const onCheck = () => {
     if (item.kind === 'official') toggle(item.step.id, !done);
     else toggleCustom(item.custom.id);
-    if (!done) {
-      haptics.success();
-      if (isCurrent) celebrate();
-    } else haptics.tap();
+    // Cochée : le tampon tombe et donne lui-même l'impact au contact. Décochée : un simple toucher.
+    if (!done) setStamp({ id: Date.now(), line: stampLine(profile, new Date()) });
+    else {
+      setStamp(null);
+      haptics.tap();
+    }
   };
 
   const title = item.kind === 'official' ? item.step.title : item.custom.title;
@@ -98,6 +106,11 @@ export function StepRow({ item }: { item: JourneyItem }) {
         </Text>
       </View>
       <StepStatus item={item} />
+      {stamp ? (
+        <View style={styles.stamp} pointerEvents="none">
+          <StampBurst key={stamp.id} size="md" label={t('stamp.done')} line={stamp.line} ink={tones.green.ink} wear={{ paper: c.card, seed: stamp.id % 13 }} rotate={-9} hold={1100} onDone={() => setStamp(null)} />
+        </View>
+      ) : null}
     </PressableScale>
   );
 }
@@ -107,4 +120,5 @@ const useStyles = makeStyles(({ c }) => ({
   current: { backgroundColor: c.electricSoft },
   check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   currentDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.electric },
+  stamp: { position: 'absolute', end: 14, top: 0, bottom: 0, justifyContent: 'center' },
 }));

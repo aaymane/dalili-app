@@ -115,7 +115,9 @@ Dans Expo Go, l'écran blanc avec l'icône et « Loading… » appartient à Exp
 | Appui sur un élément | `tap` | `PressableScale` 0.96 |
 | Choix dans une liste ou un segment | `select` | curseur en `spring` |
 | Action importante (réserver, valider) | `press` | — |
-| Étape ou phase terminée | `success` + `celebrate()` | confettis, coche en `springBouncy` |
+| Étape cochée | `press` au contact du tampon | tampon « FAIT » qui tombe et s'écrase (voir « Le tampon et le passeport ») |
+| Phase terminée, billet débloqué | `success` + `celebrate()` | confettis |
+| Carte du Profil retournée | `select` au passage de la tranche | ressort qui reprend la vitesse du doigt |
 
 ## 4. Profondeur : 5 couches, pas une de plus
 
@@ -207,6 +209,15 @@ Ce qui reste des pistes vit dans M2 : le **chemin** (tracé au défilement, avio
 - Le billet bascule de 12° à plat et grandit de 0,9 à 1 (`springSoft`, `perspective`), puis `success` + `celebrate()` et le **reflet holographique** s'allume : un shader Skia découpé dans la forme du billet, une bande irisée discrète qui glisse avec le capteur de rotation, et le billet s'incline de 6° au plus.
 - C'est un écran de la pile, pas une modale native : les confettis de la racine passent par-dessus. Un seul bouton : « Garder mon billet ».
 - Réduction des animations : billet à plat, sans reflet ni bascule.
+
+### Le tampon et le passeport (02/12)
+
+Les confettis sont partout, dans toutes les apps. Le tampon est à DALILI : chaque étape cochée en pose un, comme à la douane.
+
+- **Le tampon** (`features/journey/components/InkStamp.tsx`) : double filet, « FAIT » en Montserrat Black espacé, dessous « CVEC · 2 DÉC · ALGER » (le sigle de l'étape, le jour, la ville où l'on est ce jour-là : celle du départ avant l'arrivée, celle de France après). Encre verte du « fait » (`tones.green.ink`), penchée de 7 à 9°. L'encre est usée : un shader Skia pose des grains de papier par-dessus, plus serrés par plaques.
+- **Le coup de tampon** (`StampBurst`) : il tombe d'au-dessus, plus grand (×1,85) et plus penché, en accélérant (190 ms, `Easing.in`), comme une main qui appuie ; au contact, impact haptique `press`, il s'écrase d'un rien (0,955 en 55 ms) puis l'encre s'étale (1,012) et déborde en un anneau qui s'efface (480 ms). Sur une ligne du parcours, il reste 1,1 s puis s'efface (la ligne ne bouge pas : `PhaseSteps`). Sur la fiche d'une étape, il se pose au milieu et la fiche se referme 950 ms après (le billet attend 1,4 s). Mouvement réduit : fondu, même impact.
+- **Le passeport** (`PassportPage`, au dos de la carte du Profil) : bouton de verre « Passeport » à côté du rôle, ou glisser la carte du doigt. Une page de passeport nuit avec un fond guilloché (shader) et le logo en filigrane ; un tampon par étape faite, avec sa date (`doneAt` dans le store, relue depuis `step_progress.updated_at` sur un nouveau téléphone), en trois encres (`stampInks` : vert, bleu ciel, blanc cassé), rectangles ou ronds, posés de travers et qui se chevauchent au-delà de 12. Les plus anciens d'abord, le dernier par-dessus.
+- **Le retournement** : en 2D (la face se resserre et recule d'un rien à mi-tour), pas en vraie perspective : sur iOS, le calque Metal de Skia ne suit pas la perspective de son parent et le ciel se détachait du texte. Ressort qui reprend la vitesse du doigt, sans rebond visible ; `select` au passage de la tranche. Mouvement réduit : fondu entre les deux faces.
 
 ### La nuit pour les moments de marque, le matin pour le quotidien
 

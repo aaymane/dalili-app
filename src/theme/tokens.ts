@@ -244,6 +244,12 @@ export const darkShadow: ShadowSet = {
   glow: { ...shadow.glow, shadowColor: '#3D7BFF', shadowOpacity: 0.45 },
 };
 
+/**
+ * Encres des tampons du passeport, au dos de la carte du Profil (fond nuit dans les deux thèmes) :
+ * le vert du « fait », un bleu ciel et un blanc cassé, comme les encres variées d'une douane.
+ */
+export const stampInks = ['#7DE3B9', '#A9C1FF', '#EEF1FF'] as const;
+
 /** Mouvement — springs & durées partagés pour une sensation cohérente. */
 export const motion = {
   spring: { damping: 18, stiffness: 220, mass: 0.9 },

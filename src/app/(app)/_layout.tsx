@@ -32,7 +32,8 @@ function useTicketUnlock() {
   const pending = useJourneyStore((s) => s.ticketPending);
   useEffect(() => {
     if (!pending) return;
-    const t = setTimeout(() => router.push('/(app)/billet'), 1000);
+    // La fiche de l'étape se referme 950 ms après le tampon : on attend qu'elle soit partie.
+    const t = setTimeout(() => router.push('/(app)/billet'), 1400);
     return () => clearTimeout(t);
   }, [pending]);
 }

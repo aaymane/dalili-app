@@ -89,7 +89,10 @@ export default function DevProfil() {
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
     useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();
-    [...preset.done, ...(faites ? faites.split(',') : [])].forEach((id) => useJourneyStore.getState().toggle(id, true));
+    const done = [...preset.done, ...(faites ? faites.split(',') : [])];
+    done.forEach((id) => useJourneyStore.getState().toggle(id, true));
+    // Des tampons datés sur les semaines passées (tous cochés aujourd'hui, le passeport serait d'un seul jour).
+    useJourneyStore.setState({ doneAt: Object.fromEntries(done.map((id, i) => [id, addDays(new Date(), -(done.length - i) * 4).toISOString()])) });
     // Le profil arrive avec son visa déjà validé : pas de déblocage, sauf si on veut le tester.
     if (!deblocage) useJourneyStore.getState().markTicketSeen();
     if (langue) useLanguage.getState().setPreference(langue);

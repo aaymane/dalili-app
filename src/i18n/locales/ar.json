@@ -2061,5 +2061,25 @@
     "attentionMore_few": "و{{count}} أوراق أخرى تحتاج إلى متابعة.",
     "attentionMore_many": "و{{count}} ورقة أخرى تحتاج إلى متابعة.",
     "attentionMore_other": "و{{count}} ورقة أخرى تحتاج إلى متابعة."
+  },
+  "stamp": {
+    "done": "تمّ"
+  },
+  "passport": {
+    "open": "جواز السفر",
+    "close": "بطاقتي",
+    "title": "جواز سفر DALILI",
+    "count_zero": "لا طوابع بعد",
+    "count_one": "طابع واحد",
+    "count_two": "طابعان",
+    "count_few": "{{count}} طوابع",
+    "count_many": "{{count}} طابعًا",
+    "count_other": "{{count}} طابع",
+    "none": "لا طوابع بعد",
+    "emptyStamp": "طابعك الأول",
+    "empty": "أنجز خطوة من مسارك: سيُوضع طابعها هنا.",
+    "openA11y": "اقلب بطاقتك لترى جواز سفرك",
+    "closeA11y": "اقلب لتعود إلى بطاقتك",
+    "a11yStamps": "طوابعك: {{list}}"
   }
 }

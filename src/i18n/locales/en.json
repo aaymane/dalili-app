@@ -1865,5 +1865,21 @@
     "attentionSub": "Remember to start the renewal in time.",
     "attentionMore_one": "And {{count}} other paper to keep an eye on.",
     "attentionMore_other": "And {{count}} other papers to keep an eye on."
+  },
+  "stamp": {
+    "done": "DONE"
+  },
+  "passport": {
+    "open": "Passport",
+    "close": "My card",
+    "title": "DALILI passport",
+    "count_one": "{{count}} stamp",
+    "count_other": "{{count}} stamps",
+    "none": "No stamps yet",
+    "emptyStamp": "Your 1st stamp",
+    "empty": "Tick off a step of your journey: its stamp will land here.",
+    "openA11y": "Turn your card over to see your passport",
+    "closeA11y": "Turn back to your card",
+    "a11yStamps": "Your stamps: {{list}}"
   }
 }

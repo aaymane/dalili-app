@@ -14,12 +14,23 @@ import { useSteps, type Phase, type Step } from './steps';
 
 export type CustomStep = { id: string; title: string; date: string; done: boolean };
 
+/** Cochée : on retient l'instant (le tampon du passeport) ; décochée : le tampon s'efface. */
+function stampDate(doneAt: Record<string, string>, id: string, done: boolean) {
+  if (!done) {
+    const { [id]: _gone, ...rest } = doneAt;
+    return rest;
+  }
+  return { ...doneAt, [id]: new Date().toISOString() };
+}
+
 /** L'étape reste cochée sur le téléphone ; on prévient seulement que la base ne l'a pas reçue. */
 const notSaved = () => toast(t('journey.notSaved'), 'info');
 
 type JourneyState = {
   /** Statut forcé par l'utilisateur (prioritaire sur `autoDone`). */
   overrides: Record<string, boolean>;
+  /** Quand chaque étape (officielle ou perso) a été cochée, en ISO : la date de son tampon dans le passeport. */
+  doneAt: Record<string, string>;
   custom: CustomStep[];
   /** Phases déjà célébrées (badge débloqué). */
   celebrated: Phase[];
@@ -40,13 +51,18 @@ export const useJourneyStore = create<JourneyState>()(
   persist(
     (set) => ({
       overrides: {},
+      doneAt: {},
       custom: [],
       celebrated: [],
       ticketPending: false,
       ticketSeen: false,
       toggle: (id, done) => {
         // Seul le geste de l'étudiant ouvre le billet : une reprise depuis le serveur ne passe pas par ici.
-        set((s) => ({ overrides: { ...s.overrides, [id]: done }, ticketPending: s.ticketPending || (id === 'visa' && done && !s.ticketSeen) }));
+        set((s) => ({
+          overrides: { ...s.overrides, [id]: done },
+          doneAt: stampDate(s.doneAt, id, done),
+          ticketPending: s.ticketPending || (id === 'visa' && done && !s.ticketSeen),
+        }));
         syncStep(id, done).catch(notSaved);
         track('step_toggled', { step: id, done });
       },
@@ -61,7 +77,7 @@ export const useJourneyStore = create<JourneyState>()(
           const custom = s.custom.map((c) => (c.id === id ? { ...c, done: !c.done } : c));
           const item = custom.find((c) => c.id === id);
           if (item) syncCustomStep(item).catch(notSaved);
-          return { custom };
+          return { custom, doneAt: item ? stampDate(s.doneAt, id, item.done) : s.doneAt };
         }),
       removeCustom: (id) =>
         set((s) => {
@@ -71,7 +87,7 @@ export const useJourneyStore = create<JourneyState>()(
         }),
       markCelebrated: (phase) => set((s) => ({ celebrated: [...new Set([...s.celebrated, phase])] })),
       markTicketSeen: () => set({ ticketPending: false, ticketSeen: true }),
-      reset: () => set({ overrides: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false }),
+      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false }),
     }),
     { name: 'dalili.journey', storage: persistStorage, version: 1 },
   ),

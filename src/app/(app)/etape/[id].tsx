@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BookOpen, CalendarClock, Check, CircleDot, Clock, Heart, ShieldAlert, Sparkles, UsersRound } from 'lucide-react-native';
-import { ScrollView, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { celebrate } from '@/components/feedback/Confetti';
 import { Button } from '@/components/ui/Button';
 import { ArrowUpRight, ChevronRight } from '@/components/ui/DirIcons';
 import { IconTile } from '@/components/ui/IconTile';
@@ -17,9 +17,12 @@ import { readMinutes } from '@/data/content';
 import { useContent, useGuide } from '@/data/hooks';
 import { openTerm } from '@/features/guides/components/GlossarySheet';
 import { DocumentsCard, FaqList, FigureList, KeyFactsCard, SourcesCard } from '@/features/guides/components/GuideParts';
+import { StampBurst } from '@/features/journey/components/InkStamp';
 import { StepIcon } from '@/features/journey/components/StepIcon';
+import { stampLine } from '@/features/journey/passport';
 import { useStep } from '@/features/journey/steps';
 import { useJourney, useJourneyStore } from '@/features/journey/store';
+import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, formatLong } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -32,13 +35,15 @@ import { rise } from '@/theme/motion';
  * restent dans une barre fixe en bas : jamais besoin de descendre pour agir.
  */
 export default function StepSheet() {
-  const { c } = useTheme();
+  const { c, tones } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const step = useStep(id);
   const j = useJourney();
   const toggle = useJourneyStore((s) => s.toggle);
+  const profile = useProfile((s) => s.profile);
+  const [stamp, setStamp] = useState<string | null>(null);
   const { data: guide } = useGuide(step?.guides[0]);
   const { data: manifest } = useContent('manifest');
   const { data: journey } = useContent('journey');
@@ -52,12 +57,12 @@ export default function StepSheet() {
   const openGuide = (slug: string) => router.push({ pathname: '/(app)/guide/[id]', params: { id: slug } });
 
   const markDone = () => {
+    if (stamp) return;
     toggle(step.id, !done);
-    if (!done) {
-      haptics.success();
-      celebrate();
-      setTimeout(() => router.back(), 700);
-    }
+    if (done) return haptics.tap();
+    // Le tampon se pose sur la fiche (impact au contact), on le voit, puis la fiche se referme.
+    setStamp(stampLine(profile, new Date(), step.tags[0]));
+    setTimeout(() => router.back(), 950);
   };
 
   const ask = (q: string) => {
@@ -273,6 +278,16 @@ export default function StepSheet() {
           </View>
         </View>
       </Animated.View>
+
+      {stamp ? (
+        <View style={styles.stampLayer} pointerEvents="none">
+          {/* La fiche passe au second plan : le tampon se lit, au lieu de se mêler au texte dessous. */}
+          <Animated.View entering={FadeIn.duration(180).reduceMotion(ReduceMotion.System)} style={StyleSheet.absoluteFill}>
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.card, opacity: 0.86 }]} />
+          </Animated.View>
+          <StampBurst size="lg" label={t('stamp.done')} line={stamp} ink={tones.green.ink} wear={{ paper: c.card, seed: 5 }} rotate={-7} />
+        </View>
+      ) : null}
     </>
   );
 }
@@ -291,4 +306,5 @@ const useStyles = makeStyles(({ c }) => ({
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 22, paddingTop: 10, backgroundColor: c.card },
   fade: { position: 'absolute', left: 0, right: 0, top: -28, height: 28 },
   footerRow: { flexDirection: 'row', gap: 10, maxWidth: 620, width: '100%', alignSelf: 'center' },
+  stampLayer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingBottom: 120, paddingHorizontal: 24 },
 }));
