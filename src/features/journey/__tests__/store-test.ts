@@ -49,4 +49,13 @@ describe('parcours', () => {
     useJourneyStore.getState().markCelebrated('before');
     expect(useJourneyStore.getState().celebrated).toEqual(['before']);
   });
+
+  it('retient le dernier compte à rebours vu, oublié à la remise à zéro', () => {
+    expect(useJourneyStore.getState().countdownSeen).toBeNull();
+    useJourneyStore.getState().markCountdownSeen(13);
+    useJourneyStore.getState().markCountdownSeen(12);
+    expect(useJourneyStore.getState().countdownSeen).toBe(12);
+    useJourneyStore.getState().reset();
+    expect(useJourneyStore.getState().countdownSeen).toBeNull();
+  });
 });

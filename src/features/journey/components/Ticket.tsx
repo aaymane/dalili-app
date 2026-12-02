@@ -1,15 +1,17 @@
 import { BlurMask, Canvas, Fill, Group, LinearGradient, Path, PathOp, RoundedRect, Shader, Skia, vec } from '@shopify/react-native-skia';
 import { Lock, Plane } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
-import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { holoEffect, type Holo } from '@/components/brand/Holo';
 import { skyEffect, useSkyUniforms } from '@/components/brand/StarField';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { t, useT } from '@/i18n';
+import { SplitFlap } from '@/features/home/mentor/SplitFlap';
+import { t, useIsRTL, useT } from '@/i18n';
+import { useLayoutSize } from '@/lib/useLayoutSize';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { fonts, radius } from '@/theme/tokens';
 
 export type TicketData = {
   from: string;
@@ -44,7 +46,7 @@ function bars(seed: string) {
  */
 function TicketBackground({ locked = false, holo }: { locked?: boolean; holo?: Holo }) {
   const { gradients, scheme } = useTheme();
-  const size = useSharedValue({ width: 0, height: 0 });
+  const [size, onLayout] = useLayoutSize();
   const uniforms = useSkyUniforms(size, { variant: 'card' });
   const clip = useDerivedValue(() => {
     const { width: w, height: h } = size.get();
@@ -59,39 +61,41 @@ function TicketBackground({ locked = false, holo }: { locked?: boolean; holo?: H
     return { res: [size.get().width, size.get().height], tilt: [t.x, t.y], on: holo?.on.get() ?? 0 };
   });
   return (
-    <Canvas style={StyleSheet.absoluteFill} onSize={size}>
-      <Group clip={clip}>
-        <Fill>
-          <LinearGradient start={vec(0, 0)} end={end} colors={[...gradients.night]} />
-        </Fill>
-        {skyEffect ? (
+    <View style={StyleSheet.absoluteFill} onLayout={onLayout}>
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Group clip={clip}>
           <Fill>
-            <Shader source={skyEffect} uniforms={uniforms} />
+            <LinearGradient start={vec(0, 0)} end={end} colors={[...gradients.night]} />
           </Fill>
-        ) : null}
-        {holo && holoEffect ? (
-          <Fill>
-            <Shader source={holoEffect} uniforms={holoUniforms} />
-          </Fill>
-        ) : null}
-        {scheme === 'dark' ? (
-          // En sombre, le billet nuit se fondait dans le fond nuit : un liseré de lumière venue d'en haut le détache.
-          // Tracé dans la découpe, il suit les coins et les encoches ; seule sa moitié intérieure se voit (1 px).
-          <Path path={clip} style="stroke" strokeWidth={2.4}>
-            <LinearGradient start={vec(0, 0)} end={down} colors={['rgba(150,178,255,0.8)', 'rgba(150,178,255,0.1)']} />
-          </Path>
-        ) : null}
-        {locked ? (
-          <>
-            {/* Verrouillé : le contenu n'est qu'une silhouette floue, sous un voile nuit. */}
-            {GHOSTS.map((g, i) => (
-              <Ghost key={i} size={size} spec={g} />
-            ))}
-            <Fill color="rgba(11,18,51,0.35)" />
-          </>
-        ) : null}
-      </Group>
-    </Canvas>
+          {skyEffect ? (
+            <Fill>
+              <Shader source={skyEffect} uniforms={uniforms} />
+            </Fill>
+          ) : null}
+          {holo && holoEffect ? (
+            <Fill>
+              <Shader source={holoEffect} uniforms={holoUniforms} />
+            </Fill>
+          ) : null}
+          {scheme === 'dark' ? (
+            // En sombre, le billet nuit se fondait dans le fond nuit : un liseré de lumière venue d'en haut le détache.
+            // Tracé dans la découpe, il suit les coins et les encoches ; seule sa moitié intérieure se voit (1 px).
+            <Path path={clip} style="stroke" strokeWidth={2.4}>
+              <LinearGradient start={vec(0, 0)} end={down} colors={['rgba(150,178,255,0.8)', 'rgba(150,178,255,0.1)']} />
+            </Path>
+          ) : null}
+          {locked ? (
+            <>
+              {/* Verrouillé : le contenu n'est qu'une silhouette floue, sous un voile nuit. */}
+              {GHOSTS.map((g, i) => (
+                <Ghost key={i} size={size} spec={g} />
+              ))}
+              <Fill color="rgba(11,18,51,0.35)" />
+            </>
+          ) : null}
+        </Group>
+      </Canvas>
+    </View>
   );
 }
 
@@ -130,7 +134,40 @@ function ticketLabel(d: TicketData) {
  * Carte d'embarquement DALILI : ta ville → ta ville d'arrivée, le compte à rebours dans le talon.
  * Le jour J, elle devient « Bienvenue à … » et le talon reçoit le tampon « Arrivé·e ».
  */
-export function Ticket({ data, onPress, holo }: { data: TicketData; onPress?: () => void; holo?: Holo }) {
+/** Repère du nombre dans la traduction du compte à rebours (« J-{{n}} », « {{n}} يومًا »). */
+const SLOT = '\u0001';
+
+/**
+ * Le compte à rebours du talon, en volets d'aéroport (les tuiles du tableau du mentor, en petit). Immobile ;
+ * quand le nombre change (le matin, ou une nouvelle date d'arrivée), le volet tombe sur le bon chiffre avec un
+ * déclic. `board` : au déblocage, les chiffres défilent puis se posent après `board` ms (le tableau s'allume).
+ * Le « J- » vient de la traduction, devant ou après les tuiles selon la langue ; le billet reste en LTR, donc
+ * en arabe la rangée se retourne (« 12 » à droite, « يومًا » à sa gauche, lu de droite à gauche).
+ */
+function Countdown({ days, board }: { days: number; board?: number }) {
+  const { c } = useTheme();
+  const tr = useT();
+  const rtl = useIsRTL();
+  const styles = useStyles();
+  const value = String(days);
+  const [pre = '', post = ''] = tr('ticket.countdown', { n: SLOT }).split(SLOT).map((x) => x.trim());
+  const small = value.length > 2 || (pre + post).length > 2;
+  const affix = (text: string) =>
+    text ? (
+      <Text allowFontScaling={false} color={c.white} style={[styles.affix, small && styles.affixSm]}>
+        {text}
+      </Text>
+    ) : null;
+  return (
+    <View style={[styles.countdownRow, rtl && styles.countdownRtl]}>
+      {affix(pre)}
+      <SplitFlap value={value} label={tr('ticket.countdown', { n: days })} size={small ? 'ticketSm' : 'ticket'} mode={board == null ? 'counter' : 'board'} delay={board ?? 0} tick />
+      {affix(post)}
+    </View>
+  );
+}
+
+export function Ticket({ data, onPress, holo, board }: { data: TicketData; onPress?: () => void; holo?: Holo; board?: number }) {
   const { c } = useTheme();
   const tr = useT();
   const styles = useStyles();
@@ -196,9 +233,13 @@ export function Ticket({ data, onPress, holo }: { data: TicketData; onPress?: ()
           <Stamp />
         ) : (
           <>
-            <Text variant="hero" color="#fff" style={styles.countdown} adjustsFontSizeToFit numberOfLines={1}>
-              {data.dateKnown ? tr('ticket.countdown', { n: data.days }) : tr('ticket.countdownUnknown')}
-            </Text>
+            {data.dateKnown ? (
+              <Countdown days={data.days} board={board} />
+            ) : (
+              <Text variant="hero" color="#fff" style={styles.countdown} adjustsFontSizeToFit numberOfLines={1}>
+                {tr('ticket.countdownUnknown')}
+              </Text>
+            )}
             <Text variant="caption" color="rgba(255,255,255,0.6)" align="center">
               {data.dateKnown ? tr('ticket.beforeLeaving') : tr('ticket.setDate')}
             </Text>
@@ -274,6 +315,10 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   perforation: { width: 0, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.28)', marginVertical: 16 },
   stub: { width: STUB, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 8, gap: 2 },
   countdown: { fontFamily: 'Montserrat_900Black', fontSize: 28, lineHeight: 34 },
+  countdownRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 4 },
+  countdownRtl: { flexDirection: 'row-reverse' },
+  affix: { fontFamily: fonts.displayBlack, fontSize: 20, lineHeight: 26 },
+  affixSm: { fontSize: 13, lineHeight: 18 },
   barcode: { flexDirection: 'row', gap: 1.5, marginTop: 8 },
   stamp: { width: 70, height: 70, borderRadius: 35, borderWidth: 2, borderColor: c.mentorGlow, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-12deg' }] },
   lockWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 20 },

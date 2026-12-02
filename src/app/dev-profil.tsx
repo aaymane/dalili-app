@@ -7,10 +7,10 @@ import { VAULT_KEY } from '@/features/documents/hooks';
 import { unlockVault } from '@/features/documents/lock';
 import { useVaultDemo } from '@/features/documents/store';
 import { useJourneyStore } from '@/features/journey/store';
-import { useProfile } from '@/features/profile/store';
+import { effectiveArrival, useProfile } from '@/features/profile/store';
 import { emptyProfile, type Profile } from '@/features/profile/types';
 import { useLanguage, type LanguagePreference } from '@/i18n';
-import { addDays, toISODate } from '@/lib/date';
+import { addDays, daysFromToday, toISODate } from '@/lib/date';
 import { queryClient } from '@/lib/query';
 
 /**
@@ -23,6 +23,7 @@ import { queryClient } from '@/lib/query';
  * /dev-profil?p=salma&langue=ar → même profil, app en arabe (fr, ar, en ou system).
  * /dev-profil?p=aymen&faites=bourses,tcf → même profil, avec ces étapes en plus déjà faites.
  * /dev-profil?p=salma&deblocage=1 → même profil, et l'écran de déblocage du billet s'ouvre comme si le visa venait d'être coché.
+ * /dev-profil?p=salma&veille=1 → même profil, l'accueil a été vu hier : les volets du billet tombent de J-13 à J-12.
  * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
@@ -68,7 +69,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -77,6 +78,7 @@ export default function DevProfil() {
     faites?: string;
     langue?: LanguagePreference;
     coffre?: string;
+    veille?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -95,6 +97,8 @@ export default function DevProfil() {
     useJourneyStore.setState({ doneAt: Object.fromEntries(done.map((id, i) => [id, addDays(new Date(), -(done.length - i) * 4).toISOString()])) });
     // Le profil arrive avec son visa déjà validé : pas de déblocage, sauf si on veut le tester.
     if (!deblocage) useJourneyStore.getState().markTicketSeen();
+    // `veille=1` : l'accueil a été vu hier (un jour de plus au compteur), pour voir les volets du matin tomber.
+    if (veille) useJourneyStore.setState({ countdownSeen: daysFromToday(effectiveArrival(useProfile.getState().profile)) + 1 });
     if (langue) useLanguage.getState().setPreference(langue);
     if (coffre) {
       // Des fiches sans fichier (PDF) : assez pour voir la liste, les badges et la date d'expiration.
@@ -116,7 +120,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

@@ -1,7 +1,7 @@
 import { Canvas, DashPathEffect, Fill, Group, LinearGradient, Path, PathOp, Shader, Skia, vec } from '@shopify/react-native-skia';
 import { BadgeCheck, Camera, RotateCcw, Stamp } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -25,6 +25,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useIsRTL } from '@/i18n';
 import { haptics } from '@/lib/haptics';
+import { useLayoutSize } from '@/lib/useLayoutSize';
 import { EASE_OUT } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { depth, radius } from '@/theme/tokens';
@@ -53,16 +54,6 @@ type Props = {
   back?: ReactNode;
   flipLabels?: { open: string; close: string; openA11y: string; closeA11y: string };
 };
-
-/**
- * La taille d'un fond Skia, prise de la mise en page et pas de `onSize` : celle-ci suit les transformations des
- * parents, et pendant que la carte se retourne le dessin rétrécissait une deuxième fois (le ciel se détachait du texte).
- */
-function useLayoutSize() {
-  const size = useSharedValue({ width: 0, height: 0 });
-  const onLayout = (e: LayoutChangeEvent) => size.set({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height });
-  return [size, onLayout] as const;
-}
 
 /**
  * Fond Skia : dégradé nuit, ciel étoilé et reflet holographique qui suivent l'inclinaison du téléphone, découpés

@@ -14,7 +14,7 @@ import { Text } from '@/components/ui/Text';
 import { useGroups, useMentors, useMyBookings } from '@/data/hooks';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { Ticket } from '@/features/journey/components/Ticket';
-import { useTicket } from '@/features/journey/ticket';
+import { useMorningCountdown, useTicket } from '@/features/journey/ticket';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
 import { MentorTile } from '@/features/mentors/components/MentorCard';
@@ -45,6 +45,8 @@ export function StudentHome() {
   const bookings = splitAppointments(allBookings).upcoming;
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const ticket = useTicket();
+  // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
+  const days = useMorningCountdown(ticket.data.days, ticket.onHome && ticket.data.dateKnown && ticket.data.days > 0);
   const t = useT();
 
   const city = profile.destinationCity;
@@ -58,7 +60,7 @@ export function StudentHome() {
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {ticket.onHome ? (
           <Animated.View entering={enter(0)}>
-            <Ticket data={ticket.data} onPress={() => setArrivalOpen(true)} />
+            <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} />
           </Animated.View>
         ) : (
           <Greeting />

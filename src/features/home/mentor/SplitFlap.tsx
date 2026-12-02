@@ -5,6 +5,7 @@ import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedVal
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@/components/ui/Text';
+import { haptics } from '@/lib/haptics';
 import { EASE_IN_OUT, EASE_OUT } from '@/theme/motion';
 import { fonts } from '@/theme/tokens';
 
@@ -22,13 +23,26 @@ const FAST = 120;
 const FINAL = 340;
 const PERSPECTIVE = 340;
 
-type Size = { w: number; h: number; font: number; r: number; gap: number };
-/** `xl` : un nombre seul (le héros) ; `time` : une heure « 18:30 » qui tient dans la largeur d'un téléphone. */
+/** `shadow` : rayon de l'ombre portée des petites tuiles (les grandes gardent l'ombre profonde du tableau). */
+type Size = { w: number; h: number; font: number; r: number; gap: number; shadow?: number };
+/**
+ * `xl` : un nombre seul (le héros) ; `time` : une heure « 18:30 » qui tient dans la largeur d'un téléphone ;
+ * `ticket` / `ticketSm` : le compte à rebours sur le talon du billet (deux chiffres, ou trois et plus).
+ */
 export const FLAP_SIZES = {
   xl: { w: 92, h: 128, font: 92, r: 18, gap: 10 },
   time: { w: 64, h: 92, font: 64, r: 13, gap: 6 },
   lg: { w: 50, h: 70, font: 46, r: 10, gap: 5 },
+  ticket: { w: 26, h: 38, font: 27, r: 6, gap: 3, shadow: 4 },
+  ticketSm: { w: 19, h: 28, font: 20, r: 5, gap: 2, shadow: 3 },
 } satisfies Record<string, Size>;
+
+/**
+ * `board` : à l'apparition, quelques chiffres défilent avant le bon, en cascade (le tableau qui s'allume).
+ * `counter` : le chiffre est déjà là ; quand la valeur change, un seul volet tombe, droit sur le bon chiffre
+ * (un compte à rebours ne passe pas par des chiffres au hasard).
+ */
+export type FlapMode = 'board' | 'counter';
 export type FlapSize = keyof typeof FLAP_SIZES;
 
 const randomDigit = (not: string) => {
@@ -54,21 +68,26 @@ function Half({ char, size, part }: { char: string; size: Size; part: 'top' | 'b
   );
 }
 
-function FlapTile({ char, delay, size }: { char: string; delay: number; size: Size }) {
+function FlapTile({ char, delay, size, mode, tick }: { char: string; delay: number; size: Size; mode: FlapMode; tick?: boolean }) {
   const reduce = useReducedMotion();
+  const counter = mode === 'counter';
   // `from` : le chiffre qui part (sa moitié haute tombe), `to` : celui qui arrive.
-  const [pair, setPair] = useState({ from: ' ', to: ' ' });
+  const [pair, setPair] = useState(() => (counter ? { from: char, to: char } : { from: ' ', to: ' ' }));
   const p = useSharedValue(1);
   const queue = useRef<string[]>([]);
   const running = useRef(false);
-  const settled = useRef(reduce ? char : ' ');
+  const settled = useRef(reduce || counter ? char : ' ');
+  const started = useRef(false);
 
   const run = () => {
     const next = queue.current.shift();
     if (next === undefined) {
+      // Le dernier volet vient de se poser : un petit déclic, comme la palette qui claque sur la butée.
+      if (running.current && tick) haptics.select();
       running.current = false;
       return;
     }
+    started.current = true;
     running.current = true;
     const last = queue.current.length === 0;
     setPair({ from: settled.current, to: next });
@@ -87,7 +106,7 @@ function FlapTile({ char, delay, size }: { char: string; delay: number; size: Si
     // Un chiffre défile 3 à 5 fois avant le bon à l'apparition, 1 fois quand il change ensuite.
     const first = settled.current === ' ';
     const isDigit = DIGITS.includes(char);
-    const steps = isDigit ? (first ? 3 + Math.floor(Math.random() * 3) : 1) : 0;
+    const steps = counter ? 0 : isDigit ? (first ? 3 + Math.floor(Math.random() * 3) : 1) : 0;
     const path: string[] = [];
     let prev = settled.current;
     for (let i = 0; i < steps; i++) {
@@ -96,7 +115,8 @@ function FlapTile({ char, delay, size }: { char: string; delay: number; size: Si
     }
     queue.current = [...path, char];
     if (running.current) return;
-    const timer = setTimeout(run, first ? delay : 0);
+    // Le premier départ attend son tour dans la cascade ; ensuite, tout de suite.
+    const timer = setTimeout(run, first || !started.current ? delay : 0);
     return () => clearTimeout(timer);
     // `run` lit ses refs : il n'a pas besoin d'être une dépendance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,7 +139,12 @@ function FlapTile({ char, delay, size }: { char: string; delay: number; size: Si
 
   return (
     // L'ombre sur l'enveloppe : sur iOS, une vue qui coupe son contenu (`overflow`) perd son ombre.
-    <View style={[styles.tileShadow, { width: size.w, height: size.h, borderRadius: size.r }]}>
+    <View
+      style={[
+        styles.tileShadow,
+        size.shadow ? { shadowRadius: size.shadow, shadowOffset: { width: 0, height: size.shadow * 0.7 }, shadowOpacity: 0.45, elevation: 3 } : null,
+        { width: size.w, height: size.h, borderRadius: size.r },
+      ]}>
       <View style={[styles.tile, { width: size.w, height: size.h, borderRadius: size.r }]}>
       {/* Fixes : en haut le nouveau chiffre (dévoilé par la chute), en bas l'ancien (recouvert à l'arrivée). */}
       <Half char={shown.to} size={size} part="top" />
@@ -148,9 +173,24 @@ function FlapTile({ char, delay, size }: { char: string; delay: number; size: Si
 
 /**
  * Une valeur affichée en volets : chiffres et lettres en tuiles, « : » et espaces en séparateurs.
- * `label` est lu par les lecteurs d'écran à la place des tuiles.
+ * `label` est lu par les lecteurs d'écran à la place des tuiles. `delay` : attente avant la première tuile ;
+ * `tick` : un déclic haptique quand chaque tuile se pose.
  */
-export function SplitFlap({ value, label, size = 'lg' }: { value: string; label: string; size?: FlapSize }) {
+export function SplitFlap({
+  value,
+  label,
+  size = 'lg',
+  mode = 'board',
+  delay = 0,
+  tick,
+}: {
+  value: string;
+  label: string;
+  size?: FlapSize;
+  mode?: FlapMode;
+  delay?: number;
+  tick?: boolean;
+}) {
   const s = FLAP_SIZES[size];
   const dot = Math.round(s.h * 0.08);
   let tileIndex = 0;
@@ -163,7 +203,7 @@ export function SplitFlap({ value, label, size = 'lg' }: { value: string; label:
             <View style={[styles.dot, { width: dot, height: dot, borderRadius: dot / 2 }]} />
           </View>
         ) : (
-          <FlapTile key={`t-${i}`} char={ch} size={s} delay={90 * tileIndex++} />
+          <FlapTile key={`t-${i}`} char={ch} size={s} delay={delay + 90 * tileIndex++} mode={mode} tick={tick} />
         ),
       )}
     </View>

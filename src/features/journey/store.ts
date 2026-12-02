@@ -38,6 +38,9 @@ type JourneyState = {
   ticketPending: boolean;
   /** Le déblocage a déjà été vu : il ne revient pas si on décoche puis recoche le visa. */
   ticketSeen: boolean;
+  /** Le compte à rebours la dernière fois que l'accueil l'a montré : le lendemain, le volet part de là. */
+  countdownSeen: number | null;
+  markCountdownSeen: (days: number) => void;
   toggle: (id: string, done: boolean) => void;
   addCustom: (title: string, date: string) => CustomStep;
   toggleCustom: (id: string) => void;
@@ -56,6 +59,8 @@ export const useJourneyStore = create<JourneyState>()(
       celebrated: [],
       ticketPending: false,
       ticketSeen: false,
+      countdownSeen: null,
+      markCountdownSeen: (days) => set((s) => (s.countdownSeen === days ? s : { countdownSeen: days })),
       toggle: (id, done) => {
         // Seul le geste de l'étudiant ouvre le billet : une reprise depuis le serveur ne passe pas par ici.
         set((s) => ({
@@ -87,7 +92,7 @@ export const useJourneyStore = create<JourneyState>()(
         }),
       markCelebrated: (phase) => set((s) => ({ celebrated: [...new Set([...s.celebrated, phase])] })),
       markTicketSeen: () => set({ ticketPending: false, ticketSeen: true }),
-      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false }),
+      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null }),
     }),
     { name: 'dalili.journey', storage: persistStorage, version: 1 },
   ),

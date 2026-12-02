@@ -97,7 +97,8 @@ export function TicketUnlock() {
         </Animated.View>
 
         <Animated.View style={[styles.ticket, card]}>
-          <Ticket data={ticket.data} holo={reduce ? undefined : { tilt, on }} />
+          {/* Le compte à rebours s'allume pendant que le billet se pose : les chiffres défilent, puis le bon. */}
+          <Ticket data={ticket.data} holo={reduce ? undefined : { tilt, on }} board={450} />
         </Animated.View>
 
         <Animated.View entering={rise(900)} style={{ gap: 12 }}>
