@@ -16,7 +16,8 @@ import { AddStepCard } from '@/features/journey/components/AddStepCard';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { JourneyPath } from '@/features/journey/components/JourneyPath';
 import { JourneySummary } from '@/features/journey/components/JourneySummary';
-import { StepRow, StepStatus } from '@/features/journey/components/StepRow';
+import { keyOf, PhaseSteps } from '@/features/journey/components/PhaseSteps';
+import { StepStatus } from '@/features/journey/components/StepRow';
 import { PHASES, phaseMeta } from '@/features/journey/steps';
 import { useJourney, type JourneyItem } from '@/features/journey/store';
 import { useProfile } from '@/features/profile/store';
@@ -27,8 +28,6 @@ import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 type Tab = 'steps' | 'path' | 'calendar';
-
-const keyOf = (it: JourneyItem) => (it.kind === 'official' ? it.step.id : it.custom.id);
 
 function DeadlineRow({ item }: { item: JourneyItem }) {
   const { c } = useTheme();
@@ -124,11 +123,7 @@ export default function Parcours() {
                       </Text>
                     )}
                   </View>
-                  <ListGroup>
-                    {items.map((it) => (
-                      <StepRow key={keyOf(it)} item={it} />
-                    ))}
-                  </ListGroup>
+                  <PhaseSteps items={items} />
                 </Animated.View>
               );
             })}

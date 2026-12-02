@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { NightStatusBar } from '@/components/layout/NightStatusBar';
 import { CallEnded } from '@/features/call/components/CallEnded';
 import { CallPreview } from '@/features/call/components/CallPreview';
 import { CallWaiting } from '@/features/call/components/CallWaiting';
@@ -68,6 +69,7 @@ export default function Call() {
 
   return (
     <View style={{ flex: 1 }}>
+      <NightStatusBar />
       {screen}
       <SafetySheet visible={reporting} onClose={() => setReporting(false)} target={{ bookingId: id }} name={peer.name} onBlocked={() => router.back()} />
     </View>

@@ -13,12 +13,15 @@ import { ArrowRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { FlyingMark, INTRO, MarkSlot, SplashCover, useLaunchIntro, Wordmark } from '@/features/auth/components/LaunchIntro';
-import { isDemoMode, useAuth } from '@/features/auth/store';import { useT } from '@/i18n';
-
+import { isDemoMode, useAuth } from '@/features/auth/store';
+import { useT } from '@/i18n';
+import { env } from '@/lib/env';
 import { useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
 
 const MARK = 86;
+/** Google et Apple : seulement quand ils sont branchés dans Supabase (ou en mode démo, où ils ouvrent un compte local). */
+const SOCIAL = isDemoMode || env.socialLogin;
 
 /** Écran d'accueil : Google, Apple ou email. Au lancement, il prend le relais de l'écran natif (LaunchIntro). */
 export default function Welcome() {
@@ -78,6 +81,7 @@ export default function Welcome() {
         </View>
 
         <View style={styles.actions}>
+          {SOCIAL && (
           <Animated.View entering={at(380, 120)}>
             <Button
               label={t('auth.google')}
@@ -87,7 +91,8 @@ export default function Welcome() {
               onPress={() => provider('google')}
             />
           </Animated.View>
-          {Platform.OS !== 'android' && (
+          )}
+          {SOCIAL && Platform.OS !== 'android' && (
             <Animated.View entering={at(460, 180)}>
               <Button
                 label={t('auth.apple')}
@@ -98,13 +103,15 @@ export default function Welcome() {
               />
             </Animated.View>
           )}
-          <Animated.View entering={at(540, 240)} style={styles.or}>
-            <View style={styles.line} />
-            <Text variant="caption" color="rgba(255,255,255,0.5)">
-              {t('auth.or')}
-            </Text>
-            <View style={styles.line} />
-          </Animated.View>
+          {SOCIAL && (
+            <Animated.View entering={at(540, 240)} style={styles.or}>
+              <View style={styles.line} />
+              <Text variant="caption" color="rgba(255,255,255,0.5)">
+                {t('auth.or')}
+              </Text>
+              <View style={styles.line} />
+            </Animated.View>
+          )}
           <Animated.View entering={at(600, 280)}>
             <Button label={t('auth.emailSignup')} icon={<ArrowRight size={18} color="#fff" />} onPress={() => router.push('/(auth)/register')} />
           </Animated.View>

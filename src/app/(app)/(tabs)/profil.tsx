@@ -16,7 +16,8 @@ import { isDemoMode, useAuth } from '@/features/auth/store';
 import { useJourney } from '@/features/journey/store';
 import { askNotifications, turnOffNotifications } from '@/features/notifications/push';
 import { AvatarSheet } from '@/features/profile/components/AvatarSheet';
-import { IdentityCard } from '@/features/profile/components/IdentityCard';
+import { daysFromToday } from '@/lib/date';
+import { IdentityCard, type IdentityStat } from '@/features/profile/components/IdentityCard';
 import { LanguageSheet } from '@/features/profile/components/LanguageSheet';
 import { NameCard } from '@/features/profile/components/NameCard';
 import { splitMentorAgenda } from '@/features/mentors/appointments';
@@ -67,6 +68,8 @@ export default function Profil() {
   };
 
   const city = mentor?.city ?? profile.mentorCity ?? t('common.france');
+  // Le compte à rebours seulement avec une vraie date d'arrivée (sans elle, le parcours en suppose une).
+  const daysLeft = profile.arrivalDate ? daysFromToday(j.arrival) : null;
   const stats = isMentor
     ? [
         {
@@ -79,8 +82,15 @@ export default function Profil() {
       ]
     : [
         { value: `${j.doneCount}/${j.total}`, label: t('profile.stepsDone') },
-        { value: String(groups.length), label: t('profile.groups') },
-        { value: String(bookings.length), label: t('profile.appointments') },
+        // Des chiffres qui comptent : la plus belle carte de l'app n'affiche plus « 0 groupes · 0 rendez-vous ».
+        ...[
+          daysLeft != null && daysLeft > 0 ? { value: t('ticket.countdown', { n: daysLeft }), label: t('ticket.beforeLeaving') } : null,
+          bookings.length ? { value: String(bookings.length), label: t('profile.appointments') } : null,
+          groups.length ? { value: String(groups.length), label: t('profile.groups') } : null,
+          saved.length ? { value: String(saved.length), label: t('profile.savedShort') } : null,
+        ]
+          .filter((st): st is IdentityStat => st !== null)
+          .slice(0, 2),
       ];
 
   return (

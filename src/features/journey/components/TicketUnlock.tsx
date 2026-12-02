@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDeviceTilt } from '@/components/brand/Holo';
 import { TiltingStarField } from '@/components/brand/StarField';
+import { NightStatusBar } from '@/components/layout/NightStatusBar';
 import { celebrate } from '@/components/feedback/Confetti';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
@@ -80,6 +81,7 @@ export function TicketUnlock() {
 
   return (
     <LinearGradient colors={gradients.night} style={styles.root}>
+      <NightStatusBar />
       <TiltingStarField ignite origin={{ x: 0.5, y: 0.55 }} />
       <View style={[styles.content, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24 }]}>
         <Animated.View entering={rise(0)} style={{ gap: 8 }} accessible accessibilityRole="header">
@@ -90,7 +92,7 @@ export function TicketUnlock() {
             {tr('ticket.unlockB')}
           </Text>
           <Text variant="body" color="rgba(255,255,255,0.7)" align="center">
-            {ticket.data.from} → {ticket.data.to}. Le plus dur est derrière toi.
+            {tr('ticket.unlockRoute', { from: ticket.data.from, to: ticket.data.to })}
           </Text>
         </Animated.View>
 

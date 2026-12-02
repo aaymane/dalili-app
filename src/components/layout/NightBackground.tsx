@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { TiltingStarField } from '@/components/brand/StarField';
+import { NightStatusBar } from '@/components/layout/NightStatusBar';
 import { useTheme } from '@/theme/scheme';
 
 /**
@@ -12,6 +13,7 @@ export function NightBackground({ ignite = false }: { ignite?: boolean }) {
   const { gradients } = useTheme();
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <NightStatusBar />
       <LinearGradient colors={gradients.night} style={StyleSheet.absoluteFill} />
       <TiltingStarField ignite={ignite} />
     </View>

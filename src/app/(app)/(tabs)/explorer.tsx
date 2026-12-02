@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/Text';
 import { readMinutes } from '@/data/content';
 import { useContent, useMentors } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
+import type { Mentor } from '@/data/types';
 import { categories, categoryLabel, categoryOf, type GuideCategory, softOf } from '@/features/guides/categories';
 import { countryOf } from '@/features/journey/steps';
 import { ToolsGrid } from '@/features/home/ToolsGrid';
@@ -33,6 +34,12 @@ import { reflow, rise } from '@/theme/motion';
 import { specialtyLabel } from '@/features/mentors/specialties';
 
 type Tab = 'mentors' | 'guides' | 'schools' | 'hosts';
+
+/** Recherche sur un mentor : prénom, nom, présentation et spécialités. */
+function mentorMatches(m: Mentor, query: string) {
+  const needle = query.trim().toLowerCase();
+  return !needle || `${m.firstName} ${m.lastName} ${m.headline} ${m.specialties.map(specialtyLabel).join(' ')}`.toLowerCase().includes(needle);
+}
 
 function TabPill({ label, icon, active, onPress, color }: { label: string; icon: React.ReactNode; active: boolean; onPress: () => void; color: string }) {
   const { c: colors, shadow } = useTheme();
@@ -67,14 +74,10 @@ export default function Explorer() {
   const toggleSaved = useLocalDb((s) => s.toggleSavedGuide);
   const t = useT();
 
-  const mentorList = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return mentors.filter(
-      (m) =>
-        (!city || m.city === city) &&
-        (!needle || `${m.firstName} ${m.lastName} ${m.headline} ${m.specialties.map(specialtyLabel).join(' ')}`.toLowerCase().includes(needle)),
-    );
-  }, [mentors, city, q]);
+  const mentorList = useMemo(() => mentors.filter((m) => (!city || m.city === city) && mentorMatches(m, q)), [mentors, city, q]);
+  // Peu de mentors dans ta ville : les appels se font en vidéo, ceux d'ailleurs peuvent aider aussi (sinon l'écran restait vide).
+  const elsewhere = useMemo(() => (city ? mentors.filter((m) => m.city !== city && mentorMatches(m, q)) : []), [mentors, city, q]);
+  const showElsewhere = !isLoading && mentorList.length < 3 && elsewhere.length > 0;
 
   const { data: manifest } = useContent('manifest');
   const { data: cities } = useContent('cities');
@@ -148,6 +151,23 @@ export default function Explorer() {
                   {city ? t('explorer.noMentorCity', { city }) : t('explorer.noMentorWord')}
                 </Text>
               </View>
+            ) : null}
+            {showElsewhere ? (
+              <Animated.View entering={rise(120)} style={{ gap: 10, marginTop: 8 }}>
+                <View style={{ gap: 2 }}>
+                  <Text variant="h3">{t('explorer.elsewhereTitle')}</Text>
+                  <Text variant="small" color={colors.muted}>
+                    {t('explorer.elsewhereText')}
+                  </Text>
+                </View>
+                <ListGroup>
+                  {elsewhere.map((m, i) => (
+                    <Animated.View key={m.id} entering={rise(160 + Math.min(i, 6) * 50)}>
+                      <MentorRow m={m} />
+                    </Animated.View>
+                  ))}
+                </ListGroup>
+              </Animated.View>
             ) : null}
           </Animated.View>
         </Animated.View>

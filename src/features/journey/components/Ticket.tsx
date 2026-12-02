@@ -1,4 +1,4 @@
-import { BlurMask, Canvas, Fill, Group, LinearGradient, PathOp, RoundedRect, Shader, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, Fill, Group, LinearGradient, Path, PathOp, RoundedRect, Shader, Skia, vec } from '@shopify/react-native-skia';
 import { Lock, Plane } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -43,7 +43,7 @@ function bars(seed: string) {
  * perforation). Les encoches laissent voir ce qu'il y a derrière, quel que soit le fond de l'écran.
  */
 function TicketBackground({ locked = false, holo }: { locked?: boolean; holo?: Holo }) {
-  const { gradients } = useTheme();
+  const { gradients, scheme } = useTheme();
   const size = useSharedValue({ width: 0, height: 0 });
   const uniforms = useSkyUniforms(size, { variant: 'card' });
   const clip = useDerivedValue(() => {
@@ -53,6 +53,7 @@ function TicketBackground({ locked = false, holo }: { locked?: boolean; holo?: H
     return Skia.Path.MakeFromOp(shape, holes, PathOp.Difference) ?? shape;
   });
   const end = useDerivedValue(() => vec(size.get().width, size.get().height));
+  const down = useDerivedValue(() => vec(0, size.get().height));
   const holoUniforms = useDerivedValue(() => {
     const t = holo?.tilt.get() ?? { x: 0, y: 0 };
     return { res: [size.get().width, size.get().height], tilt: [t.x, t.y], on: holo?.on.get() ?? 0 };
@@ -72,6 +73,13 @@ function TicketBackground({ locked = false, holo }: { locked?: boolean; holo?: H
           <Fill>
             <Shader source={holoEffect} uniforms={holoUniforms} />
           </Fill>
+        ) : null}
+        {scheme === 'dark' ? (
+          // En sombre, le billet nuit se fondait dans le fond nuit : un liseré de lumière venue d'en haut le détache.
+          // Tracé dans la découpe, il suit les coins et les encoches ; seule sa moitié intérieure se voit (1 px).
+          <Path path={clip} style="stroke" strokeWidth={2.4}>
+            <LinearGradient start={vec(0, 0)} end={down} colors={['rgba(150,178,255,0.8)', 'rgba(150,178,255,0.1)']} />
+          </Path>
         ) : null}
         {locked ? (
           <>
@@ -254,8 +262,9 @@ export function LockedTicket() {
   );
 }
 
-const useStyles = makeStyles(({ c, shadow }) => ({
-  wrap: { ...shadow.md },
+const useStyles = makeStyles(({ c, shadow, scheme }) => ({
+  // En sombre, une ombre noire ne se voit pas sur le fond nuit : un halo bleu discret porte le billet.
+  wrap: scheme === 'dark' ? { ...shadow.md, shadowColor: c.electric, shadowOpacity: 0.3 } : { ...shadow.md },
   // Le dessin du billet (talon, perforation) est fixe : même sens dans toutes les langues.
   card: { flexDirection: 'row', direction: 'ltr', minHeight: 150 },
   main: { flex: 1, padding: 18, gap: 10 },

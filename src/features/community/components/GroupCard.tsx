@@ -121,7 +121,9 @@ export function GroupRow({ g }: { g: GroupWithState }) {
  * Les couleurs sont celles de l'événement ; un voile en bas garde le texte lisible.
  */
 export function EventInvite({ e }: { e: EventWithState }) {
-  const { c } = useTheme();
+  const { c, gradients } = useTheme();
+  // La couleur de l'événement éclaire le billet en haut à droite (couleur → la même, transparente : pas de bande grise sur iOS).
+  const glow = /^#[0-9a-f]{6}$/i.test(e.cover[0]) ? e.cover[0] : c.electric;
   const t = useT();
   const styles = useStyles();
   const d = new Date(e.startsAt);
@@ -134,7 +136,12 @@ export function EventInvite({ e }: { e: EventWithState }) {
           <LinearGradient colors={['rgba(0,0,0,0.3)', 'rgba(0,0,0,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.4 }} style={StyleSheet.absoluteFill} />
         </>
       ) : (
-        <LinearGradient colors={e.cover} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        // Pas de photo : un billet de nuit éclairé par la couleur de l'événement, au lieu d'un aplat saturé et d'un emoji
+        // (dans la charte, le rouge veut dire urgence, et les couleurs vives sont réservées aux statuts).
+        <>
+          <LinearGradient colors={gradients.night} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[`${glow}8C`, `${glow}00`]} start={{ x: 1, y: 0 }} end={{ x: 0.15, y: 0.75 }} style={StyleSheet.absoluteFill} />
+        </>
       )}
       <LinearGradient colors={['rgba(0,0,0,0)', e.coverUrl ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.5)']} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.inviteTop}>
@@ -154,11 +161,7 @@ export function EventInvite({ e }: { e: EventWithState }) {
               {t('community.going')}
             </Text>
           </View>
-        ) : e.coverUrl ? null : (
-          <Text style={styles.emoji} accessible={false}>
-            {e.emoji}
-          </Text>
-        )}
+        ) : null}
       </View>
       <View style={{ gap: 4 }}>
         <Text variant="h2" color={c.white} numberOfLines={2}>
@@ -167,6 +170,10 @@ export function EventInvite({ e }: { e: EventWithState }) {
         <Text variant="small" color="rgba(255,255,255,0.85)" numberOfLines={1} style={{ marginBottom: 8 }}>
           {e.place} · {formatTime(e.startsAt)}
         </Text>
+        {/* La perforation du billet : le talon, ce sont les places. */}
+        <View style={styles.perforation} accessible={false}>
+          <View style={styles.dashes} />
+        </View>
         <SeatsBar attendees={e.attendees} capacity={e.capacity} light />
       </View>
     </PressableScale>
@@ -213,7 +220,9 @@ const useStyles = makeStyles(({ c }) => ({
   // La date comme sur un carton d'invitation : le jour en très grand.
   date: { alignItems: 'center', minWidth: 58, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
   day: { fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 34, color: c.white, letterSpacing: -0.6 },
-  emoji: { fontSize: 34, lineHeight: 42 },
+  perforation: { height: 1, overflow: 'hidden', marginBottom: 10 },
+  // Un trait pointillé sur un seul bord ne s'affiche pas sur iOS : un cadre pointillé dont on ne garde que le haut.
+  dashes: { height: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.32)', borderRadius: 1 },
   going: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.2)' },
   dateBox: { width: 44, height: 46, borderRadius: 12, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
 }));
