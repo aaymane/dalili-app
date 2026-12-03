@@ -1,7 +1,7 @@
 import { Canvas, Group, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Clock, PhoneCall, Star, Users, Video } from 'lucide-react-native';
+import { CalendarPlus, Clock, MessageCircle, PhoneCall, Star, Users, Video, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -16,12 +16,15 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { StarField } from '@/components/brand/StarField';
+import { toast } from '@/components/feedback/Toast';
 import { useScrollY } from '@/components/motion/scroll';
+import { IconTile } from '@/components/ui/IconTile';
 import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import type { MentorRequest, MyMentor } from '@/features/mentors/api';
 import { appointmentState } from '@/features/mentors/appointments';
+import { useOpenFromBooking } from '@/features/messages/hooks';
 import { formatDecimal, useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, formatTime, relativeDays } from '@/lib/date';
 import { EASE_OUT, rise } from '@/theme/motion';
@@ -29,7 +32,7 @@ import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
 import { AvailabilityToggle } from './AvailabilityToggle';
-import { SplitFlap } from './SplitFlap';
+import { FLAP_SIZES, SplitFlap } from './SplitFlap';
 
 /** La salle d'appel ouvre 15 minutes avant l'heure (règle du site, `appointmentState`). */
 const ROOM_OPENS_MS = 15 * 60_000;
@@ -121,13 +124,13 @@ function Faces({ list }: { list: MentorRequest[] }) {
 }
 
 /** Une pastille de verre : un chiffre du mois. */
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+function Stat({ icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
   const styles = useStyles();
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {icon}
-        <Text variant="h2" color="#fff">
+        <IconTile icon={icon} tone="green" size={26} />
+        <Text variant="h3" color="#fff">
           {value}
         </Text>
       </View>
@@ -150,21 +153,27 @@ export function ArrivalsBoard({
   pending,
   helped,
   calls,
+  slots,
 }: {
   mentor: MyMentor;
   next?: MentorRequest;
   pending: MentorRequest[];
   helped: number;
   calls: number;
+  /** Tes créneaux de la semaine : sans aucun, le tableau vide propose d'en ouvrir. */
+  slots?: number;
 }) {
   const { c, gradients } = useTheme();
   const t = useT();
   const styles = useStyles();
   const now = useNow();
   const reduce = useReducedMotion();
-  const { height: screenH } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const timeScale = Math.min(1, (width - 100) / 300);
+  const time = { ...FLAP_SIZES.time, w: 58 * timeScale, h: 76 * timeScale, font: 52 * timeScale };
   const scrollY = useScrollY();
   const open = mentor.availableThisWeek;
+  const convo = useOpenFromBooking();
 
   const depth = useAnimatedStyle(() => {
     const y = scrollY && !reduce ? scrollY.get() : 0;
@@ -189,32 +198,56 @@ export function ArrivalsBoard({
     const live = appointmentState(next, now) === 'live';
     const name = next.student ?? t('mentorHome.aStudent');
     const minutes = Math.max(0, Math.round((new Date(next.startsAt).getTime() - now) / 60_000));
-    const left =
-      minutes >= 24 * 60
-        ? dayLabel(next.startsAt)
-        : minutes >= 60
-          ? t('mentorHome.next.inHours', { hours: Math.floor(minutes / 60), minutes: pad(minutes % 60) })
-          : t('mentorHome.next.inMinutes', { count: minutes });
+    const left = minutes >= 60
+      ? t('mentorHome.next.inHours', { hours: Math.floor(minutes / 60), minutes: pad(minutes % 60) })
+      : t('mentorHome.next.inMinutes', { count: minutes });
     flap = boardTime(next.startsAt);
     flapLabel = t('mentorHome.board.nextA11y', { day: dayLabel(next.startsAt), time: formatTime(next.startsAt), name });
+    const first = name.trim().split(/\s+/)[0] ?? name;
+    // La prochaine action avant l'heure : écrire à l'étudiant (la conversation de ce rendez-vous).
+    const write = () =>
+      convo.mutate(
+        { bookingId: next.id, role: 'mentor' },
+        {
+          onSuccess: (id) => (id ? router.push({ pathname: '/(app)/messages/[id]', params: { id } }) : toast(t('mentorHome.convoSoon'), 'info')),
+          onError: () => toast(t('common.offlineRetry'), 'info'),
+        },
+      );
     body = (
       <View style={{ gap: 12, alignSelf: 'stretch' }}>
-        <Animated.View entering={rise(520)} style={styles.glass}>
-          <Avatar name={name} size={48} color={c.mentor} uri={next.studentAvatarUrl} cacheKey={next.studentAvatarPath} ring={c.mentorGlow} />
-          <View style={{ flex: 1, gap: 1 }}>
-            <Text variant="h3" color="#fff" numberOfLines={1}>
-              {name}
-            </Text>
-            <Text variant="small" color="rgba(255,255,255,0.72)" numberOfLines={1}>
-              {next.topic}
-            </Text>
+        {/* La personne, à égalité avec l'heure : son visage, son prénom en grand, ce qu'elle vient chercher. */}
+        <Animated.View entering={rise(520)} style={[styles.glass, styles.person]}>
+          <View style={styles.personRow}>
+            <Avatar name={name} size={56} color={c.mentor} uri={next.studentAvatarUrl} cacheKey={next.studentAvatarPath} ring={c.mentorGlow} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="title" color="#fff" numberOfLines={2}>
+                {name}
+              </Text>
+              <Text variant="small" color="rgba(255,255,255,0.72)" numberOfLines={2}>
+                {next.city ? `${next.topic} · ${t('mentorHome.from', { city: next.city })}` : next.topic}
+              </Text>
+            </View>
+            {minutes < 24 * 60 ? (
+              <View style={styles.badge}>
+                {live ? <LivePulse /> : <Clock size={12} color="#fff" />}
+                <Text variant="caption" color="#fff">
+                  {live ? t('mentorHome.next.live') : left}
+                </Text>
+              </View>
+            ) : null}
           </View>
-          <View style={styles.badge}>
-            {live ? <LivePulse /> : <Clock size={12} color="#fff" />}
-            <Text variant="caption" color="#fff">
-              {live ? t('mentorHome.next.live') : left}
-            </Text>
-          </View>
+          {!live ? (
+            <PressableScale
+              onPress={write}
+              disabled={convo.isPending}
+              style={styles.write}
+              accessibilityLabel={t('mentorHome.writeA11y', { name })}>
+              <MessageCircle size={16} color={c.navy} />
+              <Text variant="smallStrong" color={c.navy} numberOfLines={1}>
+                {t('mentorThread.writeTo', { name: first })}
+              </Text>
+            </PressableScale>
+          ) : null}
         </Animated.View>
         <Animated.View entering={rise(600)}>
           {live ? (
@@ -255,23 +288,32 @@ export function ArrivalsBoard({
     flapLabel = t('mentorHome.board.helped', { count: helped });
     unit = t('mentorHome.board.helpedUnit', { count: helped });
     body = (
-      <Animated.View entering={rise(560)}>
+      <Animated.View entering={rise(560)} style={{ gap: 14, alignItems: 'center', alignSelf: 'stretch' }}>
         <Text variant="small" color="rgba(255,255,255,0.72)" align="center">
           {!open ? t('mentorHome.board.pausedHint') : helped ? t('mentorHome.allAnswered') : t('mentorHome.board.quiet')}
         </Text>
+        {/* Zéro rendez-vous et aucun créneau : la seule action utile, ouvrir des créneaux. */}
+        {open && slots === 0 ? (
+          <PressableScale haptic="press" onPress={() => router.push('/(app)/creneaux')} style={[styles.cta, { alignSelf: 'stretch' }]} accessibilityLabel={t('mentorThread.addSlotsA11y')}>
+            <CalendarPlus size={18} color={c.navy} />
+            <Text variant="button" color={c.navy}>
+              {t('mentorThread.addSlots')}
+            </Text>
+          </PressableScale>
+        ) : null}
       </Animated.View>
     );
   }
 
   return (
     <Animated.View style={[styles.shadow, depth]}>
-      <View style={[styles.card, { minHeight: Math.max(440, Math.round(screenH * 0.58)) }]}>
+      <View style={styles.card}>
         <LinearGradient colors={gradients.night} style={StyleSheet.absoluteFill} />
         <StarField variant="card" />
         <Aurora open={open} />
 
         <View style={styles.head}>
-          <Text variant="overline" color="rgba(255,255,255,0.62)" style={{ flex: 1 }} numberOfLines={1}>
+          <Text variant="smallStrong" color="rgba(255,255,255,0.78)" style={{ flex: 1 }} numberOfLines={1}>
             {t('mentorHome.board.title', { city: mentor.city })}
           </Text>
           <AvailabilityToggle mentor={mentor} />
@@ -283,7 +325,7 @@ export function ArrivalsBoard({
               {t('mentorHome.board.next', { day: dayLabel(next.startsAt) })}
             </Text>
           ) : null}
-          <SplitFlap value={flap} label={flapLabel} size={next ? 'time' : 'xl'} />
+          <SplitFlap value={flap} label={flapLabel} size={next ? time : 'lg'} />
           {unit ? (
             <Text variant="h2" color="#fff" align="center" style={{ maxWidth: 260 }} importantForAccessibility="no" accessibilityElementsHidden>
               {unit}
@@ -293,12 +335,12 @@ export function ArrivalsBoard({
         </View>
 
         <View style={styles.stats}>
-          <Stat icon={<Users size={14} color={c.mentorGlow} />} value={String(helped)} label={t('mentorHome.acceptedMonth')} />
-          <Stat icon={<PhoneCall size={14} color={c.mentorGlow} />} value={String(calls)} label={t('mentorHome.calls')} />
+          <Stat icon={Users} value={String(helped)} label={t('mentorHome.acceptedMonth')} />
+          <Stat icon={PhoneCall} value={String(calls)} label={t('mentorHome.calls')} />
           {mentor.sessions > 0 ? (
-            <Stat icon={<Star size={14} color={c.mentorGlow} fill={c.mentorGlow} />} value={formatDecimal(mentor.rating)} label={t('mentorHome.rating')} />
+            <Stat icon={Star} value={formatDecimal(mentor.rating)} label={t('mentorHome.rating')} />
           ) : (
-            <Stat icon={<Star size={14} color={c.mentorGlow} />} value={t('mentorHome.new')} label={t('mentorHome.notRated')} />
+            <Stat icon={Star} value={t('mentorHome.new')} label={t('mentorHome.notRated')} />
           )}
         </View>
       </View>
@@ -311,8 +353,11 @@ const useStyles = makeStyles(({ shadow }) => ({
   shadow: { borderRadius: 36, ...shadow.md, shadowOpacity: 0.28, shadowRadius: 28, shadowOffset: { width: 0, height: 18 } },
   card: { borderRadius: 36, padding: 20, gap: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.10)' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingVertical: 8 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 4 },
   glass: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.xl, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' },
+  person: { flexDirection: 'column', alignItems: 'stretch', gap: 14, padding: 14 },
+  personRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  write: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, borderRadius: radius.pill, backgroundColor: '#fff' },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.10)' },
   cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, borderRadius: radius.pill, backgroundColor: '#fff' },
   stats: { flexDirection: 'row', gap: 8 },

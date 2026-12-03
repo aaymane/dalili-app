@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { CalendarClock, Eye, PenLine, Star } from 'lucide-react-native';
+import { CalendarClock, Eye, PenLine, Star, type LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { IconTile } from '@/components/ui/IconTile';
 import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -59,25 +60,25 @@ export function Showcase({ mentor, slots }: { mentor: MyMentor; slots: number })
       ) : null}
 
       <View style={styles.actions}>
-        <Action icon={<PenLine size={16} color={tones.green.ink} />} label={t('mentorHome.showcase.edit')} onPress={() => router.push('/(app)/ma-fiche')} />
+        <Action icon={PenLine} label={t('mentorHome.showcase.edit')} onPress={() => router.push('/(app)/ma-fiche')} />
         <Action
-          icon={<CalendarClock size={16} color={tones.green.ink} />}
+          icon={CalendarClock}
           label={slots ? t('mentorHome.showcase.slots', { count: slots }) : t('mentorHome.slots')}
           onPress={() => router.push('/(app)/creneaux')}
         />
-        <Action icon={<Eye size={16} color={tones.green.ink} />} label={t('mentorHome.showcase.view')} onPress={openPublic} />
+        <Action icon={Eye} label={t('mentorHome.showcase.view')} onPress={openPublic} />
       </View>
     </View>
   );
 }
 
-function Action({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
+function Action({ icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
   const { tones } = useTheme();
   const styles = useStyles();
   return (
     <PressableScale onPress={onPress} style={styles.action} accessibilityLabel={label}>
-      {icon}
-      <Text variant="smallStrong" color={tones.green.ink} numberOfLines={1}>
+      <IconTile icon={icon} tone="green" size={34} />
+      <Text variant="smallStrong" color={tones.green.ink} align="center">
         {label}
       </Text>
     </PressableScale>
@@ -90,5 +91,5 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: c.mentorSoft },
   actions: { flexDirection: 'row', gap: 8, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
-  action: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: radius.pill, backgroundColor: c.mentorSoft },
+  action: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8 },
 }));

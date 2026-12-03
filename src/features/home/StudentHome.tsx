@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/Text';
 import { useGroups, useMentors, useMyBookings } from '@/data/hooks';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { Ticket } from '@/features/journey/components/Ticket';
+import { useMorph } from '@/features/journey/morph/state';
 import { useMorningCountdown, useTicket } from '@/features/journey/ticket';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
@@ -21,18 +22,20 @@ import { MentorTile } from '@/features/mentors/components/MentorCard';
 import { MentorsSoon } from '@/features/mentors/components/MentorsSoon';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { enter } from '@/theme/motion';
+import { rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
 import { AskField } from './AskField';
-import { Greeting, NextStepCard } from './NextStep';
+import { HomeStatement } from './student/HomeStatement';
+import { JourneyThread } from './student/JourneyThread';
 import { ToolsGrid } from './ToolsGrid';
 
 /**
- * Accueil Étudiant, léger : le salut (ou le billet quand l'arrivée approche), la prochaine étape en une carte fine,
- * le champ pour demander à Dalili, puis ton appel, les mentors, les outils et les communautés.
- * Le chemin illustré et la carte mobilité vivent dans Parcours.
+ * Accueil Étudiant, composé autour d'un seul point focal. En haut, la route et un énoncé en grand ; dessous, le
+ * fil du parcours qui descend jusqu'à « Ta prochaine démarche » (la carte qui s'ouvre en fiche), puis continue
+ * vers l'arrivée — la ville, ou le billet une fois débloqué. Ensuite seulement : demander à Dalili, ton appel,
+ * les mentors, les outils et les communautés.
  */
 export function StudentHome() {
   const { c, gradients } = useTheme();
@@ -43,10 +46,12 @@ export function StudentHome() {
   const { data: allBookings } = useMyBookings();
   // Prochaine demande en attente ou prochain appel (le plus proche d'abord) ; un appel terminé disparaît d'ici.
   const bookings = splitAppointments(allBookings).upcoming;
+  const morphOpen = useMorph((s) => s.open !== null);
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const ticket = useTicket();
   // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
-  const days = useMorningCountdown(ticket.data.days, ticket.onHome && ticket.data.dateKnown && ticket.data.days > 0);
+  // Il est en haut de l'accueil dès que la date d'arrivée est connue, billet débloqué ou non.
+  const days = useMorningCountdown(ticket.data.days, ticket.data.dateKnown && ticket.data.days > 0);
   const t = useT();
 
   const city = profile.destinationCity;
@@ -56,17 +61,14 @@ export function StudentHome() {
   const bookingMentor = booking ? mentors.find((m) => m.id === booking.mentorId) : null;
 
   return (
-    <Screen top={gradients.roleTop.student} tabBar padded={false} header={<AppHeader />}>
-      <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        {ticket.onHome ? (
-          <Animated.View entering={enter(0)}>
-            <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} />
-          </Animated.View>
-        ) : (
-          <Greeting />
-        )}
-        <NextStepCard />
-        <Animated.View entering={enter(3)}>
+    <Screen top={gradients.roleTop.student} tabBar padded={false} scrollProps={{ scrollEnabled: !morphOpen }} header={<AppHeader />}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 22 }}>
+        <HomeStatement days={days} countdown={!ticket.onHome} />
+        <JourneyThread
+          onArrival={() => setArrivalOpen(true)}
+          destination={ticket.onHome ? <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} /> : undefined}
+        />
+        <Animated.View entering={rise(240)}>
           <AskField />
         </Animated.View>
       </View>
@@ -102,7 +104,7 @@ export function StudentHome() {
           <View style={{ gap: 10 }}>
             {cityGroups.map((g) => (
               <PressableScale key={g.id} onPress={() => router.push({ pathname: '/(app)/groupe/[id]', params: { id: g.id } })} style={styles.groupRow}>
-                <IconTile icon={MessageCircle} tone="blue" size={46} radius={23} />
+                <IconTile icon={MessageCircle} tone="green" size={44} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong">{g.name}</Text>
                   <Text variant="caption" color={c.muted} numberOfLines={1}>

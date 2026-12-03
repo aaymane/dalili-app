@@ -499,6 +499,18 @@
     "toolSos": "SOS",
     "toolSosSub": "الطوارئ"
   },
+  "mentorThread": {
+    "morning": "صباح الخير",
+    "evening": "مساء الخير",
+    "next": "<em>{{student}}</em> يعتمد عليك يا {{name}}.",
+    "waitingOne": "<em>{{student}}</em> ينتظر ردّك يا {{name}}.",
+    "waitingMany": "<em>{{count}} طلبات</em> بانتظارك يا {{name}}.",
+    "open": "{{name}}، <em>بابك مفتوح</em>.",
+    "paused": "{{name}}، <em>بابك مغلق مؤقتًا</em>.",
+    "writeTo": "راسل {{name}}",
+    "addSlots": "أضف مواعيد",
+    "addSlotsA11y": "أضف مواعيد ليتمكن الطلاب من طلب مكالمة"
+  },
   "mentorHome": {
     "loadingA11y": "جارٍ تحميل فضاء المرشد",
     "taking": "أستقبل الطلبات",
@@ -714,6 +726,28 @@
     "addWhen": "ليوم {{date}}",
     "askTitle": "عندك سؤال عن خطوة؟"
   },
+  "thread": {
+    "statement": "{{name}}، <em>أمر واحد فقط</em> عليك فعله.",
+    "statementAnon": "<em>أمر واحد فقط</em> عليك فعله.",
+    "statementDone": "{{name}}، <em>أنجزت كل شيء</em>.",
+    "statementDoneAnon": "<em>أنجزت كل شيء</em>.",
+    "next": "خطوتك التالية",
+    "done_zero": "من {{total}} منجزة",
+    "done_one": "من {{total}} منجزة",
+    "done_two": "من {{total}} منجزة",
+    "done_few": "من {{total}} منجزة",
+    "done_many": "من {{total}} منجزة",
+    "done_other": "من {{total}} منجزة",
+    "doneA11y": "عرض مساري كاملًا: {{done}} من {{total}} خطوات منجزة",
+    "start": "الانطلاق · {{city}}",
+    "seeAll": "عرض الكل",
+    "arrival": "الوصول يوم {{date}}",
+    "arrivalUnknown": "أضف تاريخ وصولك",
+    "openA11y": "فتح الخطوة: {{title}}",
+    "allDoneTitle": "لم يبقَ شيء في قائمتك.",
+    "allDone": "اكتمل المسار",
+    "allDoneSub": "أنا هنا إن خطر لك سؤال. يبقى مسارك في خطواتي."
+  },
   "ticket": {
     "label": "بطاقة الصعود · DALILI",
     "welcome": "مرحبًا بك في",
@@ -727,7 +761,6 @@
     "countdownUnknown": "؟",
     "beforeLeaving": "قبل السفر",
     "setDate": "حدّد تاريخك",
-    "arrived": "وصلت",
     "a11yArrived": "تذكرتك: مرحبًا بك في {{to}}، وصلت في {{date}}.",
     "a11yNoDate": "تذكرتك: من {{from}} إلى {{to}}، تاريخ الوصول لم يُحدَّد.",
     "a11y": "تذكرتك: من {{from}} إلى {{to}}، بعد {{days}} يومًا، الوصول في {{date}}.",
@@ -739,6 +772,19 @@
     "unlockRoute": "{{from}} → {{to}}. الجزء الأصعب صار وراءك.",
     "unlockText": "تنتظرك أعلى الصفحة الرئيسية، حتى يوم السفر.",
     "keep": "الاحتفاظ بتذكرتي"
+  },
+  "arrival": {
+    "board": "الوصول",
+    "from": "قادم من",
+    "status": "الحالة",
+    "landed": "ARRIVÉ",
+    "stamp": "وصول",
+    "title": "مرحبًا بك في {{city}}.",
+    "titleName": "مرحبًا بك في {{city}} يا {{name}}.",
+    "text": "لقد فعلتها. الآن نستقر: خطواتك الأولى في فرنسا تنتظرك، واحدة تلو الأخرى.",
+    "passport": "ختم وصولك في جواز سفرك، على ظهر بطاقتك في الملف الشخصي.",
+    "go": "هيا بنا",
+    "a11y": "لوحة الوصول: قادم من {{from}}، وصل إلى {{to}} في {{date}}."
   },
   "step": {
     "readGuide": "اقرأ الدليل",

@@ -229,6 +229,21 @@ Le compte à rebours du billet de l'accueil est écrit en volets d'aéroport : l
 - Changer la date d'arrivée depuis l'accueil fait tomber les volets aussi. Lecture vocale : le billet reste un seul élément (« J-12 avant le départ »). Mouvement réduit : le bon nombre, tout de suite.
 - Capture : `/dev-profil?p=salma&veille=1` (l'accueil a été vu hier).
 
+### Le tableau des arrivées, le jour J (02/12)
+
+Le parcours a trois moments de voyage : le billet qui se débloque (visa), le compte à rebours qui tombe chaque matin, et l'arrivée. Le jour J, à la première ouverture (ou dans la semaine, si l'app n'a pas été ouverte ce jour-là), un écran nuit s'ouvre une fois depuis l'accueil (`features/journey/components/ArrivalMoment.tsx`, route `arrivee`) :
+
+1. 150 ms : un tableau des arrivées (« ARRIVÉES · LYON · 2 DÉCEMBRE ») monte. Deux colonnes de volets, bord à bord, de la même taille (≈ 32 pt, autant de cases que la largeur en permet ; les cases vides restent des palettes, comme un vrai tableau).
+2. 450 ms : « PROVENANCE » — la ville de départ s'allume, les lettres défilent puis se posent (cascade de 55 ms). 950 ms : « STATUT » — les tuiles se posent sur « ARRIVÉ » en encre menthe, avec un cliquetis (`select` à chaque tuile).
+3. 2250 ms : le tampon d'entrée s'abat (`StampBurst`, grand) : « ARRIVÉE · 2 DÉC · LYON », il mord sur le coin du tableau sans cacher le statut. Impact `press`.
+4. 2700 ms : « Bienvenue à Lyon, Salma. », `success` et confettis (la plus grande victoire du parcours), puis « On y va ».
+
+- Le même tampon reste : rond, sur le talon du billet de l'accueil pendant la semaine de bienvenue (« ARRIVÉE · FRANCE »), et dans le passeport du Profil, à sa date.
+- Les volets n'écrivent que l'alphabet latin : en arabe, le statut garde le mot des aéroports français (« ARRIVÉ ») et une ville saisie en arabe s'affiche en texte. Les lettres défilent comme les chiffres (`SplitFlap` sait maintenant faire défiler l'alphabet, changer d'encre, de cadence et de taille).
+- Jamais par-dessus un appel ou une fiche : l'écran attend que l'accueil soit affiché. Le store garde la date fêtée (`arrivalSeen`) : si la date d'arrivée change, le moment revient.
+- Mouvement réduit : tout est posé d'emblée, le tampon apparaît en fondu. Lecture vocale : le tableau est lu d'un bloc (« Tableau des arrivées : en provenance d'Alger, arrivé à Lyon le 2 décembre »).
+- Capture : `/dev-profil?p=salma&jours=0&arrivee=1`.
+
 ### La nuit pour les moments de marque, le matin pour le quotidien
 
 - **Nuit** : bienvenue, onboarding, chargement, carte du brief, carte « Ta mobilité ». C'est là que vivent la profondeur, les halos et, à venir, le ciel étoilé.

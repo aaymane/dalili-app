@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/store';
 import { VAULT_KEY } from '@/features/documents/hooks';
 import { unlockVault } from '@/features/documents/lock';
 import { useVaultDemo } from '@/features/documents/store';
+import { snapshotSteps } from '@/features/journey/steps';
 import { useJourneyStore } from '@/features/journey/store';
 import { effectiveArrival, useProfile } from '@/features/profile/store';
 import { emptyProfile, type Profile } from '@/features/profile/types';
@@ -24,6 +25,9 @@ import { queryClient } from '@/lib/query';
  * /dev-profil?p=aymen&faites=bourses,tcf → même profil, avec ces étapes en plus déjà faites.
  * /dev-profil?p=salma&deblocage=1 → même profil, et l'écran de déblocage du billet s'ouvre comme si le visa venait d'être coché.
  * /dev-profil?p=salma&veille=1 → même profil, l'accueil a été vu hier : les volets du billet tombent de J-13 à J-12.
+ * /dev-profil?p=salma&jours=0&arrivee=1 → même profil, c'est le jour J : le tableau des arrivées s'ouvre.
+ * /dev-profil?p=salma&nom=Abdelkader-Mohammed → même profil, avec un prénom long (composition des écrans).
+ * /dev-profil?p=salma&faites=tout → même profil, tout le parcours coché (écran « tout est fait »).
  * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
@@ -69,7 +73,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -79,6 +83,8 @@ export default function DevProfil() {
     langue?: LanguagePreference;
     coffre?: string;
     veille?: string;
+    arrivee?: string;
+    nom?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -89,14 +95,18 @@ export default function DevProfil() {
     useLocalDb.getState().setMentorApplication(role === 'mentor' ? { documents: ['titre_sejour', 'certificat_scolarite'], sent: true, approved: true } : { documents: [], sent: false, approved: false });
     void queryClient.invalidateQueries({ queryKey: ['mentor'] });
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
-    useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival }, onboardingDone: !onboarding });
+    useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(nom ? { firstName: nom } : {}) }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();
-    const done = [...preset.done, ...(faites ? faites.split(',') : [])];
+    const all = faites === 'tout' ? snapshotSteps(useProfile.getState().profile).map((s) => s.id) : [];
+    const done = [...new Set([...preset.done, ...all, ...(faites && faites !== 'tout' ? faites.split(',') : [])])];
     done.forEach((id) => useJourneyStore.getState().toggle(id, true));
     // Des tampons datés sur les semaines passées (tous cochés aujourd'hui, le passeport serait d'un seul jour).
     useJourneyStore.setState({ doneAt: Object.fromEntries(done.map((id, i) => [id, addDays(new Date(), -(done.length - i) * 4).toISOString()])) });
     // Le profil arrive avec son visa déjà validé : pas de déblocage, sauf si on veut le tester.
     if (!deblocage) useJourneyStore.getState().markTicketSeen();
+    // Le jour J déjà fêté, sauf `arrivee=1` (avec `jours=0` : le tableau des arrivées s'ouvre).
+    const arrivalDay = useProfile.getState().profile.arrivalDate;
+    if (!arrivee && arrivalDay) useJourneyStore.getState().markArrivalSeen(arrivalDay.slice(0, 10));
     // `veille=1` : l'accueil a été vu hier (un jour de plus au compteur), pour voir les volets du matin tomber.
     if (veille) useJourneyStore.setState({ countdownSeen: daysFromToday(effectiveArrival(useProfile.getState().profile)) + 1 });
     if (langue) useLanguage.getState().setPreference(langue);
@@ -120,7 +130,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

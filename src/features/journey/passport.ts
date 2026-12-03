@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 
 import { effectiveArrival, useProfile } from '@/features/profile/store';
 import type { Profile } from '@/features/profile/types';
-import { formatDayMonth, monthShort } from '@/lib/date';
+import { useT } from '@/i18n';
+import { daysFromToday, formatDayMonth, monthShort } from '@/lib/date';
 import { stampInks } from '@/theme/tokens';
 
 import { useJourney, useJourneyStore } from './store';
@@ -42,9 +43,11 @@ export type PassportStamp = {
  * Les tampons du passeport, au dos de la carte du Profil : un par étape faite, avec son sigle (« VISA »,
  * « CAF »), la date à laquelle elle a été cochée et la ville où l'étudiant était. Les plus anciens d'abord :
  * le dernier tampon se pose par-dessus les autres. Sans date connue (étape déduite de l'onboarding,
- * cochée avant cette version), le tampon garde seulement la ville.
+ * cochée avant cette version), le tampon garde seulement la ville. Le jour J venu, le tampon d'entrée en France
+ * (« ARRIVÉE · 14 DÉC · LYON », celui du tableau des arrivées) prend sa place à sa date.
  */
 export function usePassport(): PassportStamp[] {
+  const t = useT();
   const j = useJourney();
   const doneAt = useJourneyStore((s) => s.doneAt);
   const profile = useProfile((s) => s.profile);
@@ -74,8 +77,15 @@ export function usePassport(): PassportStamp[] {
           },
         };
       });
+    if (profile.arrivalDate && daysFromToday(profile.arrivalDate) <= 0) {
+      const label = t('arrival.stamp').toLocaleUpperCase();
+      stamps.push({
+        at: arrival.getTime(),
+        stamp: { key: 'arrival', label, line: stampLine(profile, arrival), a11y: `${label}, ${formatDayMonth(arrival)}`, ink: stampInks[0], round: true, rotate: -6, jitter: [0, 0] },
+      });
+    }
     // Sans date d'abord (dans l'ordre du parcours), puis du plus ancien au plus récent.
     stamps.sort((a, b) => (a.at === b.at ? 0 : a.at === null ? -1 : b.at === null ? 1 : a.at - b.at));
     return stamps.map((s) => s.stamp);
-  }, [j.all, doneAt, profile]);
+  }, [j.all, doneAt, profile, t]);
 }

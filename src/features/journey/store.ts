@@ -41,6 +41,9 @@ type JourneyState = {
   /** Le compte à rebours la dernière fois que l'accueil l'a montré : le lendemain, le volet part de là. */
   countdownSeen: number | null;
   markCountdownSeen: (days: number) => void;
+  /** La date d'arrivée (AAAA-MM-JJ) dont le tableau des arrivées a été vu : il revient si la date change. */
+  arrivalSeen: string | null;
+  markArrivalSeen: (date: string) => void;
   toggle: (id: string, done: boolean) => void;
   addCustom: (title: string, date: string) => CustomStep;
   toggleCustom: (id: string) => void;
@@ -61,6 +64,8 @@ export const useJourneyStore = create<JourneyState>()(
       ticketSeen: false,
       countdownSeen: null,
       markCountdownSeen: (days) => set((s) => (s.countdownSeen === days ? s : { countdownSeen: days })),
+      arrivalSeen: null,
+      markArrivalSeen: (date) => set({ arrivalSeen: date }),
       toggle: (id, done) => {
         // Seul le geste de l'étudiant ouvre le billet : une reprise depuis le serveur ne passe pas par ici.
         set((s) => ({
@@ -92,7 +97,7 @@ export const useJourneyStore = create<JourneyState>()(
         }),
       markCelebrated: (phase) => set((s) => ({ celebrated: [...new Set([...s.celebrated, phase])] })),
       markTicketSeen: () => set({ ticketPending: false, ticketSeen: true }),
-      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null }),
+      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null, arrivalSeen: null }),
     }),
     { name: 'dalili.journey', storage: persistStorage, version: 1 },
   ),

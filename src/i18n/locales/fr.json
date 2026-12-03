@@ -459,6 +459,18 @@
     "toolSos": "SOS",
     "toolSosSub": "Urgences"
   },
+  "mentorThread": {
+    "morning": "Bonjour",
+    "evening": "Bonsoir",
+    "next": "<em>{{student}}</em> compte sur toi, {{name}}.",
+    "waitingOne": "<em>{{student}}</em> attend ta réponse, {{name}}.",
+    "waitingMany": "<em>{{count}} demandes</em> t’attendent, {{name}}.",
+    "open": "{{name}}, <em>ta porte est ouverte</em>.",
+    "paused": "{{name}}, <em>ta porte est en pause</em>.",
+    "writeTo": "Écrire à {{name}}",
+    "addSlots": "Ajouter des créneaux",
+    "addSlotsA11y": "Ajouter des créneaux pour que les étudiants te proposent un appel"
+  },
   "mentorHome": {
     "loadingA11y": "Chargement de ton espace mentor",
     "taking": "Je prends des demandes",
@@ -626,6 +638,24 @@
     "addWhen": "Pour le {{date}}",
     "askTitle": "Une question sur une étape ?"
   },
+  "thread": {
+    "statement": "{{name}}, <em>une seule chose</em> à faire.",
+    "statementAnon": "<em>Une seule chose</em> à faire.",
+    "statementDone": "{{name}}, tout est <em>coché</em>.",
+    "statementDoneAnon": "Tout est <em>coché</em>.",
+    "next": "Ta prochaine démarche",
+    "done_one": "faite sur {{total}}",
+    "done_other": "faites sur {{total}}",
+    "doneA11y": "Voir tout mon parcours : {{done}} étapes faites sur {{total}}",
+    "start": "Départ · {{city}}",
+    "seeAll": "Tout voir",
+    "arrival": "Arrivée le {{date}}",
+    "arrivalUnknown": "Ajoute ta date d’arrivée",
+    "openA11y": "Ouvrir la fiche : {{title}}",
+    "allDoneTitle": "Plus rien sur ta liste.",
+    "allDone": "Parcours terminé",
+    "allDoneSub": "Je reste là si une question te vient. Ton parcours reste dans Mes étapes."
+  },
   "ticket": {
     "label": "Carte d’embarquement · DALILI",
     "welcome": "Bienvenue à",
@@ -639,7 +669,6 @@
     "countdownUnknown": "J-?",
     "beforeLeaving": "avant le départ",
     "setDate": "fixe ta date",
-    "arrived": "Arrivé·e",
     "a11yArrived": "Ton billet : bienvenue à {{to}}, arrivé·e le {{date}}.",
     "a11yNoDate": "Ton billet : {{from}} vers {{to}}, date d’arrivée à fixer.",
     "a11y": "Ton billet : {{from}} vers {{to}}, J moins {{days}}, arrivée le {{date}}.",
@@ -651,6 +680,19 @@
     "unlockRoute": "{{from}} → {{to}}. Le plus dur est derrière toi.",
     "unlockText": "Il t’attend en haut de ton accueil, jusqu’au jour J.",
     "keep": "Garder mon billet"
+  },
+  "arrival": {
+    "board": "Arrivées",
+    "from": "Provenance",
+    "status": "Statut",
+    "landed": "ARRIVÉ",
+    "stamp": "Arrivée",
+    "title": "Bienvenue à {{city}}.",
+    "titleName": "Bienvenue à {{city}}, {{name}}.",
+    "text": "Tu l’as fait. Maintenant, on s’installe : tes premières démarches en France t’attendent, une à la fois.",
+    "passport": "Ton tampon d’arrivée est dans ton passeport, au dos de ta carte du Profil.",
+    "go": "On y va",
+    "a11y": "Tableau des arrivées : en provenance de {{from}}, arrivé à {{to}} le {{date}}."
   },
   "step": {
     "readGuide": "Lire le guide",

@@ -459,6 +459,18 @@
     "toolSos": "SOS",
     "toolSosSub": "Emergencies"
   },
+  "mentorThread": {
+    "morning": "Good morning",
+    "evening": "Good evening",
+    "next": "<em>{{student}}</em> is counting on you, {{name}}.",
+    "waitingOne": "<em>{{student}}</em> is waiting for your reply, {{name}}.",
+    "waitingMany": "<em>{{count}} requests</em> are waiting, {{name}}.",
+    "open": "{{name}}, <em>your door is open</em>.",
+    "paused": "{{name}}, <em>your door is on pause</em>.",
+    "writeTo": "Message {{name}}",
+    "addSlots": "Add time slots",
+    "addSlotsA11y": "Add time slots so students can request a call"
+  },
   "mentorHome": {
     "loadingA11y": "Loading your mentor space",
     "taking": "I’m taking requests",
@@ -626,6 +638,24 @@
     "addWhen": "For {{date}}",
     "askTitle": "A question about a step?"
   },
+  "thread": {
+    "statement": "{{name}}, <em>just one thing</em> to do.",
+    "statementAnon": "<em>Just one thing</em> to do.",
+    "statementDone": "{{name}}, it’s all <em>ticked off</em>.",
+    "statementDoneAnon": "It’s all <em>ticked off</em>.",
+    "next": "Your next step",
+    "done_one": "of {{total}} done",
+    "done_other": "of {{total}} done",
+    "doneA11y": "See my whole journey: {{done}} of {{total}} steps done",
+    "start": "Departure · {{city}}",
+    "seeAll": "See all",
+    "arrival": "Arriving {{date}}",
+    "arrivalUnknown": "Add your arrival date",
+    "openA11y": "Open the step: {{title}}",
+    "allDoneTitle": "Nothing left on your list.",
+    "allDone": "Journey complete",
+    "allDoneSub": "I’m here if a question comes up. Your journey stays in My steps."
+  },
   "ticket": {
     "label": "Boarding pass · DALILI",
     "welcome": "Welcome to",
@@ -639,7 +669,6 @@
     "countdownUnknown": "D-?",
     "beforeLeaving": "before you leave",
     "setDate": "set your date",
-    "arrived": "Arrived",
     "a11yArrived": "Your ticket: welcome to {{to}}, arrived on {{date}}.",
     "a11yNoDate": "Your ticket: {{from}} to {{to}}, arrival date to be set.",
     "a11y": "Your ticket: {{from}} to {{to}}, {{days}} days to go, arriving {{date}}.",
@@ -651,6 +680,19 @@
     "unlockRoute": "{{from}} → {{to}}. The hardest part is behind you.",
     "unlockText": "It’s waiting at the top of your home screen, until the big day.",
     "keep": "Keep my ticket"
+  },
+  "arrival": {
+    "board": "Arrivals",
+    "from": "From",
+    "status": "Status",
+    "landed": "LANDED",
+    "stamp": "Arrival",
+    "title": "Welcome to {{city}}.",
+    "titleName": "Welcome to {{city}}, {{name}}.",
+    "text": "You made it. Now let’s settle in: your first steps in France are waiting, one at a time.",
+    "passport": "Your arrival stamp is in your passport, on the back of your Profile card.",
+    "go": "Let’s go",
+    "a11y": "Arrivals board: from {{from}}, landed in {{to}} on {{date}}."
   },
   "step": {
     "readGuide": "Read the guide",

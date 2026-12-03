@@ -58,4 +58,11 @@ describe('parcours', () => {
     useJourneyStore.getState().reset();
     expect(useJourneyStore.getState().countdownSeen).toBeNull();
   });
+
+  it('retient le jour J déjà fêté', () => {
+    useJourneyStore.getState().markArrivalSeen('2026-12-14');
+    expect(useJourneyStore.getState().arrivalSeen).toBe('2026-12-14');
+    useJourneyStore.getState().reset();
+    expect(useJourneyStore.getState().arrivalSeen).toBeNull();
+  });
 });

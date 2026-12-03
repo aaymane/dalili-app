@@ -7,6 +7,7 @@ import { useMyBookings } from '@/data/hooks';
 import { useAuth } from '@/features/auth/store';
 import { useVaultDocuments } from '@/features/documents/hooks';
 import { useJourney, useJourneyStore } from '@/features/journey/store';
+import { useArrivalDue } from '@/features/journey/ticket';
 import { useMentorRequests, useMentorRoleSync } from '@/features/mentors/hooks';
 import { AnalyticsConsentSheet, useAnalyticsTracking } from '@/features/profile/components/AnalyticsConsent';
 import { openFromNotification, syncNotifications } from '@/features/notifications/push';
@@ -36,6 +37,20 @@ function useTicketUnlock() {
     const t = setTimeout(() => router.push('/(app)/billet'), 1400);
     return () => clearTimeout(t);
   }, [pending]);
+}
+
+/**
+ * Le jour J : le tableau des arrivées s'ouvre une fois, depuis l'accueil (jamais par-dessus un appel ou une fiche
+ * en cours : si l'app s'ouvre ailleurs, il attend le retour sur l'accueil).
+ */
+function useArrivalMoment() {
+  const due = useArrivalDue();
+  const onHome = usePathname() === '/';
+  useEffect(() => {
+    if (!due || !onHome) return;
+    const t = setTimeout(() => router.push('/(app)/arrivee'), 900);
+    return () => clearTimeout(t);
+  }, [due, onHome]);
 }
 
 /**
@@ -120,6 +135,7 @@ function useVaultReminders() {
 export default function AppLayout() {
   const { c } = useTheme();
   useTicketUnlock();
+  useArrivalMoment();
   usePushNotifications();
   useDeadlineReminders();
   useCallReminders();
@@ -138,6 +154,7 @@ export default function AppLayout() {
         <Stack.Screen name="ecole/decouvrir" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: c.navyDeep } }} />
         {/* Écran normal (pas une modale native) : les confettis de la racine passent par-dessus. */}
         <Stack.Screen name="billet" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: c.navyDeep } }} />
+        <Stack.Screen name="arrivee" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: c.navyDeep } }} />
       </Stack>
       <AnalyticsConsentSheet />
     </>

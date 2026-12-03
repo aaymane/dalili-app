@@ -195,6 +195,13 @@ export const fonts = {
 } as const;
 
 export const type = {
+  /** L'énoncé d'un écran, un seul par écran (« Salma, une seule chose à faire. ») : Montserrat Black serré. */
+  display: { fontFamily: fonts.displayBlack, fontSize: 33, lineHeight: 37, letterSpacing: -1.1 },
+  /**
+   * Le titre d'une démarche, identique sur la carte de l'accueil et en tête de la fiche : il voyage de l'une à
+   * l'autre sans changer de taille ni de coupure de ligne (largeur mesurée sur la carte).
+   */
+  title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 31, letterSpacing: -0.6 },
   hero: { fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
   h1: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   h2: { fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
@@ -263,6 +270,14 @@ export const motion = {
   stagger: 60,
   /** Nombre maximal de crans d'une cascade d'entrée (au-delà, tout arrive au dernier cran). */
   staggerMax: 6,
+  /**
+   * Le geste signature (une carte devient une fiche) : ouverture sur la courbe des feuilles, fermeture un peu plus
+   * courte (on rentre, on ne découvre plus), contenu qui arrive quand la fiche est presque posée.
+   */
+  morphOpen: 540,
+  morphClose: 430,
+  morphContentIn: 280,
+  morphContentOut: 120,
 } as const;
 
 /** « 3D » : perspective et inclinaisons maximales (voir docs/DIRECTION.md §5). */

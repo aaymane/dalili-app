@@ -34,6 +34,27 @@ export function useTicket() {
   return { unlocked, data, onHome: unlocked && days >= -WELCOME_DAYS };
 }
 
+/**
+ * Le jour J (ou dans la semaine qui suit, si l'app n'a pas été ouverte ce jour-là) : le tableau des arrivées s'ouvre
+ * une fois. Il faut une vraie date (pas celle supposée), un compte étudiant, et pas de billet en train de se débloquer.
+ * L'app restée ouverte passe minuit : au retour au premier plan, on recompte.
+ */
+export function useArrivalDue() {
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  const arrivalDate = useProfile((s) => s.profile.arrivalDate);
+  const student = useProfile((s) => s.profile.activeRole !== 'mentor' && s.profile.roles.includes('student'));
+  const seen = useJourneyStore((s) => s.arrivalSeen);
+  const ticketPending = useJourneyStore((s) => s.ticketPending);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
+    return () => sub.remove();
+  }, []);
+  if (!arrivalDate || !student || ticketPending) return null;
+  const day = arrivalDate.slice(0, 10);
+  const days = daysFromToday(arrivalDate);
+  return days <= 0 && days >= -WELCOME_DAYS && seen !== day ? day : null;
+}
+
 /** Le temps que l'accueil se pose (fin de l'écran de lancement, entrée en fondu) avant que le volet tombe. */
 const FLIP_DELAY = 1100;
 

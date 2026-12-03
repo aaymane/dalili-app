@@ -18,13 +18,17 @@ import { fonts } from '@/theme/tokens';
  */
 
 const DIGITS = '0123456789';
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** Glyphe par défaut : un blanc à peine bleuté, comme les palettes d'un vrai tableau. */
+const INK = '#F6F7FF';
 /** Volet rapide (chiffres qui défilent) et volet final (le bon chiffre se pose, plus lentement). */
 const FAST = 120;
 const FINAL = 340;
 const PERSPECTIVE = 340;
 
 /** `shadow` : rayon de l'ombre portée des petites tuiles (les grandes gardent l'ombre profonde du tableau). */
-type Size = { w: number; h: number; font: number; r: number; gap: number; shadow?: number };
+export type FlapTileSize = { w: number; h: number; font: number; r: number; gap: number; shadow?: number };
+type Size = FlapTileSize;
 /**
  * `xl` : un nombre seul (le héros) ; `time` : une heure « 18:30 » qui tient dans la largeur d'un téléphone ;
  * `ticket` / `ticketSm` : le compte à rebours sur le talon du billet (deux chiffres, ou trois et plus).
@@ -45,14 +49,18 @@ export const FLAP_SIZES = {
 export type FlapMode = 'board' | 'counter';
 export type FlapSize = keyof typeof FLAP_SIZES;
 
-const randomDigit = (not: string) => {
+/** Les caractères qu'une tuile fait défiler avant le bon : des chiffres pour un chiffre, des lettres pour une lettre
+ * (accents compris : « É » arrive après des lettres sans accent). Rien pour un espace ou une ponctuation. */
+const poolFor = (ch: string) => (DIGITS.includes(ch) ? DIGITS : ch.toLowerCase() !== ch.toUpperCase() ? LETTERS : null);
+
+const randomFrom = (pool: string, not: string) => {
   let d = not;
-  while (d === not) d = DIGITS[Math.floor(Math.random() * 10)];
+  while (d === not) d = pool[Math.floor(Math.random() * pool.length)];
   return d;
 };
 
 /** Une moitié de tuile : le glyphe entier, coupé à la charnière (haut ou bas), sur un dégradé de lumière venue d'en haut. */
-function Half({ char, size, part }: { char: string; size: Size; part: 'top' | 'bottom' }) {
+function Half({ char, size, part, color }: { char: string; size: Size; part: 'top' | 'bottom'; color: string }) {
   return (
     <View style={[styles.half, { height: size.h / 2 }, part === 'top' ? styles.halfTop : styles.halfBottom]}>
       <LinearGradient colors={part === 'top' ? TOP : BOTTOM} style={StyleSheet.absoluteFill} />
@@ -60,7 +68,7 @@ function Half({ char, size, part }: { char: string; size: Size; part: 'top' | 'b
         allowFontScaling={false}
         style={[
           styles.glyph,
-          { fontSize: size.font, lineHeight: size.h, height: size.h, width: size.w, top: part === 'top' ? 0 : -size.h / 2 },
+          { color, fontSize: size.font, lineHeight: size.h, height: size.h, width: size.w, top: part === 'top' ? 0 : -size.h / 2 },
         ]}>
         {char}
       </Text>
@@ -68,7 +76,21 @@ function Half({ char, size, part }: { char: string; size: Size; part: 'top' | 'b
   );
 }
 
-function FlapTile({ char, delay, size, mode, tick }: { char: string; delay: number; size: Size; mode: FlapMode; tick?: boolean }) {
+function FlapTile({
+  char,
+  delay,
+  size,
+  mode,
+  tick,
+  color,
+}: {
+  char: string;
+  delay: number;
+  size: Size;
+  mode: FlapMode;
+  tick?: boolean;
+  color: string;
+}) {
   const reduce = useReducedMotion();
   const counter = mode === 'counter';
   // `from` : le chiffre qui part (sa moitié haute tombe), `to` : celui qui arrive.
@@ -103,14 +125,14 @@ function FlapTile({ char, delay, size, mode, tick }: { char: string; delay: numb
   useEffect(() => {
     if (reduce) return;
     if (char === settled.current && !running.current) return;
-    // Un chiffre défile 3 à 5 fois avant le bon à l'apparition, 1 fois quand il change ensuite.
+    // Un chiffre (ou une lettre) défile 3 à 5 fois avant le bon à l'apparition, 1 fois quand il change ensuite.
     const first = settled.current === ' ';
-    const isDigit = DIGITS.includes(char);
-    const steps = counter ? 0 : isDigit ? (first ? 3 + Math.floor(Math.random() * 3) : 1) : 0;
+    const pool = poolFor(char);
+    const steps = counter || !pool ? 0 : first ? 3 + Math.floor(Math.random() * 3) : 1;
     const path: string[] = [];
     let prev = settled.current;
-    for (let i = 0; i < steps; i++) {
-      prev = randomDigit(prev === ' ' ? char : prev);
+    for (let i = 0; i < steps && pool; i++) {
+      prev = randomFrom(pool, prev === ' ' ? char : prev);
       path.push(prev);
     }
     queue.current = [...path, char];
@@ -147,14 +169,14 @@ function FlapTile({ char, delay, size, mode, tick }: { char: string; delay: numb
       ]}>
       <View style={[styles.tile, { width: size.w, height: size.h, borderRadius: size.r }]}>
       {/* Fixes : en haut le nouveau chiffre (dévoilé par la chute), en bas l'ancien (recouvert à l'arrivée). */}
-      <Half char={shown.to} size={size} part="top" />
-      <Half char={shown.from} size={size} part="bottom" />
+      <Half char={shown.to} size={size} part="top" color={color} />
+      <Half char={shown.from} size={size} part="bottom" color={color} />
       <Animated.View style={[styles.flap, { height: size.h / 2, top: 0, transformOrigin: 'center bottom' }, topFlap]}>
-        <Half char={shown.from} size={size} part="top" />
+        <Half char={shown.from} size={size} part="top" color={color} />
         <Animated.View style={[StyleSheet.absoluteFill, styles.shade, topShade]} />
       </Animated.View>
       <Animated.View style={[styles.flap, { height: size.h / 2, top: size.h / 2, transformOrigin: 'center top' }, bottomFlap]}>
-        <Half char={shown.to} size={size} part="bottom" />
+        <Half char={shown.to} size={size} part="bottom" color={color} />
         <Animated.View style={[StyleSheet.absoluteFill, styles.shade, bottomShade]} />
       </Animated.View>
       {/* La charnière : un trait sombre et un reflet d'un pixel, ce qui fait « mécanique ». L'arête haute accroche la lumière. */}
@@ -173,8 +195,9 @@ function FlapTile({ char, delay, size, mode, tick }: { char: string; delay: numb
 
 /**
  * Une valeur affichée en volets : chiffres et lettres en tuiles, « : » et espaces en séparateurs.
- * `label` est lu par les lecteurs d'écran à la place des tuiles. `delay` : attente avant la première tuile ;
- * `tick` : un déclic haptique quand chaque tuile se pose.
+ * `label` est lu par les lecteurs d'écran à la place des tuiles. `delay` : attente avant la première tuile,
+ * `stagger` : l'écart entre deux tuiles ; `tick` : un déclic haptique quand chaque tuile se pose ; `color` : l'encre
+ * des glyphes (un statut en vert, comme sur un vrai tableau). `size` : une taille prête, ou calculée pour tenir.
  */
 export function SplitFlap({
   value,
@@ -182,16 +205,20 @@ export function SplitFlap({
   size = 'lg',
   mode = 'board',
   delay = 0,
+  stagger = 90,
   tick,
+  color = INK,
 }: {
   value: string;
   label: string;
-  size?: FlapSize;
+  size?: FlapSize | FlapTileSize;
   mode?: FlapMode;
   delay?: number;
+  stagger?: number;
   tick?: boolean;
+  color?: string;
 }) {
-  const s = FLAP_SIZES[size];
+  const s = typeof size === 'string' ? FLAP_SIZES[size] : size;
   const dot = Math.round(s.h * 0.08);
   let tileIndex = 0;
   return (
@@ -203,7 +230,7 @@ export function SplitFlap({
             <View style={[styles.dot, { width: dot, height: dot, borderRadius: dot / 2 }]} />
           </View>
         ) : (
-          <FlapTile key={`t-${i}`} char={ch} size={s} delay={delay + 90 * tileIndex++} mode={mode} tick={tick} />
+          <FlapTile key={`t-${i}`} char={ch} size={s} delay={delay + stagger * tileIndex++} mode={mode} tick={tick} color={color} />
         ),
       )}
     </View>
@@ -222,7 +249,7 @@ const styles = StyleSheet.create({
   half: { position: 'absolute', left: 0, right: 0, overflow: 'hidden' },
   halfTop: { top: 0 },
   halfBottom: { bottom: 0 },
-  glyph: { position: 'absolute', left: 0, textAlign: 'center', color: '#F6F7FF', fontFamily: fonts.displayBlack, includeFontPadding: false },
+  glyph: { position: 'absolute', left: 0, textAlign: 'center', fontFamily: fonts.displayBlack, includeFontPadding: false },
   flap: { position: 'absolute', left: 0, right: 0, overflow: 'hidden', backfaceVisibility: 'hidden' },
   shade: { backgroundColor: '#000' },
   hinge: { position: 'absolute', left: 0, right: 0, height: 1.5, backgroundColor: 'rgba(6,10,40,0.55)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.08)' },

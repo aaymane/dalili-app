@@ -16,14 +16,14 @@ import type { MentorRequest } from '@/features/mentors/api';
 import { splitMentorAgenda } from '@/features/mentors/appointments';
 import { RequestCard } from '@/features/mentors/components/RequestCard';
 import { useMentorRequests, useMentorSlots, useMyMentor } from '@/features/mentors/hooks';
-import { displayName, useProfile } from '@/features/profile/store';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useT } from '@/i18n';
-import { enter, leave, reflow, rise } from '@/theme/motion';
+import { enter, leave, reflow } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
 import { ArrivalsBoard } from './mentor/ArrivalsBoard';
+import { MentorStatement } from './mentor/MentorStatement';
 import { Showcase } from './mentor/Showcase';
 import { ThanksCarousel } from './mentor/ThanksCarousel';
 
@@ -40,28 +40,10 @@ function impactOf(requests: MentorRequest[]) {
   };
 }
 
-/** « Bonsoir » à partir de 18 h et jusqu'à 5 h, « Bonjour » le reste du temps. */
-const isEvening = () => {
-  const h = new Date().getHours();
-  return h >= 18 || h < 5;
-};
-
-/**
- * Accueil Mentor : « le hall des arrivées » (docs/DIRECTION.md, L'espace Mentor). Le mentor a déjà fait le voyage ;
- * ici, il accueille ceux qui arrivent. Dans l'ordre de lecture :
- * 1. le salut ;
- * 2. le tableau des arrivées (le héros, seul moment nuit) : prochain appel, sinon qui attend, sinon ton mois ;
- *    ta porte (Ouvert / En pause) est dans son coin ;
- * 3. les demandes à traiter (seulement s'il y en a) ;
- * 4. « Ils te disent merci » : les mots des étudiants, avec leur visage ;
- * 5. ta vitrine : ta fiche comme un étudiant la voit, et ses réglages.
- * Seul un mentor validé arrive ici (un compte est étudiant OU mentor, voir useMentorRoleSync).
- */
 export function MentorHome() {
   const { gradients, tones } = useTheme();
   const styles = useStyles();
   const t = useT();
-  const profile = useProfile((s) => s.profile);
   const mine = useMyMentor();
   const requests = useMentorRequests();
   const [reported, setReported] = useState<MentorRequest | null>(null);
@@ -80,7 +62,7 @@ export function MentorHome() {
 
   return (
     <Screen top={gradients.roleTop.mentor} tabBar padded={false} header={<AppHeader />}>
-      <View style={{ paddingHorizontal: 20, gap: 24 }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 22 }}>
         {mine.isError && !mentor ? (
           <Animated.View entering={enter(0)}>
             <OfflineCard onRetry={() => void mine.refetch()} />
@@ -89,14 +71,10 @@ export function MentorHome() {
           <View style={styles.skeleton} accessibilityLabel={t('mentorHome.loadingA11y')} />
         ) : (
           <>
-            <Animated.View entering={rise()}>
-              <Text variant="hero" accessibilityRole="header">
-                {t(isEvening() ? 'mentorHome.helloEvening' : 'mentorHome.hello', { name: displayName(profile) })}
-              </Text>
-            </Animated.View>
+            <MentorStatement next={next} pending={pending} open={mentor.availableThisWeek} />
 
             <Animated.View entering={enter(1)} layout={reflow}>
-              <ArrivalsBoard mentor={mentor} next={next} pending={pending} helped={impact.acceptedThisMonth} calls={impact.calls} />
+              <ArrivalsBoard mentor={mentor} next={next} pending={pending} helped={impact.acceptedThisMonth} calls={impact.calls} slots={slots.length} />
             </Animated.View>
 
             {!mentor.charterOk ? (

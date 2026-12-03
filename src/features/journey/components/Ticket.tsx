@@ -11,7 +11,8 @@ import { SplitFlap } from '@/features/home/mentor/SplitFlap';
 import { t, useIsRTL, useT } from '@/i18n';
 import { useLayoutSize } from '@/lib/useLayoutSize';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { fonts, radius } from '@/theme/tokens';
+import { fonts, radius, stampInks } from '@/theme/tokens';
+import { InkStamp } from './InkStamp';
 
 export type TicketData = {
   from: string;
@@ -268,18 +269,12 @@ export function Ticket({ data, onPress, holo, board }: { data: TicketData; onPre
 }
 
 /** Tampon d'arrivée, posé de travers comme à la douane. */
+/** Arrivé·e : le tampon d'entrée du tableau des arrivées, en petit et rond, sur le talon. */
 function Stamp() {
-  const { c } = useTheme();
   const tr = useT();
-  const styles = useStyles();
   return (
-    <View style={styles.stamp}>
-      <Text variant="overline" color={c.mentorGlow} style={{ fontSize: 9, letterSpacing: 1.4 }}>
-        {tr('ticket.arrived')}
-      </Text>
-      <Text variant="caption" color={c.mentorGlow}>
-        {tr('common.france')}
-      </Text>
+    <View style={{ transform: [{ rotate: '-12deg' }] }}>
+      <InkStamp size="sm" round label={tr('arrival.stamp').toLocaleUpperCase()} line={tr('common.france').toLocaleUpperCase()} ink={stampInks[0]} />
     </View>
   );
 }
@@ -320,7 +315,6 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   affix: { fontFamily: fonts.displayBlack, fontSize: 20, lineHeight: 26 },
   affixSm: { fontSize: 13, lineHeight: 18 },
   barcode: { flexDirection: 'row', gap: 1.5, marginTop: 8 },
-  stamp: { width: 70, height: 70, borderRadius: 35, borderWidth: 2, borderColor: c.mentorGlow, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-12deg' }] },
   lockWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 20 },
   lock: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
 }));

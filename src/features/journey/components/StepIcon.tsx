@@ -18,6 +18,9 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
+import { IconTile } from '@/components/ui/IconTile';
+import type { Tone } from '@/theme/tokens';
+
 import type { StepIcon as StepIconName } from '../steps';
 
 const MAP: Record<StepIconName, LucideIcon> = {
@@ -43,4 +46,21 @@ const MAP: Record<StepIconName, LucideIcon> = {
 export function StepIcon({ name, size = 20, color }: { name: StepIconName; size?: number; color: string }) {
   const I = MAP[name];
   return <I size={size} color={color} />;
+}
+
+const TONES: Partial<Record<StepIconName, Tone>> = {
+  languages: 'violet',
+  passport: 'amber',
+  file: 'amber',
+  receipt: 'amber',
+  wallet: 'amber',
+  bank: 'amber',
+  card: 'amber',
+  handshake: 'green',
+  health: 'green',
+  heart: 'green',
+};
+
+export function StepIconTile({ name, size = 42 }: { name: StepIconName; size?: number }) {
+  return <IconTile icon={MAP[name] ?? FileText} tone={TONES[name] ?? 'blue'} size={size} />;
 }
