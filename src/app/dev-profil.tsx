@@ -13,6 +13,7 @@ import { emptyProfile, type Profile } from '@/features/profile/types';
 import { useLanguage, type LanguagePreference } from '@/i18n';
 import { addDays, daysFromToday, toISODate } from '@/lib/date';
 import { queryClient } from '@/lib/query';
+import { useAppearance, type Preference } from '@/theme/scheme';
 
 /**
  * ⚠️ Écran TEMPORAIRE, mode développement uniquement : charge un profil de test pour les captures.
@@ -30,6 +31,7 @@ import { queryClient } from '@/lib/query';
  * /dev-profil?p=salma&faites=tout → même profil, tout le parcours coché (écran « tout est fait »).
  * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
+ * /dev-profil?sortie=1 → déconnecte (écran de bienvenue). `theme=light|dark|system` → apparence, avec n'importe quel profil.
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
  */
 // `__DEV__` vaut false dans le build de production : le minifieur retire ces profils de test.
@@ -73,7 +75,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -85,10 +87,17 @@ export default function DevProfil() {
     veille?: string;
     arrivee?: string;
     nom?: string;
+    theme?: Preference;
+    sortie?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
     if (!__DEV__ || !preset) return;
+    if (theme) useAppearance.getState().setPreference(theme);
+    if (sortie) {
+      void useAuth.getState().signOut().then(() => router.replace('/(auth)'));
+      return;
+    }
     // Un compte est étudiant OU mentor : en mode Mentor, la candidature de démo est déjà validée.
     const mentor: Partial<Profile> =
       role === 'mentor' ? { roles: ['mentor'], activeRole: 'mentor', situation: 'in_france', mentorCity: preset.profile.destinationCity ?? null } : {};
@@ -130,7 +139,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

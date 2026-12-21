@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Text } from '@/components/ui/Text';
@@ -24,7 +24,7 @@ import { radius } from '@/theme/tokens';
 
 /** Mes rendez-vous : demandes en attente et appels confirmés à venir, puis l'historique. Lu depuis `bookings` (ou le téléphone en démo). */
 export default function RendezVous() {
-  const { c } = useTheme();
+  const { c, gradients } = useTheme();
   const t = useT();
   const styles = useStyles();
   const bookings = useMyBookings();
@@ -57,6 +57,7 @@ export default function RendezVous() {
 
   return (
     <Screen
+      top={gradients.roleTop.student}
       padded={false}
       header={<AppHeader back />}
       scrollProps={{
@@ -84,13 +85,9 @@ export default function RendezVous() {
             </PressableScale>
           </Animated.View>
         ) : empty ? (
-          <Animated.View entering={rise()} style={[styles.card, styles.empty]}>
-            <IconTile icon={CalendarCheck2} tone="green" size={56} radius={18} />
-            <Text variant="body" color={c.subtle} style={{ textAlign: 'center' }}>
-              {t('appointments.empty')}
-            </Text>
+          <EmptyState icon={CalendarCheck2} tone="green" text={t('appointments.empty')}>
             <Button label={t('appointments.findMentor')} onPress={() => router.navigate('/(app)/(tabs)/explorer')} />
-          </Animated.View>
+          </EmptyState>
         ) : (
           <>
             <Animated.View entering={enter(1)}>
@@ -133,6 +130,5 @@ export default function RendezVous() {
 const useStyles = makeStyles(({ c, shadow }) => ({
   card: { borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden', ...shadow.sm },
   state: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  empty: { alignItems: 'center', gap: 14, padding: 20 },
   retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
 }));

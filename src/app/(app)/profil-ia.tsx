@@ -10,17 +10,18 @@ import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
+import { IconTile } from '@/components/ui/IconTile';
 import { OptionCard } from '@/components/ui/OptionCard';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { useJourney } from '@/features/journey/store';
 import { CityPicker } from '@/features/profile/components/CityPicker';
+import { CONCERN_ICON } from '@/features/profile/concern-icons';
 import { useProfile } from '@/features/profile/store';
 import {
   CAMPUS_STATUSES,
   campusStatusLabel,
-  concernEmoji,
   concernLabel,
   CONCERNS,
   HOUSING_STATUSES,
@@ -119,7 +120,7 @@ export default function ProfilIA() {
                 profile.concerns.map((c) => (
                   <View key={c} style={styles.chip}>
                     <Text variant="smallStrong" color={colors.aiIndigo}>
-                      {concernEmoji[c]} {concernLabel(c)}
+                      {concernLabel(c)}
                     </Text>
                   </View>
                 ))
@@ -137,7 +138,7 @@ export default function ProfilIA() {
             {t('aiProfile.privacy')}
           </Text>
         </View>
-        <Button label={t('aiProfile.ask')} iconLeft={<Sparkles size={18} color="#fff" />} accent={['#4D6BFF', '#7A5AF8']} onPress={() => router.navigate('/(app)/(tabs)/ia')} />
+        <Button label={t('aiProfile.ask')} iconLeft={<Sparkles size={18} color="#fff" />} accent={['#1787DC', '#0B3FD9']} onPress={() => router.navigate('/(app)/(tabs)/ia')} />
       </View>
 
       <BottomSheet visible={!!field} onClose={() => setField(null)} scroll>
@@ -161,7 +162,8 @@ export default function ProfilIA() {
                 <OptionCard
                   key={k}
                   kind="check"
-                  title={`${concernEmoji[k]}  ${concernLabel(k)}`}
+                  title={concernLabel(k)}
+                  icon={<IconTile icon={CONCERN_ICON[k]} tone="blue" size={36} radius={11} />}
                   selected={profile.concerns.includes(k)}
                   onPress={() => update({ concerns: profile.concerns.includes(k) ? profile.concerns.filter((c) => c !== k) : [...profile.concerns, k] })}
                 />
@@ -177,7 +179,7 @@ export default function ProfilIA() {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  summary: { gap: 10, padding: 18, borderRadius: radius.xl, backgroundColor: '#5B5CF0', ...shadow.glow, shadowColor: '#5B5CF0' },
+  summary: { gap: 10, padding: 18, borderRadius: radius.xl, backgroundColor: '#0B3FD9', ...shadow.glow, shadowColor: '#0B3FD9' },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: c.card, ...shadow.sm },
   edit: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.aiSoft, alignItems: 'center', justifyContent: 'center' },
   chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: c.aiSoft },

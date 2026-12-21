@@ -28,6 +28,9 @@ import { radius } from '@/theme/tokens';
 
 import { AskField } from './AskField';
 import { HomeStatement } from './student/HomeStatement';
+import { useSyncDawn } from '@/components/material/dawn';
+import { useJourney } from '@/features/journey/store';
+
 import { JourneyThread } from './student/JourneyThread';
 import { ToolsGrid } from './ToolsGrid';
 
@@ -49,6 +52,8 @@ export function StudentHome() {
   const morphOpen = useMorph((s) => s.open !== null);
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const ticket = useTicket();
+  // Le jour se lève avec le parcours : la même lumière sur tous les écrans.
+  useSyncDawn(useJourney().progress);
   // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
   // Il est en haut de l'accueil dès que la date d'arrivée est connue, billet débloqué ou non.
   const days = useMorningCountdown(ticket.data.days, ticket.data.dateKnown && ticket.data.days > 0);

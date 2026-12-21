@@ -13,6 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { SpatialCard } from '@/components/material/SpatialCard';
 import { ArrowRight, ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -28,7 +29,7 @@ import { daysFromToday, formatDayMonth } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { EASE_IN_OUT, EASE_OUT, leave, pop, reflow, rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { aurora, radius } from '@/theme/tokens';
 
 import { useBrief } from '../brief';
 
@@ -154,7 +155,7 @@ export function JourneyThread({ onArrival, destination }: { onArrival: () => voi
 
       {/* La carte : le fil y entre par le haut et s'arrête sur son repère. */}
       <View onLayout={(e) => setCardY(e.nativeEvent.layout.y)}>
-        {shown ? <NextStepCard item={shown} checked={!!advance} draw={draw} /> : <AllDoneCard onPress={() => openSteps()} />}
+        {shown ? <NextStepCard item={shown} checked={!!advance} draw={draw} progress={j.progress} /> : <AllDoneCard onPress={() => openSteps()} />}
       </View>
 
       {/* La suite, en pointillés : les deux prochaines étapes, puis l'arrivée. */}
@@ -249,7 +250,7 @@ function Line({ kind, draw, delay = 0, style }: { kind: 'solid' | 'dashed'; draw
 }
 
 /** Le repère de la démarche en cours : un anneau bleu ; validée, il se remplit et une coche s'y pose. */
-function Marker({ checked }: { checked: boolean }) {
+function Marker({ checked, night }: { checked: boolean; night?: boolean }) {
   const { c } = useTheme();
   const styles = useStyles();
   const k = useSharedValue(checked ? 1 : 0);
@@ -258,8 +259,8 @@ function Marker({ checked }: { checked: boolean }) {
   }, [checked, k]);
   const fill = useAnimatedStyle(() => ({ opacity: k.get(), transform: [{ scale: 0.55 + 0.45 * k.get() }] }));
   return (
-    <View style={styles.marker}>
-      <View style={styles.markerDot} />
+    <View style={[styles.marker, night && { borderColor: aurora.glacier, backgroundColor: aurora.abyss }]}>
+      <View style={[styles.markerDot, night && { backgroundColor: aurora.glacier }]} />
       <Animated.View style={[styles.markerFill, fill]}>
         <Check size={11} color={c.onAccent} strokeWidth={3.5} />
       </Animated.View>
@@ -311,7 +312,7 @@ function UpcomingCard({ item, index }: { item: Step; index: number }) {
   );
 }
 
-function NextStepCard({ item, checked, draw }: { item: Step; checked: boolean; draw: boolean }) {
+function NextStepCard({ item, checked, draw, progress }: { item: Step; checked: boolean; draw: boolean; progress: number }) {
   const { c } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -335,39 +336,41 @@ function NextStepCard({ item, checked, draw }: { item: Step; checked: boolean; d
         scaleTo={1}
         haptic="press"
         accessibilityLabel={t('thread.openA11y', { title: step.title })}>
-        <View ref={cardRef} collapsable={false} style={styles.card}>
-          <View style={styles.cardThread} />
+        <View ref={cardRef} collapsable={false}>
+        <SpatialCard dawn={progress} radius={radius.xl} contentStyle={styles.aurora}>
+          <View style={[styles.cardThread, { backgroundColor: aurora.glacier }]} />
           <Animated.View key={step.id} entering={rise()} exiting={leave} style={{ gap: 10 }}>
             <Animated.View style={[styles.kicker, fade]}>
               <Animated.View entering={draw ? pop(640) : undefined}>
-                <Marker checked={checked} />
+                <Marker checked={checked} night />
               </Animated.View>
-              <Text variant="smallStrong" color={c.electric} numberOfLines={1} style={{ flexShrink: 1 }}>
+              <Text variant="smallStrong" color={aurora.glacier} numberOfLines={1} style={{ flexShrink: 1 }}>
                 {t('thread.next')}
               </Text>
-              <Text variant="caption" color={c.subtle}>
+              <Text variant="caption" color="rgba(255,255,255,0.75)">
                 · {t('common.minutes', { n: step.minutes })}
               </Text>
             </Animated.View>
             <View ref={titleRef} collapsable={false} style={{ opacity: active ? 0 : 1 }}>
-              <StepMorphHeading step={step} />
+              <StepMorphHeading step={step} color="#fff" />
             </View>
             <Animated.View style={[{ gap: 16 }, fade]}>
-              <Text variant="small" color={c.subtle}>
+              <Text variant="small" color="rgba(255,255,255,0.86)">
                 {sentence}
               </Text>
               <View style={styles.cardFoot}>
                 <View style={[styles.when, late && { backgroundColor: c.warningSoft }]}>
-                  <Text variant="caption" color={late ? c.warningInk : c.electric} numberOfLines={1}>
+                  <Text variant="caption" color={late ? c.warningInk : '#fff'} numberOfLines={1}>
                     {late ? t('step.lateOn', { date: formatDayMonth(item.date) }) : t('step.forYou', { date: formatDayMonth(item.date) })}
                   </Text>
                 </View>
                 <View style={styles.go}>
-                  <ArrowRight size={18} color={c.onAccent} />
+                  <ArrowRight size={20} color={aurora.electric} strokeWidth={2.4} />
                 </View>
               </View>
             </Animated.View>
           </Animated.View>
+        </SpatialCard>
         </View>
       </PressableScale>
     </Animated.View>
@@ -413,14 +416,15 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   doneRow: { flexDirection: 'row', gap: 14, paddingStart: CARD_PAD },
   doneText: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: NODE, paddingBottom: 16, marginTop: -5 },
   card: { borderRadius: radius.xl, backgroundColor: c.card, padding: CARD_PAD, paddingTop: CARD_TOP, ...shadow.md },
+  aurora: { padding: CARD_PAD, paddingTop: CARD_TOP, minHeight: 236 },
   cardThread: { position: 'absolute', top: 0, start: CARD_PAD + NODE / 2 - 1, width: 2, height: CARD_TOP, backgroundColor: c.electric },
   kicker: { flexDirection: 'row', alignItems: 'center', gap: 10, height: KICKER_H },
   marker: { width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 2.5, borderColor: c.electric, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
   markerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.electric },
   markerFill: { position: 'absolute', top: -2.5, left: -2.5, width: NODE, height: NODE, borderRadius: NODE / 2, backgroundColor: c.electric, alignItems: 'center', justifyContent: 'center' },
   cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  when: { flexShrink: 1, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: c.electricSoft },
-  go: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.electric },
+  when: { flexShrink: 1, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: 'rgba(143,208,255,0.20)' },
+  go: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   row: { flexDirection: 'row', gap: 14, paddingStart: CARD_PAD },
   upcoming: { flex: 1, paddingTop: 8 },
   upcomingCard: { padding: 10, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.line },

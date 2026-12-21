@@ -15,6 +15,8 @@ import { useTheme } from '@/theme/scheme';
  * Une seule fois par lancement : si on revient sur l'accueil (déconnexion), il apparaît simplement.
  */
 const SPLASH_MARK = (96 * 430) / 512; // largeur visible du monogramme dans splash-icon.png
+/** La couleur de l'écran de lancement natif (app.json), figée dans le build : ne pas la relier à la palette. */
+export const SPLASH_BG = '#0B1233';
 const WORD = 'DALILI';
 
 /** Repères de la chorégraphie (ms). Le logo respire au centre, puis monte ; les lettres arrivent quand il se pose. Lisible à ≈ 2,7 s. */
@@ -22,9 +24,8 @@ export const INTRO = { bloom: 900, move: 1000, moveFor: 1000, word: 1800, letter
 
 /** L'écran de lancement natif, à l'identique : affiché tant que l'app se prépare (polices, session). */
 export function SplashFrame() {
-  const { c } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: c.navyDeep, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: SPLASH_BG, alignItems: 'center', justifyContent: 'center' }}>
       <LogoMark size={SPLASH_MARK} color="#fff" />
     </View>
   );
@@ -43,14 +44,13 @@ export function useLaunchIntro() {
 
 /** Fond plat de l'écran de lancement, qui s'efface pour révéler la nuit pendant que les étoiles s'allument. */
 export function SplashCover() {
-  const { c } = useTheme();
   const reduced = useReducedMotion();
   const opacity = useSharedValue(1);
   useEffect(() => {
     opacity.set(reduced ? 0 : withDelay(400, withTiming(0, { duration: 1400, easing: EASE_OUT })));
   }, [opacity, reduced]);
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.navyDeep }, style]} />;
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SPLASH_BG }, style]} />;
 }
 
 /**

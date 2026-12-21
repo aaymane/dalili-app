@@ -15,12 +15,12 @@
  */
 export const lightPalette = {
   // Marque
-  navy: '#1F2850', // Bleu Sombre — couleur dominante, textes & structures
-  navyDeep: '#0B1233', // fonds sombres (splash, hero cards)
-  navyInk: '#141B3D',
+  navy: '#141D45', // Encre — couleur dominante, textes & structures
+  navyDeep: '#070D2A', // fonds sombres (splash, hero cards)
+  navyInk: '#0F1739',
   electric: '#014DF8', // Bleu Électrique — unique couleur d'action + rôle Étudiant
   electricLight: '#3D78FF',
-  electricSoft: '#E6EEFF',
+  electricSoft: '#E3ECFF',
 
   // Rôles
   mentor: '#1FB17C',
@@ -49,22 +49,23 @@ export const lightPalette = {
 
   // Neutres
   white: '#FFFFFF',
-  bg: '#F5F7FD',
+  bg: '#F1F5FB',
   surface: '#FFFFFF',
   card: '#FFFFFF',
   /** Carte choisie (option cochée). */
   cardSelected: '#FBFCFF',
   onAccent: '#FFFFFF',
   /** Fond neutre d'une piste, d'un compteur, d'une pastille au repos. */
-  fill: '#EEF1F8',
-  line: '#E4E8F3',
+  fill: '#E9EFF8',
+  line: '#DFE6F3',
   /** Contour appuyé (case à cocher, bouton radio). */
   lineStrong: '#CBD1E1',
-  muted: '#8A91AD',
-  subtle: '#5B6384',
+  muted: '#69719A',
+  subtle: '#4C557D',
   black: '#0A0D1F',
-  aiIndigo: '#5B5CF0',
-  aiSoft: '#EEEDFF',
+  /** Dalili IA : le bleu glacier (la lumière de l'horizon). Texte AA sur blanc. */
+  aiIndigo: '#0A62B5',
+  aiSoft: '#DCEEFC',
 } as const;
 
 export type Palette = { [K in keyof typeof lightPalette]: string };
@@ -72,8 +73,8 @@ export type Palette = { [K in keyof typeof lightPalette]: string };
 /** Mode sombre : bleu nuit profond, cartes légèrement relevées, bleu d'action éclairci pour rester lisible (AA). */
 export const darkPalette: Palette = {
   navy: '#EDF0FA',
-  navyDeep: '#05081A',
-  navyInk: '#0D1330',
+  navyDeep: '#040817',
+  navyInk: '#0B1230',
   electric: '#3D7BFF',
   electricLight: '#6E9BFF',
   electricSoft: '#15244F',
@@ -98,19 +99,19 @@ export const darkPalette: Palette = {
   warningInk: '#FCD47D',
 
   white: '#FFFFFF',
-  bg: '#070B18',
-  surface: '#11172B',
-  card: '#141B31',
-  cardSelected: '#18213D',
+  bg: '#050A1A',
+  surface: '#0F1731',
+  card: '#111A37',
+  cardSelected: '#172247',
   onAccent: '#FFFFFF',
-  fill: '#1B2238',
-  line: '#232B46',
+  fill: '#1A2445',
+  line: '#222D52',
   lineStrong: '#3A4466',
-  muted: '#7F87A6',
+  muted: '#929BBE',
   subtle: '#AAB2CD',
   black: '#000000',
-  aiIndigo: '#8384FF',
-  aiSoft: '#1C1B46',
+  aiIndigo: '#8CCBFF',
+  aiSoft: '#0F2A4A',
 };
 
 /** Compatibilité pendant la migration : le thème clair, figé. Le code neuf passe par `useColors()`. */
@@ -264,6 +265,12 @@ export const motion = {
   springBouncy: { damping: 11, stiffness: 180 },
   /** Retour en place après un glissé du doigt (feuille relâchée) : ferme, sans dépassement visible. */
   springFirm: { damping: 32, stiffness: 320, mass: 1 },
+  /** Lentille de la barre et objets aimantés : vifs, à peine élastiques (la matière se tend puis se pose). */
+  springLiquid: { damping: 19, stiffness: 260, mass: 0.85 },
+  /** Lumière qui rejoint le doigt ou revient au repos : lente, sans rebond. */
+  springLight: { damping: 26, stiffness: 90, mass: 1 },
+  /** Objets lourds (globe, logo de cristal). */
+  springHeavy: { damping: 24, stiffness: 70, mass: 1.4 },
   fast: 160,
   base: 260,
   slow: 420,
@@ -293,27 +300,27 @@ export const depth = {
 
 export const gradients = {
   /** Fond haut d'écran (bleu lavande → blanc), comme sur le prototype. */
-  screenTop: ['#9FB5FF', '#D9E2FF', '#F5F7FD'] as const,
-  hero: ['#1A2257', '#0D1438'] as const,
+  screenTop: ['#9FB5FF', '#D9E2FF', '#F1F5FB'] as const,
+  hero: ['#0D1C5E', '#060C2C'] as const,
   heroGlow: ['rgba(1,77,248,0.55)', 'rgba(1,77,248,0)'] as const,
   electric: ['#2F6BFF', '#014DF8'] as const,
   mentor: ['#2BC78F', '#169367'] as const,
   host: ['#F97A3A', '#D9480F'] as const,
-  night: ['#1B2470', '#101656', '#0A0F3A'] as const,
-  /** Couleur de Dalili IA (indigo → violet), utilisée pour le bouton central et le chat. */
-  ai: ['#4D6BFF', '#7A5AF8'] as const,
+  night: ['#040817', '#081240', '#0B2A8C'] as const,
+  /** Couleur de Dalili IA (électrique → glacier), utilisée pour le bouton central et le chat. */
+  ai: ['#0B3FD9', '#1787DC'] as const,
   /** Dégradés pastel des écrans de questions (un par étape). */
-  peach: ['#FFD7B5', '#FFF1E6', '#FFFFFF'] as const,
-  sky: ['#9DB6FF', '#E3EAFF', '#FFFFFF'] as const,
-  mint: ['#A5EBC8', '#E6F8EF', '#FFFFFF'] as const,
-  lilac: ['#CDB6FF', '#EFE8FF', '#FFFFFF'] as const,
+  peach: ['#FFD7B5', '#FFF1E6', '#F1F5FB'] as const,
+  sky: ['#9DB6FF', '#E3EAFF', '#F1F5FB'] as const,
+  mint: ['#A5EBC8', '#E6F8EF', '#F1F5FB'] as const,
+  lilac: ['#B9CBFF', '#E6ECFF', '#F1F5FB'] as const,
   /** Hauts d'écran thématiques : Dalili IA (lavande), lexique (lilas), urgences (rose). */
-  aiTop: ['#C9C2FF', '#ECEAFF', '#F5F7FD'] as const,
-  lilacTop: ['#CDB6FF', '#EFE8FF', '#F5F7FD'] as const,
-  sosTop: ['#FFC9D2', '#FFE9ED', '#F5F7FD'] as const,
+  aiTop: ['#B4DBFA', '#DFF0FD', '#F1F5FB'] as const,
+  lilacTop: ['#B9CBFF', '#E6ECFF', '#F1F5FB'] as const,
+  sosTop: ['#FFC9D2', '#FFE9ED', '#F1F5FB'] as const,
   /** Haut d'écran par rôle. */
   roleTop: {
-    student: ['#9FB5FF', '#D9E2FF', '#F5F7FD'],
+    student: ['#9FB5FF', '#D9E2FF', '#F1F5FB'],
     mentor: ['#8EDFC0', '#D5F3E7', '#F5F8F7'],
     host: ['#FFC29E', '#FFE4D3', '#FBF7F5'],
   } as const,
@@ -322,18 +329,18 @@ export const gradients = {
 /** Dégradés en mode sombre : les hauts d'écran partent d'une teinte du rôle et se fondent dans le fond nuit. */
 export const darkGradients = {
   ...gradients,
-  screenTop: ['#15214F', '#0C1331', '#070B18'] as const,
-  peach: ['#3A2418', '#1A1410', '#070B18'] as const,
-  sky: ['#16224F', '#0D1431', '#070B18'] as const,
-  mint: ['#0F3326', '#0A1A16', '#070B18'] as const,
-  lilac: ['#2A2054', '#141130', '#070B18'] as const,
-  aiTop: ['#221E52', '#120F31', '#070B18'] as const,
-  lilacTop: ['#2A2054', '#141130', '#070B18'] as const,
-  sosTop: ['#3B1622', '#1C0D14', '#070B18'] as const,
+  screenTop: ['#15214F', '#0C1331', '#050A1A'] as const,
+  peach: ['#3A2418', '#1A1410', '#050A1A'] as const,
+  sky: ['#16224F', '#0D1431', '#050A1A'] as const,
+  mint: ['#0F3326', '#0A1A16', '#050A1A'] as const,
+  lilac: ['#16245C', '#0C1535', '#050A1A'] as const,
+  aiTop: ['#0E3157', '#0A1A34', '#050A1A'] as const,
+  lilacTop: ['#16245C', '#0C1535', '#050A1A'] as const,
+  sosTop: ['#3B1622', '#1C0D14', '#050A1A'] as const,
   roleTop: {
-    student: ['#15214F', '#0C1331', '#070B18'],
-    mentor: ['#0F3326', '#0A1A16', '#070B18'],
-    host: ['#3A2014', '#1A110C', '#070B18'],
+    student: ['#15214F', '#0C1331', '#050A1A'],
+    mentor: ['#0F3326', '#0A1A16', '#050A1A'],
+    host: ['#3A2014', '#1A110C', '#050A1A'],
   } as const,
 };
 
@@ -343,3 +350,26 @@ export const roleColorsFor = (c: Palette): Record<Role, { main: string; soft: st
   mentor: { main: c.mentor, soft: c.mentorSoft },
   host: { main: c.host, soft: c.hostSoft },
 });
+
+/**
+ * Les matériaux (docs/AURORA.md). Le verre est réservé à ce qui FLOTTE au-dessus du contenu ; ce qui se LIT est opaque.
+ * - `solid`   : lecture (listes, fiches, formulaires) ;
+ * - `frosted` : surface fonctionnelle posée sur l'horizon, voile laiteux, sans flou à calculer ;
+ * - `liquid`  : navigation et en-têtes, vrai flou du système ;
+ * - `aurora`  : LA surface signature, une seule par écran : la nuit et son horizon pris dans le verre ;
+ * - `crystal` : objets précieux (lentille, sceaux) : bord épais, dispersion visible.
+ */
+export type Material = 'solid' | 'frosted' | 'liquid' | 'aurora' | 'crystal';
+export const materials = {
+  light: {
+    veil: 'rgba(248,251,255,0.76)', veilOpaque: 'rgba(248,251,255,0.95)', frosted: 'rgba(255,255,255,0.72)',
+    edge: 'rgba(255,255,255,0.95)', edgeLow: 'rgba(20,29,69,0.07)', blur: 44, rim: 0.95, shadow: '0px 14px 34px rgba(20,38,110,0.18), 0px 2px 6px rgba(20,38,110,0.08)',
+  },
+  dark: {
+    veil: 'rgba(13,21,50,0.70)', veilOpaque: 'rgba(13,21,50,0.96)', frosted: 'rgba(30,44,92,0.55)',
+    edge: 'rgba(170,205,255,0.24)', edgeLow: 'rgba(170,205,255,0.08)', blur: 40, rim: 0.6, shadow: '0px 16px 36px rgba(0,0,0,0.5), 0px 2px 6px rgba(0,0,0,0.3)',
+  },
+} as const;
+
+/** La lumière de l'horizon : l'air (glacier) et l'aube (abricot), le seul accent chaud de la marque. */
+export const aurora = { glacier: '#8FD0FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#014DF8', abyss: '#040817' } as const;

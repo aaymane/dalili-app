@@ -1,6 +1,6 @@
-import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { fonts, radius } from '@/theme/tokens';
@@ -25,13 +25,21 @@ export function Input({ label, icon, right, error, dark, multiline, style, onFoc
   const border = useAnimatedStyle(() => ({
     borderColor: withTiming(error ? c.danger : focused ? c.electric : dark ? 'transparent' : c.line, { duration: 180 }),
   }));
+  // Le champ s'allume quand on y entre ; une erreur le secoue une fois, brièvement.
+  const halo = useAnimatedStyle(() => ({ opacity: withTiming(focused || error ? 1 : 0, { duration: 220 }) }));
+  const shake = useSharedValue(0);
+  useEffect(() => {
+    if (error) shake.set(withSequence(...[6, -5, 3, 0].map((v) => withTiming(v, { duration: 60, reduceMotion: ReduceMotion.System }))));
+  }, [error, shake]);
+  const move = useAnimatedStyle(() => ({ transform: [{ translateX: shake.get() }] }));
   return (
-    <View style={{ gap: 6 }}>
+    <Animated.View style={[{ gap: 6 }, move]}>
+      <Animated.View pointerEvents="none" style={[styles.halo, multiline && { minHeight: 110 }, { boxShadow: `0px 0px 0px 4px ${error ? c.danger : c.electric}2E` }, halo]} />
       <Animated.View style={[styles.box, multiline && { minHeight: 110, alignItems: 'flex-start', paddingTop: 12 }, border]}>
         {icon && <View style={[styles.icon, multiline && { marginTop: 2 }]}>{icon}</View>}
         <View style={{ flex: 1 }}>
           {label ? (
-            <Text variant="overline" color={c.muted} style={{ fontSize: 9, marginBottom: 1 }}>
+            <Text variant="overline" color={c.muted} style={{ fontSize: 10, marginBottom: 1 }}>
               {label}
             </Text>
           ) : null}
@@ -54,11 +62,11 @@ export function Input({ label, icon, right, error, dark, multiline, style, onFoc
         {right}
       </Animated.View>
       {error ? (
-        <Text variant="small" color={c.danger} style={{ marginLeft: 6 }}>
+        <Text variant="small" color={dark ? '#FFB4B4' : c.danger} style={{ marginStart: 6 }} accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -74,6 +82,7 @@ const useStyles = makeStyles(({ c }) => ({
     backgroundColor: c.card,
     borderWidth: 1.5,
   },
-  icon: { width: 30, height: 30, borderRadius: 9, backgroundColor: c.electricSoft, alignItems: 'center', justifyContent: 'center' },
+  halo: { ...StyleSheet.absoluteFill, bottom: undefined, height: 58, borderRadius: radius.lg },
+  icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: c.electricSoft, alignItems: 'center', justifyContent: 'center' },
   input: { fontFamily: fonts.body, fontSize: 15, color: c.navy, paddingVertical: 2, outlineStyle: 'none' } as any,
 }));

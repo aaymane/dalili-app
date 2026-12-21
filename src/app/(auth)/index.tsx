@@ -5,9 +5,9 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppleIcon, GoogleIcon } from '@/components/brand/BrandIcons';
+import { GlobeStage } from '@/components/brand/GlobeStage';
 import { LogoMark } from '@/components/brand/Logo';
 import { toast } from '@/components/feedback/Toast';
-import { NightBackground } from '@/components/layout/NightBackground';
 import { Button } from '@/components/ui/Button';
 import { ArrowRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -18,8 +18,9 @@ import { useT } from '@/i18n';
 import { env } from '@/lib/env';
 import { useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
+import { aurora } from '@/theme/tokens';
 
-const MARK = 86;
+const MARK = 52;
 /** Google et Apple : seulement quand ils sont branchés dans Supabase (ou en mode démo, où ils ouvrent un compte local). */
 const SOCIAL = isDemoMode || env.socialLogin;
 
@@ -44,9 +45,11 @@ export default function Welcome() {
 
   return (
     <View style={styles.fill}>
-      <NightBackground ignite={play} />
+      <GlobeStage intro={play} />
       {play && <SplashCover />}
+      {/* Entre le logo et les textes, le doigt atteint le globe. */}
       <View
+        pointerEvents="box-none"
         style={[
           styles.root,
           {
@@ -54,27 +57,27 @@ export default function Welcome() {
             paddingBottom: Math.max(insets.bottom, 20),
           },
         ]}>
-        <View style={styles.hero}>
+        <View style={styles.hero} pointerEvents="box-none">
           {play ? (
-            <View style={{ alignItems: 'center' }}>
+            <View style={styles.brand}>
               <MarkSlot size={MARK} onMeasure={setSlot} />
               <Wordmark play style={styles.wordmark} />
             </View>
           ) : (
-            <Animated.View entering={rise()} style={{ alignItems: 'center' }}>
+            <Animated.View entering={rise()} style={styles.brand}>
               <LogoMark size={MARK} color={c.electricLight} />
               <Wordmark play={false} style={styles.wordmark} />
             </Animated.View>
           )}
-          <Animated.View entering={at(200, 0)}>
-            <Text variant="hero" color="#fff" align="center">
+          <Animated.View entering={at(200, 0)} pointerEvents="none">
+            <Text variant="hero" color="#fff" style={styles.title}>
               {t('auth.welcomeA')}
               {'\n'}
-              <Text variant="hero" color="#5B8BFF">
+              <Text variant="hero" color={aurora.glacier} style={styles.title}>
                 {t('auth.welcomeB')}
               </Text>
             </Text>
-            <Text variant="body" color="rgba(255,255,255,0.7)" align="center" style={{ marginTop: 12, paddingHorizontal: 24 }}>
+            <Text variant="body" color="rgba(255,255,255,0.78)" style={{ marginTop: 10, maxWidth: 340 }}>
               {t('auth.tagline')}
             </Text>
           </Animated.View>
@@ -106,7 +109,7 @@ export default function Welcome() {
           {SOCIAL && (
             <Animated.View entering={at(540, 240)} style={styles.or}>
               <View style={styles.line} />
-              <Text variant="caption" color="rgba(255,255,255,0.5)">
+              <Text variant="caption" color="rgba(255,255,255,0.65)">
                 {t('auth.or')}
               </Text>
               <View style={styles.line} />
@@ -117,16 +120,16 @@ export default function Welcome() {
           </Animated.View>
           <Animated.View entering={at(680, 320)}>
             <PressableScale onPress={() => router.push('/(auth)/login')} style={{ alignSelf: 'center', padding: 12 }}>
-              <Text variant="small" color="rgba(255,255,255,0.65)">
+              <Text variant="small" color="rgba(255,255,255,0.75)">
                 {t('auth.alreadyMember')}{' '}
-                <Text variant="smallStrong" color="#7FA6FF">
+                <Text variant="smallStrong" color={aurora.glacier}>
                   {t('auth.signIn')}
                 </Text>
               </Text>
             </PressableScale>
           </Animated.View>
           {isDemoMode && (
-            <Text variant="caption" color="rgba(255,255,255,0.4)" align="center">
+            <Text variant="caption" color="rgba(255,255,255,0.6)" align="center">
               {t('auth.demoMode')}
             </Text>
           )}
@@ -140,12 +143,13 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   root: { flex: 1, paddingHorizontal: 22 },
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 26 },
+  hero: { flex: 1, justifyContent: 'space-between', paddingTop: 18, paddingBottom: 24 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { fontSize: 36, lineHeight: 42, letterSpacing: -0.8 },
   wordmark: {
     fontFamily: 'Montserrat_900Black',
     letterSpacing: 2,
-    marginTop: 10,
-    fontSize: 26,
+    fontSize: 22,
   },
   actions: { gap: 12, width: '100%', maxWidth: 460, alignSelf: 'center' },
   or: {

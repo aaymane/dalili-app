@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { useIsRTL } from '@/i18n';
 import { haptics } from '@/lib/haptics';
@@ -29,9 +29,13 @@ export function Segmented<T extends string>({ options, value, onChange, accent, 
   const seg = w / options.length;
   // En arabe, la première option est à droite : le curseur part de là.
   const slot = useIsRTL() ? options.length - 1 - idx : idx;
+  const pos = useSharedValue(slot);
+  useEffect(() => {
+    pos.set(withSpring(slot, motion.springLiquid));
+  }, [slot, pos]);
   const thumb = useAnimatedStyle(() => ({
     width: seg - 8,
-    transform: [{ translateX: withSpring(slot * seg + 4, motion.spring) }],
+    transform: [{ translateX: pos.get() * seg + 4 }, { scaleX: 1 + Math.min(0.16, Math.abs(slot - pos.get()) * 0.16) }],
   }));
 
   if (kind === 'pills') {
@@ -77,11 +81,11 @@ export function Segmented<T extends string>({ options, value, onChange, accent, 
   );
 }
 
-const useStyles = makeStyles(({ c, shadow }) => ({
+const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   pillsRow: { flexDirection: 'row', gap: 10 },
-  pill: { paddingHorizontal: 20, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  pill: { paddingHorizontal: 20, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   pillIdle: { backgroundColor: c.card, ...shadow.sm },
-  track: { flexDirection: 'row', backgroundColor: c.fill, borderRadius: radius.lg, height: 48, alignItems: 'center' },
-  thumb: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: radius.md, backgroundColor: c.card, ...shadow.sm },
+  track: { flexDirection: 'row', backgroundColor: c.fill, borderRadius: 26, height: 52, alignItems: 'center' },
+  thumb: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: 22, backgroundColor: scheme === 'dark' ? c.lineStrong : c.card, ...shadow.sm },
   trackItem: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
 }));

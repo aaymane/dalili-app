@@ -57,7 +57,7 @@ function Item({ icon, title, text }: { icon: ReactNode; title?: string; text: st
 
 /** Confidentialité : ce qu'on garde et pourquoi, nos engagements, et la suppression du compte. */
 export default function Confidentialite() {
-  const { c } = useTheme();
+  const { c, gradients } = useTheme();
   const t = useT();
   const styles = useStyles();
   const [deleting, setDeleting] = useState(false);
@@ -65,7 +65,7 @@ export default function Confidentialite() {
   const setConsent = useAnalyticsConsent((s) => s.setConsent);
 
   return (
-    <Screen padded={false} header={<AppHeader back />}>
+    <Screen top={gradients.roleTop.student} padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <Text variant="hero">{t('privacy.title')}</Text>
         <Text variant="body" color={c.subtle}>

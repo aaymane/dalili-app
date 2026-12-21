@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
-import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
@@ -76,15 +76,7 @@ export function MentorAgenda() {
             </PressableScale>
           </Animated.View>
         ) : !requests.isPending && !list.length ? (
-          <Animated.View key={`empty-${tab}`} entering={rise()} style={[styles.card, styles.empty]}>
-            <IconTile icon={EMPTY_ICON[tab]} tone="green" size={52} radius={17} />
-            <Text variant="h3" align="center">
-              {t(`agenda.empty.${tab}.title`)}
-            </Text>
-            <Text variant="small" color={c.subtle} align="center">
-              {t(`agenda.empty.${tab}.text`)}
-            </Text>
-          </Animated.View>
+          <EmptyState key={`empty-${tab}`} icon={EMPTY_ICON[tab]} tone="green" title={t(`agenda.empty.${tab}.title`)} text={t(`agenda.empty.${tab}.text`)} />
         ) : (
           <Animated.View key={tab} layout={reflow} style={styles.card}>
             {list.map((r, i) => (
@@ -110,6 +102,5 @@ export function MentorAgenda() {
 const useStyles = makeStyles(({ c, shadow }) => ({
   card: { borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden', ...shadow.sm },
   state: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  empty: { alignItems: 'center', gap: 10, padding: 24 },
   retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
 }));

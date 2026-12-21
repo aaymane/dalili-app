@@ -1,20 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View, type ScrollViewProps } from 'react-native';
-import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
+import Animated, { scrollTo, useAnimatedReaction, useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Horizon } from '@/components/material/Horizon';
 import { ScrollContext } from '@/components/motion/scroll';
 import { haptics } from '@/lib/haptics';
 
 import { useColors } from '@/theme/scheme';
 
+import { devScroll, useBarFollowsScroll } from './chrome';
+
 export const TAB_BAR_SPACE = 110;
 
 type Props = {
   children: ReactNode;
-  /** Dégradé du haut d'écran (couleurs du rôle par défaut côté appelant). */
+  /** Couleurs du ciel (haut, milieu, bas) : l'horizon Aurora se lève dedans. */
   top?: readonly string[];
   scroll?: boolean;
   header?: ReactNode;
@@ -48,6 +50,13 @@ export function Screen({ children, top, scroll = true, header, footer, padded = 
   // Position de défilement suivie sur le thread UI : parallaxe et apparitions (`Reveal`) s'y calent.
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollY = useScrollOffset(scrollRef);
+  useBarFollowsScroll(scrollY, !!tabBar && scroll);
+  useAnimatedReaction(
+    () => devScroll.get(),
+    (y, prev) => {
+      if (__DEV__ && prev !== null && y !== prev && y >= 0) scrollTo(scrollRef, 0, y, false);
+    },
+  );
   const bottom = (tabBar ? TAB_BAR_SPACE : 24) + (footer ? 0 : insets.bottom);
   const content = scroll ? (
     <Animated.ScrollView
@@ -66,6 +75,7 @@ export function Screen({ children, top, scroll = true, header, footer, padded = 
   // L'en-tête lit aussi le défilement (liseré qui apparaît) : le contexte enveloppe tout l'écran.
   const body = (
     <ScrollContext value={scroll ? scrollY : null}>
+      {top ? <Horizon top={top} base={bg ?? c.bg} /> : null}
       <View style={{ flex: 1, paddingTop: insets.top }}>
         {header}
         {content}
@@ -76,9 +86,6 @@ export function Screen({ children, top, scroll = true, header, footer, padded = 
 
   return (
     <View style={[styles.root, { backgroundColor: bg ?? c.bg }]}>
-      {top ? (
-        <LinearGradient colors={top as [string, string, ...string[]]} locations={top.length === 3 ? [0, 0.55, 1] : undefined} style={styles.gradient} />
-      ) : null}
       {keyboard ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
@@ -92,7 +99,6 @@ export function Screen({ children, top, scroll = true, header, footer, padded = 
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  gradient: { position: 'absolute', left: 0, right: 0, top: 0, height: 360 },
   pad: { paddingHorizontal: 20 },
   footer: { paddingHorizontal: 20, paddingTop: 10 },
 });

@@ -20,7 +20,7 @@ import { radius } from '@/theme/tokens';
 
 /** Personnes bloquées : celles que tu as bloquées dans le mentorat, à débloquer quand tu veux. */
 export default function Bloques() {
-  const { c } = useTheme();
+  const { c, gradients } = useTheme();
   const t = useT();
   const styles = useStyles();
   const blocks = useMyBlocks();
@@ -43,7 +43,7 @@ export default function Bloques() {
   };
 
   return (
-    <Screen padded={false} header={<AppHeader back />}>
+    <Screen top={gradients.roleTop.student} padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <Text variant="hero">{t('blocked.title')}</Text>
         <Text variant="body" color={c.subtle}>

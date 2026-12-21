@@ -1,8 +1,9 @@
 import { router, type Href } from 'expo-router';
-import { BookOpenText, FolderCheck, Languages, PiggyBank, Siren, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { BudgetIcon, DocumentsIcon, GuidesIcon, LexiconIcon, SosIcon } from '@/components/icons';
 import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -14,11 +15,11 @@ import { rise } from '@/theme/motion';
 
 // Libellés dans src/i18n/locales : home.tool<Id> et home.tool<Id>Sub.
 const TOOLS: { id: 'Guides' | 'Lexicon' | 'Budget' | 'Documents' | 'Sos'; href: Href; icon: LucideIcon; tone: Tone }[] = [
-  { id: 'Guides', href: '/(app)/(tabs)/explorer?tab=guides', icon: BookOpenText, tone: 'blue' },
-  { id: 'Lexicon', href: '/(app)/lexique', icon: Languages, tone: 'violet' },
-  { id: 'Budget', href: '/(app)/outils/budget', icon: PiggyBank, tone: 'green' },
-  { id: 'Documents', href: '/(app)/outils/documents', icon: FolderCheck, tone: 'amber' },
-  { id: 'Sos', href: '/(app)/outils/sos', icon: Siren, tone: 'red' },
+  { id: 'Guides', href: '/(app)/(tabs)/explorer?tab=guides', icon: GuidesIcon, tone: 'blue' },
+  { id: 'Lexicon', href: '/(app)/lexique', icon: LexiconIcon, tone: 'violet' },
+  { id: 'Budget', href: '/(app)/outils/budget', icon: BudgetIcon, tone: 'green' },
+  { id: 'Documents', href: '/(app)/outils/documents', icon: DocumentsIcon, tone: 'amber' },
+  { id: 'Sos', href: '/(app)/outils/sos', icon: SosIcon, tone: 'red' },
 ];
 
 /** Boîte à outils (accès rapide). */

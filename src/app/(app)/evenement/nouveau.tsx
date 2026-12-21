@@ -71,7 +71,7 @@ function NewEvent() {
       capacity: 30,
       price,
       link: link.trim() || undefined,
-      cover: ['#7A5AF8', '#1F2850'] as const,
+      cover: ['#1D5BFF', '#1F2850'] as const,
       emoji: '🎉',
     };
     try {
@@ -88,7 +88,7 @@ function NewEvent() {
   return (
     <Screen top={gradients.roleTop.student} keyboard padded={false} header={<AppHeader back pill={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        {photo ? null : <Cover colors={['#7A5AF8', '#1F2850']} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#7A5AF8" />}
+        {photo ? null : <Cover colors={['#1D5BFF', '#1F2850']} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#1D5BFF" />}
         <CoverPicker uri={photo} onChange={setPhoto} />
         <Input label={t('community.newEvent.name')} placeholder={t('community.newEvent.namePlaceholder')} value={title} onChangeText={setTitle} />
         <View style={styles.box}>

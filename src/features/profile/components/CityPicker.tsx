@@ -45,7 +45,7 @@ export function CityPicker({ value, onChange, allowUnknown = true }: { value: st
     <View style={{ gap: 14 }}>
       {allowUnknown && (
         <PressableScale onPress={() => onChange(null)} haptic="select" style={[styles.unknown, value === null && { borderColor: '#7FA6FF', borderWidth: 2 }]}>
-          <IconTile size={44} colors={['#6D7BFF', '#5B3FD9']} radius={22}>
+          <IconTile size={44} colors={['#1787DC', '#0B3FD9']} radius={22}>
             <Sparkles size={20} color="#fff" />
           </IconTile>
           <View style={{ flex: 1 }}>

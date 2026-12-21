@@ -1,4 +1,9 @@
 {
+  "notFound": {
+    "title": "This page doesn’t exist.",
+    "text": "The link may be out of date. Your journey hasn’t moved.",
+    "cta": "Back to home"
+  },
   "common": {
     "back": "Back",
     "close": "Close",
@@ -154,7 +159,7 @@
     "signOut": "Sign out",
     "signOutTitle": "Sign out?",
     "signOutText": "You can sign back in any time.",
-    "footer": "DALILI v0.1 · {{mode}} · Made with 💙 by students, for students",
+    "footer": "DALILI v0.1 · {{mode}} · Made by students, for students",
     "modeDemo": "Demo mode",
     "modeOnline": "Connected to Supabase",
     "modeA11y": "{{role}} mode",
@@ -257,7 +262,7 @@
       "goneProfile": "Your profile, photo and journey",
       "goneMessages": "Your messages, comments and bookings",
       "goneMentor": "Your mentor profile, if you have one",
-      "done": "Your account is deleted. Take care 💙",
+      "done": "Your account is deleted. Take care",
       "title": "Delete your account?",
       "text": "This is final: we can’t recover anything. What will be erased:",
       "community": "Groups and events you created stay for the community, without your name.",
@@ -754,7 +759,7 @@
     "helpful": "Did this guide help?",
     "yesA11y": "Yes, it helped",
     "noA11y": "No, it didn’t help",
-    "thanks": "Thanks 💙",
+    "thanks": "Thanks",
     "improve": "We’ll improve it, promise.",
     "read": "Read"
   },
@@ -782,7 +787,7 @@
     "tabHosts": "Hosts",
     "allCities": "All",
     "noMentor": "No mentor here yet",
-    "noMentorCity": "Try another city, or become the first mentor in {{city}} 💙",
+    "noMentorCity": "Try another city, or become the first mentor in {{city}}",
     "elsewhereTitle": "Elsewhere in France",
     "elsewhereText": "Calls happen by video: these mentors can help you too.",
     "noMentorWord": "Try another word.",
@@ -1571,7 +1576,7 @@
     "today": "It’s today",
     "dueIn_one": "Due in {{count}} day",
     "dueIn_other": "Due in {{count}} days",
-    "welcomeTitle": "Welcome to DALILI 💙",
+    "welcomeTitle": "Welcome to DALILI",
     "welcomeText": "Your journey is ready. We move forward together, one step at a time.",
     "newRequest": "New request from {{name}}",
     "welcomeMentorTitle": "Welcome to your mentor space",

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { Bell, MessageCircle } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
 import { LogoMark } from '@/components/brand/Logo';
+import { BellIcon as Bell, MessagesIcon as MessageCircle } from '@/components/icons';
 import { useScrollY } from '@/components/motion/scroll';
 import { Avatar } from '@/components/ui/Avatar';
 import { ChevronLeft } from '@/components/ui/DirIcons';
@@ -13,6 +13,7 @@ import { useUnreadCount } from '@/features/messages/hooks';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
+import { materials } from '@/theme/tokens';
 
 type Props = {
   back?: boolean;
@@ -60,11 +61,11 @@ export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
         <View style={styles.actions}>
           <MessagesButton />
           <PressableScale onPress={() => router.push('/(app)/notifications')} style={styles.round} accessibilityLabel={t('common.notifications')}>
-            <Bell size={18} color={c.navy} />
+            <Bell size={21} color={c.navy} />
             <View style={styles.badge} />
           </PressableScale>
           <PressableScale onPress={() => router.navigate('/(app)/(tabs)/profil')} accessibilityLabel={t('common.myProfile')}>
-            <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={38} ring="#fff" />
+            <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={44} ring="#fff" />
           </PressableScale>
         </View>
       )}
@@ -83,7 +84,7 @@ function MessagesButton() {
       onPress={() => router.push('/(app)/messages')}
       style={styles.round}
       accessibilityLabel={unread ? t('common.messagesUnread', { count: unread }) : t('common.messages')}>
-      <MessageCircle size={18} color={c.navy} />
+      <MessageCircle size={21} color={c.navy} />
       {unread ? (
         <View style={styles.count}>
           <Text variant="caption" color={c.white} style={{ fontSize: 10, lineHeight: 12 }}>
@@ -95,13 +96,13 @@ function MessagesButton() {
   );
 }
 
-const useStyles = makeStyles(({ c, shadow, scheme }) => ({
+const useStyles = makeStyles(({ c, scheme }) => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12, zIndex: 1 },
   edge: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: c.lineStrong },
   left: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...shadow.sm },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: materials[scheme].frosted, borderWidth: 1, borderColor: materials[scheme].edge, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
-  badge: { position: 'absolute', top: 9, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
+  badge: { position: 'absolute', top: 10, right: 11, width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
   pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(1,77,248,0.35)', backgroundColor: scheme === 'dark' ? 'rgba(20,27,49,0.7)' : 'rgba(255,255,255,0.6)' },
 }));

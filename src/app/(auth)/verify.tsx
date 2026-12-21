@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
-import { LogoMark } from '@/components/brand/Logo';
+import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { toast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +32,7 @@ export default function Verify() {
   const [seconds, setSeconds] = useState(42);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
@@ -53,6 +54,7 @@ export default function Verify() {
       shake.set(withSequence(...[10, -10, 7, -7, 0].map((v) => withTiming(v, { duration: 55 }))));
       return;
     }
+    setOk(true);
     haptics.success();
   };
 
@@ -72,7 +74,7 @@ export default function Verify() {
       footer={<Button label={t('auth.verify.cta')} icon={<Check size={18} color="#fff" strokeWidth={3} />} loading={loading} disabled={code.length !== LEN} onPress={() => submit()} />}>
       <View style={styles.wrap}>
         <Animated.View entering={pop()}>
-          <LogoMark size={110} />
+          <CrystalLogo size={150} />
         </Animated.View>
         <Animated.View entering={rise(120)} style={{ alignItems: 'center', gap: 8 }}>
           <Text variant="hero" align="center">
@@ -89,7 +91,7 @@ export default function Verify() {
             const ch = code[i];
             const active = i === code.length;
             return (
-              <View key={i} pointerEvents="none" style={[styles.box, active && styles.boxActive, ch && styles.boxFilled, error && { borderColor: c.danger }]}>
+              <DigitBox key={i} index={i} state={error ? 'error' : ok ? 'ok' : ch ? 'filled' : active ? 'active' : 'idle'}>
                 {ch ? (
                   <Animated.View entering={pop()}>
                     <Text variant="h1">{ch}</Text>
@@ -97,7 +99,7 @@ export default function Verify() {
                 ) : active ? (
                   <View style={styles.caret} />
                 ) : null}
-              </View>
+              </DigitBox>
             );
           })}
           <TextInput
@@ -116,6 +118,7 @@ export default function Verify() {
             autoFocus
             maxLength={LEN}
             style={styles.hidden}
+            accessibilityLabel={t('auth.verify.title').replace('\n', ' ')}
           />
         </Animated.View>
         {error ? (
@@ -147,12 +150,32 @@ export default function Verify() {
   );
 }
 
+type BoxState = 'idle' | 'active' | 'filled' | 'ok' | 'error';
+
+/** Une case du code. Validé, le vert passe de case en case ; faux, elles rougissent ensemble. */
+function DigitBox({ index, state, children }: { index: number; state: BoxState; children: ReactNode }) {
+  const { c } = useTheme();
+  const styles = useStyles();
+  const box = useAnimatedStyle(() => {
+    const border = { idle: c.line, active: c.electric, filled: c.electricLight, ok: c.success, error: c.danger }[state];
+    const wait = state === 'ok' ? index * 55 : 0;
+    return {
+      borderColor: withDelay(wait, withTiming(border, { duration: 180 })),
+      backgroundColor: withDelay(wait, withTiming(state === 'ok' ? c.successSoft : state === 'filled' ? c.cardSelected : c.card, { duration: 180 })),
+      transform: [{ translateY: withDelay(wait, withTiming(state === 'active' || state === 'ok' ? -3 : 0, { duration: 200, reduceMotion: ReduceMotion.System })) }],
+    };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.box, state === 'active' && { boxShadow: `0px 0px 0px 4px ${c.electric}2E` }, box]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 const useStyles = makeStyles(({ c }) => ({
-  wrap: { alignItems: 'center', gap: 22, paddingTop: 40 },
+  wrap: { alignItems: 'center', gap: 20, paddingTop: 12 },
   boxes: { flexDirection: 'row', direction: 'ltr', gap: 9, marginTop: 8 },
-  box: { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-  boxActive: { borderColor: c.electric, borderWidth: 2 },
-  boxFilled: { borderColor: c.electricLight, backgroundColor: c.cardSelected },
+  box: { width: 48, height: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
   caret: { width: 2, height: 24, backgroundColor: c.electric, borderRadius: 1 },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 }));

@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LogoMark } from '@/components/brand/Logo';
+import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { toast } from '@/components/feedback/Toast';
 import { NightBackground } from '@/components/layout/NightBackground';
 import { Button } from '@/components/ui/Button';
@@ -13,12 +13,14 @@ import { ArrowRight, ChevronLeft } from '@/components/ui/DirIcons';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { useAuth } from '@/features/auth/store';import { useT } from '@/i18n';
+import { useAuth } from '@/features/auth/store';
+import { useT } from '@/i18n';
 
 import { haptics } from '@/lib/haptics';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
+import { aurora } from '@/theme/tokens';
 
 export default function Login() {
   const { c } = useTheme();
@@ -51,25 +53,22 @@ export default function Login() {
 
   return (
     <View style={{ flex: 1 }}>
-      <NightBackground />
+      <NightBackground at={0.46} dawn={0.78} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
           <PressableScale onPress={() => router.back()} style={styles.back} accessibilityLabel={t('common.back')}>
             <ChevronLeft size={20} color="#fff" />
           </PressableScale>
           <Animated.View entering={rise()} style={styles.hero}>
-            <LogoMark size={64} color={c.electricLight} />
-            <Text variant="h1" color="#fff" style={{ fontFamily: 'Montserrat_900Black', letterSpacing: 2 }}>
-              DALILI
-            </Text>
+            <CrystalLogo size={132} />
             <Text variant="hero" color="#fff" align="center">
               {t('auth.welcomeA')}
               {'\n'}
-              <Text variant="hero" color="#5B8BFF">
+              <Text variant="hero" color={aurora.glacier}>
                 {t('auth.welcomeB')}
               </Text>
             </Text>
-            <Text variant="small" color="rgba(255,255,255,0.65)" align="center">
+            <Text variant="small" color="rgba(255,255,255,0.78)" align="center">
               {t('auth.welcomeBack')}
             </Text>
           </Animated.View>
@@ -100,7 +99,7 @@ export default function Login() {
               error={error}
             />
             <PressableScale onPress={forgot} style={{ alignSelf: 'flex-end', padding: 4 }}>
-              <Text variant="smallStrong" color="#7FA6FF">
+              <Text variant="smallStrong" color={aurora.glacier}>
                 {t('auth.forgot')}
               </Text>
             </PressableScale>
@@ -109,9 +108,9 @@ export default function Login() {
           <Animated.View entering={rise(260)} style={{ gap: 6 }}>
             <Button label={t('auth.signIn')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={submit} />
             <PressableScale onPress={() => router.replace('/(auth)/register')} style={{ alignSelf: 'center', padding: 12 }}>
-              <Text variant="small" color="rgba(255,255,255,0.65)">
+              <Text variant="small" color="rgba(255,255,255,0.78)">
                 {t('auth.noAccount')}{' '}
-                <Text variant="smallStrong" color="#7FA6FF">
+                <Text variant="smallStrong" color={aurora.glacier}>
                   {t('auth.signUp')}
                 </Text>
               </Text>
@@ -125,6 +124,6 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 22, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(143,208,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   hero: { alignItems: 'center', gap: 12, marginTop: 12, marginBottom: 32 },
 });

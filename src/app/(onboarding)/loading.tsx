@@ -5,9 +5,9 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LogoOrb } from '@/components/brand/LogoOrb';
+import { placeFor, startOf } from '@/components/brand/Globe';
+import { GlobeStage } from '@/components/brand/GlobeStage';
 import { celebrate } from '@/components/feedback/Confetti';
-import { NightBackground } from '@/components/layout/NightBackground';
 import { Text } from '@/components/ui/Text';
 import { syncProfile } from '@/features/profile/api';
 import { useProfile } from '@/features/profile/store';
@@ -15,6 +15,7 @@ import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/scheme';
 import { pop, rise } from '@/theme/motion';
+import { aurora } from '@/theme/tokens';
 import { track } from '@/lib/analytics';
 
 /** « Je prépare ton arrivée à Paris… » — construction animée de l'espace perso. */
@@ -33,6 +34,9 @@ export default function Loading() {
     role === 'mentor'
       ? [t('onboarding.loading.mentor1'), t('onboarding.loading.mentor2', { city: city ?? t('onboarding.loading.yourCity') }), t('onboarding.loading.mentor3'), t('onboarding.loading.space')]
       : [t('onboarding.loading.student1'), t('onboarding.loading.student2'), t('onboarding.loading.student3'), t('onboarding.loading.space')];
+
+  // Le vrai trajet : du départ connu vers la ville choisie. Il avance avec les étapes de la préparation.
+  const [routes] = useState(() => [{ from: startOf(profile.country, profile.originCity), to: placeFor(city, 'Paris') }]);
 
   useEffect(() => {
     syncProfile(profile).catch(() => {});
@@ -58,17 +62,15 @@ export default function Loading() {
   }, []);
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
-      <NightBackground />
-      <View style={styles.hero}>
-        <Animated.View entering={rise()}>
-          <LogoOrb size={120} />
-        </Animated.View>
-        <Animated.View entering={rise(150)} style={{ alignItems: 'center', gap: 8 }}>
-          <Text variant="overline" color="#7FA6FF">
+    <View style={{ flex: 1 }}>
+      <GlobeStage at={0.3} routes={routes} progress={(done + 1) / items.length} />
+      <View pointerEvents="box-none" style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
+      <View style={styles.hero} pointerEvents="none">
+        <Animated.View entering={rise(150)} style={{ gap: 8 }}>
+          <Text variant="overline" color={aurora.glacier}>
             DALILI
           </Text>
-          <Text variant="hero" color="#fff" align="center">
+          <Text variant="hero" color="#fff" style={{ fontSize: 34, lineHeight: 40 }}>
             {title}
           </Text>
         </Animated.View>
@@ -87,7 +89,7 @@ export default function Loading() {
                   <View style={styles.activeDot} />
                 ) : null}
               </View>
-              <Text variant="smallStrong" color={state === 'idle' ? 'rgba(255,255,255,0.4)' : '#fff'} style={{ flex: 1 }}>
+              <Text variant="smallStrong" color={state === 'idle' ? 'rgba(255,255,255,0.6)' : '#fff'} style={{ flex: 1 }}>
                 {label}
               </Text>
               {state === 'active' && <ActivityIndicator size="small" color="#7FA6FF" />}
@@ -95,13 +97,14 @@ export default function Loading() {
           );
         })}
       </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 54, paddingHorizontal: 16, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  hero: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 22, paddingBottom: 26 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 54, paddingHorizontal: 16, borderRadius: 16, backgroundColor: 'rgba(120,165,255,0.10)', borderWidth: 1, borderColor: 'rgba(170,205,255,0.14)' },
   rowActive: { borderColor: 'rgba(91,139,255,0.7)', backgroundColor: 'rgba(91,139,255,0.12)' },
   bullet: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' },
   activeDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#7FA6FF' },

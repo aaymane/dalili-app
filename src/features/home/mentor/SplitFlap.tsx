@@ -238,8 +238,8 @@ export function SplitFlap({
 }
 
 /** Tuiles : un bleu nuit plus clair que la carte ; la moitié haute accroche la lumière, la basse s'assombrit vers le bas. */
-const TOP = ['#3B47AC', '#2B3690'] as const;
-const BOTTOM = ['#242E7D', '#18205E'] as const;
+const TOP = ['#24559F', '#1A4183'] as const;
+const BOTTOM = ['#143570', '#0D2452'] as const;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', direction: 'ltr' },

@@ -5,7 +5,7 @@ import { Trans } from 'react-i18next';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { LogoMark } from '@/components/brand/Logo';
+import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -59,8 +59,8 @@ export default function Welcome() {
             <Trans i18nKey="onboarding.welcome.intro" components={{ brand: <Text variant="bodyStrong" color={c.electric} /> }} />
           </Text>
         </Animated.View>
-        <Animated.View entering={rise(320)} style={{ marginTop: 30 }}>
-          <LogoMark size={120} />
+        <Animated.View entering={rise(320)} style={{ marginTop: 8 }}>
+          <CrystalLogo size={190} />
         </Animated.View>
       </View>
 

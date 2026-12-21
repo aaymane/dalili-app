@@ -109,7 +109,7 @@ export default function Budget() {
         <View style={styles.card}>
           <Bar label={t('tools.budget.rent')} value={b.housing} max={max} color="#3D78FF" />
           <Bar label={t('tools.budget.food')} value={b.food} max={max} color="#F97316" />
-          <Bar label={t('tools.budget.transport')} value={b.transport} max={max} color="#A855F7" />
+          <Bar label={t('tools.budget.transport')} value={b.transport} max={max} color="#0EA5B7" />
           <Bar label={t('tools.budget.fixed')} value={b.fixed} max={max} color="#0EA5E9" />
           <Bar label={t('tools.budget.savings')} value={-(savings - b.aplMid)} max={max} color="#16A34A" />
           {b.aplEligible ? <Bar label={t('tools.budget.apl')} value={-b.aplMid} max={max} color="#16A34A" /> : null}

@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { concernEmoji } from '@/features/profile/types';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { enter, reflow } from '@/theme/motion';
@@ -118,7 +117,6 @@ export function SheetEditor({ mentor }: { mentor: MyMentor }) {
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}>
                   <Text variant="smallStrong" color={on ? c.bg : c.navy}>
-                    {s in concernEmoji ? `${concernEmoji[s as keyof typeof concernEmoji]} ` : ''}
                     {specialtyLabel(s)}
                   </Text>
                 </PressableScale>

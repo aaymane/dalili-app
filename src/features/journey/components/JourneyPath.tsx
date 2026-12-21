@@ -1,9 +1,11 @@
-import { Canvas, DashPathEffect, LinearGradient, Path, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, DashPathEffect, LinearGradient, Path, Skia, vec } from '@shopify/react-native-skia';
 import { router } from 'expo-router';
 import { Check, MapPin } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
+  Extrapolation,
+  interpolate,
   measure,
   useAnimatedReaction,
   useAnimatedRef,
@@ -25,6 +27,7 @@ import { useCurrentLanguage, useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { EASE_IN_OUT, EASE_OUT } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
+import { aurora } from '@/theme/tokens';
 
 import { buildMilestones, pathGeometry, type Milestone, type PathGeometry } from '../path';
 import { useTicket } from '../ticket';
@@ -33,6 +36,7 @@ import { PLANE_PATH } from './RouteArc';
 import { StepIcon } from './StepIcon';
 import { LockedTicket, Ticket } from './Ticket';
 
+const PATH_LIGHT = [aurora.electric, '#3D8BFF', aurora.glacier, aurora.dawn];
 const NODE = 44;
 const PLANE = 30;
 /** Le sentier continue sous le dernier jalon jusqu'au billet. */
@@ -75,6 +79,8 @@ export function JourneyPath() {
   const reduced = useReducedMotion();
   const { height: screenH } = useWindowDimensions();
   const reveal = useSharedValue(reduced || !scrollY ? 1 : 0);
+  // Haut du sentier dans la fenêtre : la profondeur de chaque jalon en dépend.
+  const top = useSharedValue(0);
   const arrived = useSharedValue(false);
   // Une étape vient d'être faite : l'avion glisse jusqu'à sa nouvelle place au lieu de sauter.
   const flown = useSharedValue(goal);
@@ -88,6 +94,7 @@ export function JourneyPath() {
     if (reduced || !scrollY) return;
     const m = measure(ref);
     if (!m || !m.height) return;
+    top.set(m.pageY);
     // Commence quand le haut du chemin arrive à 85 % de la hauteur de l'écran ; complet quand le haut du billet atteint 75 %.
     const v = (screenH * 0.85 - m.pageY) / (m.height - TICKET_H + screenH * 0.1);
     reveal.set(Math.min(1, Math.max(0, v)));
@@ -125,16 +132,21 @@ export function JourneyPath() {
         <View style={{ height: geo.height }}>
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Canvas style={{ width, height: geo.height + 4 }}>
-              <Path path={skPath} style="stroke" strokeWidth={3} strokeCap="round" color="#C5CDE3" start={0} end={reveal}>
+              <Path path={skPath} style="stroke" strokeWidth={3} strokeCap="round" color={c.lineStrong} start={0} end={reveal}>
                 <DashPathEffect intervals={[2, 9]} />
               </Path>
+              {/* La lumière du chemin fait, puis le trait : du bleu nuit du départ à l'aube de l'arrivée. */}
+              <Path path={skPath} style="stroke" strokeWidth={9} strokeCap="round" start={0} end={traveled} opacity={0.35}>
+                <LinearGradient start={vec(0, 0)} end={vec(0, geo.height)} colors={PATH_LIGHT} />
+                <BlurMask blur={7} style="normal" />
+              </Path>
               <Path path={skPath} style="stroke" strokeWidth={5} strokeCap="round" start={0} end={traveled}>
-                <LinearGradient start={vec(0, 0)} end={vec(0, geo.height)} colors={[c.electricLight, c.electric]} />
+                <LinearGradient start={vec(0, 0)} end={vec(0, geo.height)} colors={PATH_LIGHT} />
               </Path>
             </Canvas>
           </View>
           {milestones.map((m, i) => (
-            <Node key={m.id} m={m} pos={geo.nodes[i]} at={geo.at[i]} reveal={reveal} left={i % 2 === 0} width={width} />
+            <Node key={m.id} m={m} pos={geo.nodes[i]} at={geo.at[i]} reveal={reveal} top={top} left={i % 2 === 0} width={width} />
           ))}
           <FlyingPlane geo={geo} traveled={traveled} />
         </View>
@@ -150,6 +162,7 @@ function Node({
   pos,
   at,
   reveal,
+  top,
   left,
   width,
 }: {
@@ -157,15 +170,20 @@ function Node({
   pos: { x: number; y: number };
   at: number;
   reveal: SharedValue<number>;
+  top: SharedValue<number>;
   left: boolean;
   width: number;
 }) {
   const { c } = useTheme();
   const styles = useStyles();
+  const { height: screenH } = useWindowDimensions();
+  const reduced = useReducedMotion();
+  const shown = useAnimatedStyle(() => ({ opacity: withTiming(reveal.get() >= at - 0.01 ? 1 : 0.6, { duration: 360, easing: EASE_OUT }) }));
+  // La profondeur : loin devant toi (bas de l'écran), le jalon est petit ; il grandit en approchant, sous le doigt.
   const style = useAnimatedStyle(() => {
-    const on = reveal.get() >= at - 0.01;
-    const timing = { duration: 360, easing: EASE_OUT };
-    return { opacity: withTiming(on ? 1 : 0.3, timing), transform: [{ scale: withTiming(on ? 1 : 0.86, timing) }] };
+    if (reduced) return { transform: [{ scale: 1 }] };
+    const y = (top.get() + pos.y) / screenH;
+    return { transform: [{ scale: interpolate(y, [0.45, 1], [1, 0.76], Extrapolation.CLAMP) }] };
   });
   const current = m.status === 'current';
   const done = m.status === 'done';
@@ -175,7 +193,7 @@ function Node({
   const open = () => (m.stepId ? router.push({ pathname: '/(app)/etape/[id]', params: { id: m.stepId } }) : router.push('/(app)/parcours'));
 
   return (
-    <Animated.View style={[styles.node, { top: pos.y - size / 2, [left ? 'left' : 'right']: (left ? pos.x : width - pos.x) - size / 2 }, style]}>
+    <Animated.View style={[styles.node, { top: pos.y - size / 2, [left ? 'left' : 'right']: (left ? pos.x : width - pos.x) - size / 2, transformOrigin: left ? 'left' : 'right' }, shown, style]}>
       <PressableScale
         onPress={open}
         style={[styles.row, { flexDirection: left ? 'row' : 'row-reverse' }]}
@@ -189,7 +207,7 @@ function Node({
               { width: size, height: size, borderRadius: size / 2 },
               done && { backgroundColor: c.electric },
               current && { backgroundColor: c.card, borderWidth: 3, borderColor: c.electric },
-              m.status === 'todo' && { backgroundColor: c.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B7C0DA' },
+              m.status === 'todo' && { backgroundColor: c.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.muted },
               m.icon === 'start' && { backgroundColor: c.navy },
             ]}>
             {m.icon === 'start' ? (

@@ -16,13 +16,15 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { CityPicker } from '@/features/profile/components/CityPicker';
 import { useProfile } from '@/features/profile/store';
-import { concernEmoji, concernLabel, CONCERNS, studyLevelLabel, type CampusStatus, type Concern, type HousingStatus, type StudyLevel } from '@/features/profile/types';
+import { concernLabel, CONCERNS, studyLevelLabel, type CampusStatus, type Concern, type HousingStatus, type StudyLevel } from '@/features/profile/types';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { toISODate } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius, type Tone } from '@/theme/tokens';
 import { leave, rise } from '@/theme/motion';
+import { CONCERN_ICON } from '@/features/profile/concern-icons';
+import { RoutePreview } from '@/features/profile/components/RoutePreview';
 
 const tile = (tone: Tone, icon: LucideIcon) => <IconTile icon={icon} tone={tone} size={42} radius={13} />;
 
@@ -128,7 +130,12 @@ export default function StudentQuestions() {
             <OptionCard key={v} title={title} subtitle={s} icon={icon} selected={profile.campusStatus === v} onPress={() => update({ campusStatus: v })} />
           ))}
 
-        {i === 2 && <CityPicker value={profile.destinationCity} onChange={(c) => update({ destinationCity: c })} />}
+        {i === 2 && (
+          <>
+            <RoutePreview country={profile.country} from={profile.originCity} to={profile.destinationCity} />
+            <CityPicker value={profile.destinationCity} onChange={(c) => update({ destinationCity: c })} />
+          </>
+        )}
 
         {i === 3 && (
           <>
@@ -139,7 +146,7 @@ export default function StudentQuestions() {
               }}
               haptic="select"
               style={[styles.unknown, unknownDate && { borderColor: '#7FA6FF' }]}>
-              <IconTile size={44} colors={['#6D7BFF', '#5B3FD9']} radius={22}>
+              <IconTile size={44} colors={['#1787DC', '#0B3FD9']} radius={22}>
                 <Sparkles size={20} color="#fff" />
               </IconTile>
               <View style={{ flex: 1 }}>
@@ -181,7 +188,7 @@ export default function StudentQuestions() {
               const on = profile.concerns.includes(c);
               return (
                 <PressableScale key={c} onPress={() => toggleConcern(c)} haptic="select" style={[styles.concern, on && styles.concernOn]}>
-                  <Text style={{ fontSize: 22 }}>{concernEmoji[c]}</Text>
+                  <IconTile icon={CONCERN_ICON[c]} tone={on ? 'blue' : 'slate'} size={40} radius={13} />
                   <Text variant="smallStrong" color={on ? colors.electric : colors.navy} align="center">
                     {concernLabel(c)}
                   </Text>

@@ -2,17 +2,18 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, SquarePen, UserRoundCog } from 'lucide-react-native';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DaliliOrb, type OrbState } from '@/components/brand/DaliliOrb';
 import { TAB_BAR_SPACE } from '@/components/layout/Screen';
+import { Horizon } from '@/components/material/Horizon';
 import { Button } from '@/components/ui/Button';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useContent } from '@/data/hooks';
-import { Ame, type AmeState } from '@/features/ame/Ame';
 import { AnswerText, AnswerTools, FeedbackSheet, RefusalOptions, RetryButton, SafetyNotes, SourcePills, StepActions } from '@/features/ai/components/ChatParts';
 import { useSuggestions } from '@/features/ai/suggestions';
 import { stopSpeaking } from '@/features/ai/speech';
@@ -20,7 +21,7 @@ import { useAssistant, type ChatMessage } from '@/features/ai/useAssistant';
 import { displayName, useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { fonts, radius } from '@/theme/tokens';
+import { fonts, materials, radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 function Bubble({
@@ -48,7 +49,7 @@ function Bubble({
       </Animated.View>
     );
   }
-  // En attente : c'est l'Âme, en haut, qui réfléchit. Pas de « … ».
+  // En attente : c'est l'orbe, en haut, qui réfléchit. Pas de « … ».
   if (m.status === 'pending') return null;
   return (
     <Animated.View entering={FadeIn.duration(200)} style={{ gap: 10 }}>
@@ -77,7 +78,7 @@ function Bubble({
 
 /** Dalili IA : répond uniquement avec les guides dalili.study, et montre d'où vient chaque info. */
 export default function DaliliIA() {
-  const { c, gradients } = useTheme();
+  const { c, gradients, scheme } = useTheme();
   const styles = useStyles();
   const params = useLocalSearchParams<{ q?: string }>();
   const insets = useSafeAreaInsets();
@@ -116,20 +117,24 @@ export default function DaliliIA() {
   }, [lastContent, messages.length]);
 
   const empty = messages.length === 0;
-  const state: AmeState = thinking ? 'think' : streaming ? 'answer' : text ? 'listen' : 'rest';
-  // L'Âme pulse à chaque frappe, puis toutes les ~40 lettres reçues (≈ 4 Hz au plus).
+  const last = messages[messages.length - 1];
+  // L'orbe montre l'état réel de la conversation, rien d'autre.
+  const state: OrbState = thinking ? 'think' : streaming ? 'answer' : text ? 'listen' : last?.status === 'error' ? 'error' : last ? 'success' : 'rest';
+  // Il pulse à chaque frappe, puis toutes les ~40 lettres reçues (≈ 4 Hz au plus).
   const signal = streaming ? Math.floor(lastContent / 40) : keys;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <LinearGradient colors={gradients.aiTop} style={StyleSheet.absoluteFill} locations={[0, 0.3, 0.6]} />
+      <Horizon top={gradients.aiTop} base={c.bg} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
           {empty ? (
             <View />
           ) : (
             <Animated.View entering={FadeIn.duration(200)} style={styles.status}>
-              <Ame size={44} state={state} signal={signal} surface="light" />
+              <View style={{ margin: -6 }}>
+                <DaliliOrb size={60} state={state} signal={signal} surface={scheme} />
+              </View>
               <View>
                 <Text variant="smallStrong">{t('ai.name')}</Text>
                 <Text variant="caption" color={c.subtle}>
@@ -159,9 +164,9 @@ export default function DaliliIA() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             empty ? (
-              <Animated.View entering={rise()} style={{ alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 18 }}>
-                <Ame size={132} state={state} signal={signal} surface="light" />
-                <Text variant="h1" align="center" style={{ marginTop: 6 }}>
+              <Animated.View entering={rise()} style={{ alignItems: 'center', gap: 8, marginTop: -8, marginBottom: 14 }}>
+                <DaliliOrb size={196} state={state} signal={signal} surface={scheme} />
+                <Text variant="hero" align="center">
                   {t('ai.hello', { name: displayName(profile) })}
                 </Text>
                 <Text variant="body" color={c.subtle} align="center" style={{ maxWidth: 320 }}>
@@ -214,7 +219,7 @@ export default function DaliliIA() {
           />
           <PressableScale onPress={() => send(text)} disabled={!text.trim() || busy} haptic={false} accessibilityLabel={t('ai.send')}>
             <LinearGradient colors={gradients.ai} style={[styles.send, (!text.trim() || busy) && { opacity: 0.45 }]}>
-              <ArrowUp size={18} color="#fff" strokeWidth={2.8} />
+              <ArrowUp size={20} color="#fff" strokeWidth={2.8} />
             </LinearGradient>
           </PressableScale>
         </View>
@@ -226,8 +231,8 @@ export default function DaliliIA() {
 
 const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 6 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: scheme === 'dark' ? 'rgba(20,27,49,0.8)' : 'rgba(255,255,255,0.7)', paddingLeft: 6, paddingRight: 14, minHeight: 44, borderRadius: 999 },
-  headBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...shadow.sm },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: materials[scheme].frosted, borderWidth: 1, borderColor: materials[scheme].edge, paddingStart: 4, paddingEnd: 16, minHeight: 44, borderRadius: 999 },
+  headBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: materials[scheme].frosted, borderWidth: 1, borderColor: materials[scheme].edge, alignItems: 'center', justifyContent: 'center' },
   answer: { paddingEnd: 8 },
   error: { gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: c.warningSoft, alignItems: 'flex-start' },
   bubbleUser: { maxWidth: '82%', borderRadius: 20, borderBottomEndRadius: 6, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: c.electric },

@@ -1,10 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, BookOpen, CheckCircle2, Clock, GraduationCap, House, Languages, Search, Sparkles } from 'lucide-react-native';
+import { Bookmark, BookOpen, CheckCircle2, Clock, GraduationCap, House, Search, Sparkles } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { LexiconIcon } from '@/components/icons';
+import { useDawn } from '@/components/material/dawn';
+import { SpatialCard } from '@/components/material/SpatialCard';
+import { CATEGORY_ICON } from '@/features/guides/category-icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
@@ -19,7 +25,7 @@ import { readMinutes } from '@/data/content';
 import { useContent, useMentors } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import type { Mentor } from '@/data/types';
-import { categories, categoryLabel, categoryOf, type GuideCategory, softOf } from '@/features/guides/categories';
+import { categories, categoryLabel, categoryOf, type GuideCategory } from '@/features/guides/categories';
 import { countryOf } from '@/features/journey/steps';
 import { ToolsGrid } from '@/features/home/ToolsGrid';
 import { MentorRow } from '@/features/mentors/components/MentorCard';
@@ -56,7 +62,7 @@ function TabPill({ label, icon, active, onPress, color }: { label: string; icon:
 
 /** Explorer : trouver un mentor, lire les guides, découvrir les écoles partenaires, (bientôt) trouver un hôte. */
 export default function Explorer() {
-  const { c: colors, gradients, scheme } = useTheme();
+  const { c: colors, gradients, tones } = useTheme();
   const styles = useStyles();
   const params = useLocalSearchParams<{ tab?: Tab }>();
   // L'onglet suit le paramètre d'URL (?tab=guides) tant que l'utilisateur ne change pas d'onglet.
@@ -73,6 +79,7 @@ export default function Explorer() {
   const read = useLocalDb((s) => s.readGuides);
   const toggleSaved = useLocalDb((s) => s.toggleSavedGuide);
   const t = useT();
+  const dawn = useDawn((s) => s.dawn);
 
   const mentorList = useMemo(() => mentors.filter((m) => (!city || m.city === city) && mentorMatches(m, q)), [mentors, city, q]);
   // Peu de mentors dans ta ville : les appels se font en vidéo, ceux d'ailleurs peuvent aider aussi (sinon l'écran restait vide).
@@ -133,7 +140,7 @@ export default function Explorer() {
           </ScrollView>
           <Animated.View layout={reflow} style={{ gap: 10, paddingHorizontal: 20 }}>
             {isLoading ? (
-              [0, 1, 2].map((i) => <View key={i} style={styles.skeleton} />)
+              [0, 1, 2].map((i) => <Skeleton key={i} index={i} />)
             ) : mentorList.length ? (
               <ListGroup>
                 {mentorList.map((m, i) => (
@@ -145,12 +152,7 @@ export default function Explorer() {
             ) : null}
             {!isLoading && !mentors.length ? <MentorsSoon /> : null}
             {!isLoading && mentors.length > 0 && !mentorList.length ? (
-              <View style={styles.empty}>
-                <Text variant="h3">{t('explorer.noMentor')}</Text>
-                <Text variant="small" color={colors.muted} align="center">
-                  {city ? t('explorer.noMentorCity', { city }) : t('explorer.noMentorWord')}
-                </Text>
-              </View>
+              <EmptyState icon={Search} title={t('explorer.noMentor')} text={city ? t('explorer.noMentorCity', { city }) : t('explorer.noMentorWord')} />
             ) : null}
             {showElsewhere ? (
               <Animated.View entering={rise(120)} style={{ gap: 10, marginTop: 8 }}>
@@ -175,19 +177,19 @@ export default function Explorer() {
 
       {tab === 'guides' && (
         <Animated.View entering={FadeIn.duration(200)} style={{ gap: 16, marginTop: 14, paddingHorizontal: 20 }}>
-          <PressableScale onPress={() => router.push('/(app)/lexique')} style={styles.lexiqueShadow}>
-            <LinearGradient colors={['#2B1F7A', '#1F2850']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.lexique}>
-              <IconTile icon={Languages} tone="violet" size={46} radius={14} />
+          <PressableScale onPress={() => router.push('/(app)/lexique')} >
+            <SpatialCard dawn={dawn} contentStyle={styles.lexique}>
+              <IconTile icon={LexiconIcon} tone="blue" size={46} radius={14} />
               <View style={{ flex: 1 }}>
                 <Text variant="h3" color="#fff">
                   {t('explorer.lexicon')}
                 </Text>
-                <Text variant="small" color="rgba(255,255,255,0.7)">
+                <Text variant="small" color="rgba(255,255,255,0.82)">
                   {t('explorer.lexiconSub')}
                 </Text>
               </View>
               <ArrowRight size={18} color="#fff" />
-            </LinearGradient>
+            </SpatialCard>
           </PressableScale>
           <ToolsGrid />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
@@ -203,15 +205,12 @@ export default function Explorer() {
           <Animated.View layout={reflow} style={{ gap: 10 }}>
             {guideList.map((g, i) => {
               const gc = categoryOf(g.category);
-              const c = categories[gc];
               return (
                 <Animated.View key={g.slug} entering={rise(Math.min(i, 6) * 40)} layout={reflow}>
                   <PressableScale onPress={() => router.push({ pathname: '/(app)/guide/[id]', params: { id: g.slug } })} style={styles.guide}>
-                    <View style={[styles.emoji, { backgroundColor: softOf(c, scheme) }]}>
-                      <Text style={{ fontSize: 24 }}>{c.emoji}</Text>
-                    </View>
+                    <IconTile icon={CATEGORY_ICON[gc].icon} tone={CATEGORY_ICON[gc].tone} size={52} radius={17} />
                     <View style={{ flex: 1, gap: 3 }}>
-                      <Text variant="caption" color={c.color}>
+                      <Text variant="caption" color={tones[CATEGORY_ICON[gc].tone].ink}>
                         {categoryLabel(gc).toUpperCase()}
                       </Text>
                       <Text variant="bodyStrong" numberOfLines={2}>
@@ -249,20 +248,14 @@ export default function Explorer() {
             {t('explorer.schoolsText')}
           </Text>
           {schools.isPending
-            ? [0, 1].map((k) => <View key={k} style={[styles.skeleton, { height: 230 }]} />)
+            ? [0, 1].map((k) => <Skeleton key={k} index={k} height={230} />)
             : (schools.data ?? []).map((sc, k) => (
                 <Animated.View key={sc.id} entering={rise(k * 60)}>
                   <SchoolCard school={sc} />
                 </Animated.View>
               ))}
           {!schools.isPending && !schools.data?.length ? (
-            <View style={styles.empty}>
-              <IconTile icon={GraduationCap} tone="blue" size={48} radius={16} />
-              <Text variant="h3">{schools.isError ? t('explorer.noConnection') : t('explorer.schoolsSoon')}</Text>
-              <Text variant="small" color={colors.muted} align="center">
-                {schools.isError ? t('explorer.checkNetwork') : t('explorer.schoolsSoonText')}
-              </Text>
-            </View>
+            <EmptyState icon={GraduationCap} title={schools.isError ? t('explorer.noConnection') : t('explorer.schoolsSoon')} text={schools.isError ? t('explorer.checkNetwork') : t('explorer.schoolsSoonText')} />
           ) : null}
         </Animated.View>
       )}
@@ -307,15 +300,10 @@ export default function Explorer() {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 40, borderRadius: radius.pill },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 44, borderRadius: radius.pill },
   tabIdle: { backgroundColor: c.card, ...shadow.sm },
-  skeleton: { height: 92, borderRadius: radius.xl, backgroundColor: c.fill },
-  empty: { alignItems: 'center', gap: 6, padding: 24, borderRadius: radius.xl, backgroundColor: c.card },
-  // L'ombre sur l'enveloppe, le dégradé coupé dans l'arrondi (iOS le dessine parfois en carré sans `overflow`).
-  lexiqueShadow: { borderRadius: radius.xl, ...shadow.md },
-  lexique: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.xl, overflow: 'hidden' },
+  lexique: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, minHeight: 96 },
   guide: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
-  emoji: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   hostShadow: { borderRadius: radius.xxl, ...shadow.md, shadowColor: c.host },
   hostCard: { borderRadius: radius.xxl, padding: 20, gap: 8, overflow: 'hidden' },
   soon: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.22)' },

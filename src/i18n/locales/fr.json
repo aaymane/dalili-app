@@ -1,4 +1,9 @@
 {
+  "notFound": {
+    "title": "Cette page n’existe pas.",
+    "text": "Le lien est peut-être ancien. Ton parcours, lui, n’a pas bougé.",
+    "cta": "Revenir à l’accueil"
+  },
   "common": {
     "back": "Retour",
     "close": "Fermer",
@@ -154,7 +159,7 @@
     "signOut": "Se déconnecter",
     "signOutTitle": "Se déconnecter ?",
     "signOutText": "Tu pourras te reconnecter à tout moment.",
-    "footer": "DALILI v0.1 · {{mode}} · Fait avec 💙 par des étudiants, pour des étudiants",
+    "footer": "DALILI v0.1 · {{mode}} · Fait par des étudiants, pour des étudiants",
     "modeDemo": "Mode démo",
     "modeOnline": "Connecté à Supabase",
     "modeA11y": "Mode {{role}}",
@@ -257,7 +262,7 @@
       "goneProfile": "Ton profil, ta photo et ton parcours",
       "goneMessages": "Tes messages, commentaires et réservations",
       "goneMentor": "Ta fiche mentor, si tu en as une",
-      "done": "Ton compte est supprimé. Bonne route 💙",
+      "done": "Ton compte est supprimé. Bonne route",
       "title": "Supprimer ton compte ?",
       "text": "C’est définitif : on ne pourra rien récupérer. Ce qui sera effacé :",
       "community": "Les groupes et événements que tu as créés restent pour la communauté, sans ton nom.",
@@ -754,7 +759,7 @@
     "helpful": "Ce guide t’a aidé ?",
     "yesA11y": "Oui, il m’a aidé",
     "noA11y": "Non, il ne m’a pas aidé",
-    "thanks": "Merci 💙",
+    "thanks": "Merci",
     "improve": "On va l’améliorer, promis.",
     "read": "Lu"
   },
@@ -782,7 +787,7 @@
     "tabHosts": "Hôtes",
     "allCities": "Toutes",
     "noMentor": "Pas encore de mentor ici",
-    "noMentorCity": "Essaie une autre ville, ou deviens le premier mentor de {{city}} 💙",
+    "noMentorCity": "Essaie une autre ville, ou deviens le premier mentor de {{city}}",
     "elsewhereTitle": "Ailleurs en France",
     "elsewhereText": "Les appels se font en vidéo : ces mentors peuvent t’aider aussi.",
     "noMentorWord": "Essaie avec un autre mot.",
@@ -1571,7 +1576,7 @@
     "today": "C’est aujourd’hui",
     "dueIn_one": "Échéance dans {{count}} jour",
     "dueIn_other": "Échéance dans {{count}} jours",
-    "welcomeTitle": "Bienvenue sur DALILI 💙",
+    "welcomeTitle": "Bienvenue sur DALILI",
     "welcomeText": "Ton parcours est prêt. On avance ensemble, une étape à la fois.",
     "newRequest": "Nouvelle demande de {{name}}",
     "welcomeMentorTitle": "Bienvenue dans ton espace mentor",

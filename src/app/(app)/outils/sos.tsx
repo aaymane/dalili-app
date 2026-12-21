@@ -19,7 +19,7 @@ const URGENT: Line[] = [
   { n: '15', key: 'n15', icon: HeartPulse, tone: 'red' },
   { n: '17', key: 'n17', icon: ShieldAlert, tone: 'blue' },
   { n: '18', key: 'n18', icon: Flame, tone: 'orange' },
-  { n: '112', key: 'n112', icon: Earth, tone: 'violet' },
+  { n: '112', key: 'n112', icon: Earth, tone: 'slate' },
 ];
 
 const USEFUL: Line[] = [

@@ -1,10 +1,11 @@
-import { Lock, MessageCircle } from 'lucide-react-native';
+import { Lock } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { MessagesIcon } from '@/components/icons';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
-import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useProfile } from '@/features/profile/store';
@@ -51,15 +52,7 @@ export function MessagesScreen({ tab }: { tab?: boolean }) {
             </PressableScale>
           </Animated.View>
         ) : !q.isPending && !list.length ? (
-          <Animated.View entering={rise()} style={[styles.card, styles.empty]}>
-            <IconTile icon={MessageCircle} tone={role === 'mentor' ? 'green' : 'blue'} size={52} radius={17} />
-            <Text variant="h3" align="center">
-              {t('messages.emptyTitle')}
-            </Text>
-            <Text variant="small" color={c.subtle} align="center">
-              {role === 'mentor' ? t('messages.emptyMentor') : t('messages.emptyStudent')}
-            </Text>
-          </Animated.View>
+          <EmptyState icon={MessagesIcon} tone={role === 'mentor' ? 'green' : 'blue'} title={t('messages.emptyTitle')} text={role === 'mentor' ? t('messages.emptyMentor') : t('messages.emptyStudent')} />
         ) : !list.length ? null : (
           <>
             <View style={styles.card}>
@@ -86,7 +79,6 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   card: { borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden', ...shadow.sm },
   state: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
-  empty: { alignItems: 'center', gap: 10, padding: 24 },
   privacy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   sep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
 }));

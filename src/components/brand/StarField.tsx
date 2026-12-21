@@ -95,7 +95,7 @@ half4 main(float2 p) {
     float n = fbm(np);
     float n2 = fbm(np * 1.6 + 4.0);
     float band = smoothstep(0.38, 0.8, n) * (0.4 + 0.6 * n2);
-    float3 neb = mix(float3(0.08, 0.3, 1.0), float3(0.55, 0.32, 0.98), n2);
+    float3 neb = mix(float3(0.08, 0.3, 1.0), float3(0.16, 0.52, 1.0), n2);
     col += neb * (band * 0.3 + milky * (0.18 + 0.32 * n)) ;
     col += float3(0.75, 0.82, 1.0) * milky * smoothstep(0.5, 0.9, n2) * 0.07;
   }

@@ -6,8 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LogoOrb } from '@/components/brand/LogoOrb';
-import { NightBackground } from '@/components/layout/NightBackground';
+import { GlobeStage } from '@/components/brand/GlobeStage';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -15,6 +14,7 @@ import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
+import { aurora } from '@/theme/tokens';
 
 function SituationCard({ title, text, badge, colors, icon, onPress, delay }: { title: string; text: string; badge: string; colors: [string, string]; icon: ReactNode; onPress: () => void; delay: number }) {
   return (
@@ -27,12 +27,12 @@ function SituationCard({ title, text, badge, colors, icon, onPress, delay }: { t
           <Text variant="h3" color="#fff">
             {title}
           </Text>
-          <Text variant="small" color="rgba(255,255,255,0.6)">
+          <Text variant="small" color="rgba(255,255,255,0.75)">
             {text}
           </Text>
           <View style={[styles.badge, { borderColor: colors[0] }]}>
             <View style={[styles.badgeDot, { backgroundColor: colors[0] }]} />
-            <Text variant="caption" color={colors[0]} style={{ fontSize: 9.5, letterSpacing: 0.6 }}>
+            <Text variant="caption" color={colors[0]} style={{ fontSize: 10.5, letterSpacing: 0.6 }}>
               {badge}
             </Text>
           </View>
@@ -50,20 +50,18 @@ export default function Situation() {
   const update = useProfile((s) => s.update);
   const t = useT();
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 20 }}>
-      <NightBackground />
-      <View style={styles.hero}>
-        <Animated.View entering={rise()}>
-          <LogoOrb size={120} />
-        </Animated.View>
-        <Animated.View entering={rise(120)} style={{ alignItems: 'center', gap: 8 }}>
-          <Text variant="overline" color="#7FA6FF">
+    <View style={{ flex: 1 }}>
+      <GlobeStage at={0.3} />
+      <View pointerEvents="box-none" style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 20 }}>
+      <View style={styles.hero} pointerEvents="none">
+        <Animated.View entering={rise(120)} style={{ gap: 8 }}>
+          <Text variant="overline" color={aurora.glacier}>
             DALILI
           </Text>
-          <Text variant="hero" color="#fff" align="center">
+          <Text variant="hero" color="#fff" style={{ fontSize: 34, lineHeight: 40 }}>
             {t('onboarding.situation.title')}
           </Text>
-          <Text variant="small" color="rgba(255,255,255,0.55)" align="center">
+          <Text variant="small" color="rgba(255,255,255,0.78)">
             {t('onboarding.situation.text')}
           </Text>
         </Animated.View>
@@ -73,7 +71,7 @@ export default function Situation() {
           title={t('onboarding.situation.abroad')}
           text={t('onboarding.situation.abroadText')}
           badge={t('onboarding.situation.abroadBadge')}
-          colors={['#5B8BFF', '#1F56F5']}
+          colors={['#5B9DFF', '#014DF8']}
           icon={<Globe2 size={26} color="#fff" />}
           delay={250}
           onPress={() => {
@@ -94,21 +92,22 @@ export default function Situation() {
           }}
         />
       </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  hero: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 22, paddingBottom: 26 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     padding: 16,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(120,165,255,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(170,205,255,0.24)',
   },
   tile: { width: 56, height: 56, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 4 },

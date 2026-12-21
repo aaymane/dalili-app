@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Reveal } from '@/components/motion/Reveal';
@@ -68,7 +69,7 @@ export function MentorHome() {
             <OfflineCard onRetry={() => void mine.refetch()} />
           </Animated.View>
         ) : !mentor ? (
-          <View style={styles.skeleton} accessibilityLabel={t('mentorHome.loadingA11y')} />
+          <Skeleton height={360} radius={radius.xxl} label={t('mentorHome.loadingA11y')} />
         ) : (
           <>
             <MentorStatement next={next} pending={pending} open={mentor.availableThisWeek} />
@@ -167,7 +168,6 @@ function OfflineCard({ onRetry }: { onRetry: () => void }) {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  skeleton: { height: 360, borderRadius: radius.xxl, backgroundColor: c.surface, opacity: 0.6 },
   surface: { borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden', ...shadow.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   charter: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderWidth: 1.5, borderColor: c.mentor },

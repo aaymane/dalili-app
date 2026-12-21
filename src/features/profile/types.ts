@@ -78,17 +78,7 @@ export const countries: { id: Country; flag: string; city: string }[] = [
 // Les libellés sont lus dans la langue en cours, au moment de l'affichage (src/i18n/locales).
 export const countryLabel = (id: Country) => t(`countries.${id}`);
 
-export const concernEmoji: Record<Concern, string> = {
-  visa: '🛂',
-  housing: '🏠',
-  money: '💶',
-  loneliness: '🫂',
-  health: '🩺',
-  admin: '🗂️',
-  job: '💼',
-  language: '🗣️',
-};
-export const CONCERNS = Object.keys(concernEmoji) as Concern[];
+export const CONCERNS: Concern[] = ['visa', 'housing', 'money', 'loneliness', 'health', 'admin', 'job', 'language'];
 export const concernLabel = (c: Concern) => t(`concerns.${c}`);
 
 export const STUDY_LEVELS: StudyLevel[] = ['bac', 'licence', 'master', 'doctorat'];

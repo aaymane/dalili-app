@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Calendar } from '@/components/ui/Calendar';
@@ -174,13 +175,7 @@ export default function Parcours() {
                   ))}
                 </ListGroup>
               ) : (
-                <View style={styles.empty}>
-                  <CalendarDays size={22} color={c.muted} />
-                  <Text variant="h3">{t('journey.nothingThatDay')}</Text>
-                  <Text variant="small" color={c.muted} align="center">
-                    {t('journey.nothingThatDayText')}
-                  </Text>
-                </View>
+                <EmptyState icon={CalendarDays} title={t('journey.nothingThatDay')} text={t('journey.nothingThatDayText')} />
               )}
             </View>
             <AddStepCard key={day?.toISOString()} defaultDate={day ?? undefined} />
@@ -199,5 +194,4 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   dateBox: { width: 44, height: 44, borderRadius: 12, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
   showAll: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   ask: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: c.card, ...shadow.sm },
-  empty: { alignItems: 'center', gap: 6, padding: 22, borderRadius: radius.lg, backgroundColor: c.card, ...shadow.sm },
 }));

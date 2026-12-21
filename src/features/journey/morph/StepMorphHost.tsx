@@ -10,6 +10,7 @@ import Animated, {
   Easing,
   Extrapolation,
   interpolate,
+  interpolateColor,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
@@ -33,6 +34,8 @@ import { SHEET_GAP, SHEET_PAD, SHEET_RADIUS, SHEET_TITLE_TOP, unrecede } from '.
 import { StepMorphHeading } from './StepMorphHeading';
 import { devGesture, morphProgress, ms, registerCloser, useMorph, type MorphOrigin, type Rect } from './state';
 
+/** La teinte moyenne de la carte Aurora : la feuille naît de cette couleur. */
+const NIGHT = '#07144A';
 const ABlur = Animated.createAnimatedComponent(BlurView);
 
 /** La fermeture : départ doux, arrivée posée — la carte se range sous le doigt, sans heurt. */
@@ -75,6 +78,7 @@ function MorphSheet({ origin }: { origin: MorphOrigin }) {
   // Des valeurs partagées plutôt que des refs : la fermeture est aussi appelée depuis le geste (thread UI).
   const validated = useSharedValue(false);
   const closing = useSharedValue(false);
+  const night = origin.upcomingIndex === undefined;
   const sheetTop = insets.top + SHEET_GAP;
   const headingWidth = Math.min(origin.title.width, W - 2 * SHEET_PAD);
   const titleTo = { x: rtl ? W - SHEET_PAD - headingWidth : SHEET_PAD, y: sheetTop + SHEET_TITLE_TOP };
@@ -199,10 +203,14 @@ function MorphSheet({ origin }: { origin: MorphOrigin }) {
       // Le bas de la feuille dépasse de l'écran : ses coins arrondis ne se voient pas.
       height: lerp(card.height, H - sheetTop + SHEET_RADIUS),
       borderRadius: lerp(origin.radius, SHEET_RADIUS),
+      // La carte principale est une nuit de verre : la feuille en sort et s'éclaircit en grandissant.
+      backgroundColor: night ? interpolateColor(k, [0.08, 0.45], [NIGHT, c.card]) : c.card,
       // Il apparaît en grandissant : à l'instant du toucher, c'est encore la carte qu'on voit.
       opacity: reduce ? 1 : interpolate(k, [0, 0.1], [0, 1], Extrapolation.CLAMP),
     };
   });
+  const pale = useAnimatedStyle(() => ({ opacity: night && !reduce ? interpolate(p.get(), [0.1, 0.4], [1, 0], Extrapolation.CLAMP) : 0 }));
+  const ink = useAnimatedStyle(() => ({ opacity: night && !reduce ? interpolate(p.get(), [0.1, 0.4], [0, 1], Extrapolation.CLAMP) : 1 }));
   const title = useAnimatedStyle(() => {
     const k = reduce ? 1 : p.get();
     const f = from.get().title;
@@ -265,7 +273,14 @@ function MorphSheet({ origin }: { origin: MorphOrigin }) {
         accessible
         accessibilityLabel={origin.step.title}
         accessibilityRole="header">
-        <StepMorphHeading step={origin.step} compact={origin.upcomingIndex !== undefined} />
+        <Animated.View style={ink}>
+          <StepMorphHeading step={origin.step} compact={!night} />
+        </Animated.View>
+        {night ? (
+          <Animated.View style={[StyleSheet.absoluteFill, pale]}>
+            <StepMorphHeading step={origin.step} color="#fff" />
+          </Animated.View>
+        ) : null}
       </Animated.View>
     </Animated.View>
   );
