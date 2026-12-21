@@ -372,4 +372,15 @@ export const materials = {
 } as const;
 
 /** La lumière de l'horizon : l'air (glacier) et l'aube (abricot), le seul accent chaud de la marque. */
+/** Les boutons en relief : on voit qu'ils s'enfoncent. Dégradé (haut, bas), encre, et leur épaisseur (ombres). */
+export const tactile = {
+  pearl: { face: ['#FFFFFF', '#DDE6F6'], ink: '#0B47D9' },
+  coral: { face: ['#FF9A90', '#E8505B'], ink: '#FFFFFF' },
+  turquoise: { face: ['#45E3C2', '#12A081'], ink: '#FFFFFF' },
+  electric: { face: ['#5C8CFF', '#0F4DEB'], ink: '#FFFFFF' },
+} as const;
+export type Tactile = keyof typeof tactile;
+/** La nuit de l'espace mentor : du bleu profond au turquoise. */
+export const mentorNight = ['#060B22', '#0A1F47', '#0E4A5C', '#127568'] as const;
+
 export const aurora = { glacier: '#8FD0FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#014DF8', abyss: '#040817' } as const;

@@ -7,6 +7,7 @@
  *
  * Tant que tous les écrans ne sont pas passés au thème vivant (`DARK_MODE_READY`), l'app reste en clair.
  */
+import { createContext, use } from 'react';
 import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -25,10 +26,15 @@ export const useAppearance = create<{ preference: Preference; setPreference: (p:
   persist((set) => ({ preference: 'system', setPreference: (preference) => set({ preference }) }), { name: 'dalili.appearance', storage: persistStorage }),
 );
 
+/** Un écran toujours nuit (Dalili IA) impose son thème à tout ce qu'il contient ; `null` : rien d'imposé. */
+export const SchemeContext = createContext<Scheme | null>(null);
+
 /** Le thème en cours : le choix de l'utilisateur, ou celui du téléphone en Automatique. */
 export function useScheme(): Scheme {
+  const forced = use(SchemeContext);
   const system = useColorScheme();
   const preference = useAppearance((s) => s.preference);
+  if (forced) return forced;
   if (!DARK_MODE_READY) return 'light';
   if (preference === 'system') return system === 'dark' ? 'dark' : 'light';
   return preference;

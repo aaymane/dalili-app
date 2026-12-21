@@ -16,7 +16,7 @@ import { useProfile } from '@/features/profile/store';
 import { useIsRTL, useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useRoleTheme } from '@/theme';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { aurora, motion } from '@/theme/tokens';
 
 import { barCompact } from './chrome';
@@ -65,7 +65,17 @@ function Row({ tabs, lens, color, width }: { tabs: readonly TabName[]; lens?: bo
  * pixel près pendant le trajet. On peut aussi la prendre au doigt et la faire glisser d'un onglet à l'autre.
  * Elle se tasse quand on lit vers le bas (`barCompact`).
  */
-export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+export function TabBar(props: BottomTabBarProps) {
+  // Dalili IA est toujours nuit : la barre s'accorde à l'écran.
+  const night = props.state.routes[props.state.index]?.name === 'ia';
+  return (
+    <SchemeContext value={night ? 'dark' : null}>
+      <Bar {...props} />
+    </SchemeContext>
+  );
+}
+
+function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { c, scheme } = useTheme();
   const themed = useStyles();
   const t = useT();

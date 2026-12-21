@@ -2,15 +2,16 @@ import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { EASE_IN_OUT } from '@/theme/motion';
 import { motion } from '@/theme/tokens';
 
 /**
- * L'orbe de Dalili : une goutte de verre qui contient l'horizon. Sa forme dit son état réel, jamais autre chose :
- * `rest` disponible · `listen` tu écris (elle se tend à chaque frappe) · `think` elle cherche (la matière tourne) ·
- * `answer` les mots arrivent (elle s'éclaire) · `success` réponse prête · `error` la lumière se couche.
+ * L'orbe de Dalili : une bulle de verre où court un ruban de lumière, avec un regard. Ce regard dit son état réel,
+ * jamais autre chose : `rest` disponible (il se promène, cligne) · `listen` tu écris (il regarde ta phrase) ·
+ * `think` elle cherche (il lève les yeux, le ruban accélère) · `answer` les mots arrivent (elle s'éclaire) ·
+ * `success` réponse prête (il sourit) · `error` la lumière se couche.
  */
 export type OrbState = 'rest' | 'listen' | 'think' | 'answer' | 'success' | 'error';
 
@@ -19,58 +20,78 @@ uniform float2 res;
 uniform float t;
 uniform float swirl;
 uniform float think;
+uniform float listen;
+uniform float happy;
 uniform float glow;
 uniform float bump;
 uniform float error;
 uniform float dark;
 
-float3 inside(float2 q, float k) {
-  // L'horizon pris dans la goutte, renversé et courbé par le verre ; en réflexion, il s'enroule.
-  float r = length(q);
-  float a = swirl * (1.0 - r * 0.55);
-  float2 w = float2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
-  w += (0.05 + 0.10 * think) * float2(sin(w.y * 4.0 + t * 0.9), cos(w.x * 3.6 - t * 0.7));
-  float h = w.y - 0.10 + 0.34 * w.x * w.x + k;
-  float3 sky = mix(float3(0.03, 0.30, 0.97), float3(0.02, 0.09, 0.52), smoothstep(0.0, 1.0, -h));
-  float3 sea = mix(float3(0.10, 0.48, 1.0), float3(0.01, 0.05, 0.30), smoothstep(0.0, 0.85, h));
-  float3 col = mix(sky, sea, smoothstep(-0.02, 0.02, h));
-  float near = exp(-(w.x - 0.18) * (w.x - 0.18) * 5.0);
-  float3 air = mix(float3(0.56, 0.82, 1.0), float3(1.0, 0.72, 0.45), error);
-  float3 warm = mix(float3(1.0, 0.74, 0.56), float3(1.0, 0.45, 0.30), error);
-  col = mix(col, air, exp(-abs(h) * (9.0 - 4.0 * glow)) * (0.30 + 0.70 * near));
-  col = mix(col, warm, exp(-(h * h * 70.0 + (w.x - 0.18) * (w.x - 0.18) * 16.0)) * 0.95);
-  return col * (1.0 - 0.30 * error);
-}
+float gauss(float2 d, float k) { return exp(-dot(d, d) * k); }
 
 half4 main(float2 p) {
   float S = min(res.x, res.y);
   float2 q = (p - res * 0.5) / (S * 0.39);
-  float ang = atan(q.y, q.x);
-  float amp = 0.012 + 0.030 * think + 0.030 * bump;
-  float R = 1.0 + amp * sin(3.0 * ang + t * 1.6) + amp * 0.7 * sin(2.0 * ang - t * 1.1) + 0.03 * bump;
+  float a = atan(q.y, q.x);
+  float amp = 0.006 + 0.020 * think + 0.026 * bump;
+  float R = 1.0 + amp * sin(3.0 * a + t * 1.6) + amp * 0.7 * sin(2.0 * a - t * 1.1) + 0.03 * bump;
   float r = length(q) / R;
   float px = 1.0 / (S * 0.39);
-  float3 halo = mix(float3(0.10, 0.45, 1.0), float3(1.0, 0.55, 0.30), error);
+  float3 blue = mix(float3(0.04, 0.30, 1.0), float3(1.0, 0.42, 0.20), error);
+  float3 ice = mix(float3(0.62, 0.86, 1.0), float3(1.0, 0.80, 0.60), error);
+  float2 key = float2(-0.66, -0.66);
+
+  // Autour : la lueur bleue, plus forte là où la lumière accroche.
   float o = max(r - 1.0, 0.0);
-  float ha = exp(-o * 7.5) * (0.20 + 0.45 * glow) * (1.0 - smoothstep(1.12, 1.28, r));
-  float3 col = halo * ha;
-  float al = ha * mix(0.75, 1.0, dark);
+  float fade = 1.0 - smoothstep(1.10, 1.28, r);
+  float halo = (exp(-o * 9.0) * (0.34 + 0.40 * glow) + gauss(q - key * 1.12, 9.0) * 0.55) * fade;
+  float3 col = mix(blue, ice, gauss(q - key * 1.12, 14.0) * 0.6) * halo;
+  float al = clamp(halo, 0.0, 1.0) * mix(0.70, 1.0, dark);
+
   if (r < 1.0 + px) {
     float2 n = q / R;
-    float z = sqrt(max(1.0 - min(r * r, 1.0), 0.0));
-    float2 ref = n * (0.62 + 0.38 * z) * (1.0 + 0.5 * pow(r, 6.0));
-    float dsp = 0.035 * r * r;
-    float3 b = float3(inside(ref, -dsp).r, inside(ref, 0.0).g, inside(ref, dsp).b);
-    float f = pow(1.0 - z, 2.6);
-    b = mix(b, float3(0.80, 0.93, 1.0), f * 0.72);
-    b *= 0.86 + 0.22 * z + 0.25 * glow;
-    float2 hl = n - float2(-0.40, -0.52);
-    b += exp(-dot(hl * float2(1.0, 1.7), hl * float2(1.0, 1.7)) * 17.0) * 0.85;
-    float2 h2 = n - float2(0.46, 0.60);
-    b += float3(0.6, 0.85, 1.0) * exp(-dot(h2, h2) * 15.0) * 0.34;
-    float e = smoothstep(1.0 + px, 1.0 - px, r);
-    col = mix(col, clamp(b, 0.0, 1.0), e);
-    al = mix(al, 1.0, e);
+    float2 d = n / max(length(n), 0.001);
+    float side = 0.5 + 0.5 * dot(d, normalize(float2(-0.5, -0.8)));
+    float under = 0.5 + 0.5 * dot(d, normalize(float2(0.6, 0.75)));
+    // Le verre : sombre au cœur, la couleur s'accumule dans l'épaisseur du bord.
+    float3 b = mix(float3(0.006, 0.014, 0.055), float3(0.010, 0.045, 0.190), smoothstep(0.2, 1.0, r));
+    b += blue * pow(r, 4.0) * (0.10 + 0.85 * pow(side, 1.6) + 0.55 * pow(under, 2.0));
+    b += blue * gauss(n - float2(0.42, 0.52), 5.0) * (0.35 + 0.35 * glow);
+    // Le ruban de lumière, trois fils qui se croisent près du bord.
+    for (int i = 0; i < 3; i++) {
+      float k = float(i);
+      float ph = k * 2.1 + swirl * (0.7 + 0.22 * k);
+      float path = 0.80 - 0.05 * k + 0.085 * sin(a * 2.0 + ph) + 0.045 * sin(a * 3.0 - ph * 1.3);
+      float body = pow(0.5 + 0.5 * sin(a - ph * 0.8), 2.0);
+      float dist = r - path;
+      float thread = exp(-dist * dist * mix(9000.0, 900.0, body));
+      float veil = exp(-max(dist, 0.0) * 13.0) * smoothstep(-0.02, 0.02, dist) * body;
+      b += (mix(blue, ice, 0.75) * thread * (0.35 + 0.65 * body) + blue * veil * 0.55) * (0.75 + 0.55 * glow);
+    }
+    // Reflets : la fenêtre en haut à gauche, sa réponse en bas, et la tranche du verre.
+    b += ice * gauss((n - key * 0.98) * float2(1.0, 1.15), 17.0) * 1.05;
+    b += ice * gauss((n - float2(0.50, 0.68)) * float2(0.8, 1.5), 22.0) * 0.55;
+    b += ice * exp(-abs(r - 0.975) * 60.0) * (0.05 + 0.80 * pow(side, 3.0) + 0.45 * pow(under, 4.0));
+
+    // Le regard.
+    float2 roam = float2(0.34 * sin(t * 0.53), 0.20 * sin(t * 0.37 + 1.0));
+    float2 gaze = mix(mix(roam, float2(0.0, 0.85), listen), float2(0.55 * sin(t * 1.5), -0.75), think);
+    float c1 = mod(t, 4.3); float c2 = mod(t + 1.7, 7.1);
+    float shut = max(smoothstep(0.0, 0.06, c1) * (1.0 - smoothstep(0.09, 0.19, c1)), smoothstep(0.0, 0.06, c2) * (1.0 - smoothstep(0.09, 0.19, c2)));
+    float open = max(1.0 - shut, 0.08) * (1.0 - 0.55 * error) * (1.0 + 0.12 * listen);
+    float2 e = n + float2(0.0, 0.07) - gaze * 0.15;
+    e.x = abs(e.x) - 0.175;
+    float w = 0.046;
+    float h = max(0.135 * open - w, 0.0);
+    float line = length(float2(e.x, e.y - clamp(e.y, -h, h))) - w * (0.55 + 0.45 * min(open, 1.0));
+    float smile = length(float2(max(abs(e.x) - 0.075, 0.0), e.y + 0.035 - 8.0 * min(e.x * e.x, 0.0064))) - w * 0.72;
+    float eye = mix(line, smile, happy);
+    b += blue * exp(-max(eye, 0.0) * 14.0) * 0.55;
+    b = mix(b, float3(0.96, 0.985, 1.0), smoothstep(px, -px, eye));
+
+    float edge = smoothstep(1.0 + px, 1.0 - px, r);
+    col = mix(col, clamp(b, 0.0, 1.0), edge);
+    al = mix(al, 1.0, edge);
   }
   return half4(half3(min(col, float3(al))), al);
 }`;
@@ -87,6 +108,8 @@ export function DaliliOrb({ size = 132, state = 'rest', signal = 0, surface = 'd
   const glow = useSharedValue(0);
   const bump = useSharedValue(0);
   const error = useSharedValue(0);
+  const listen = useSharedValue(0);
+  const happy = useSharedValue(0);
 
   const frame = useFrameCallback((f) => {
     const dt = Math.min(50, f.timeSincePreviousFrame ?? 16) / 1000;
@@ -106,8 +129,11 @@ export function DaliliOrb({ size = 132, state = 'rest', signal = 0, surface = 'd
     think.set(withTiming(state === 'think' ? 1 : 0, slow));
     glow.set(withTiming(state === 'answer' ? 1 : state === 'think' ? 0.5 : state === 'listen' ? 0.35 : state === 'success' ? 0.6 : 0.15, slow));
     error.set(withTiming(state === 'error' ? 1 : 0, slow));
+    listen.set(withTiming(state === 'listen' ? 1 : 0, slow));
+    // Le sourire passe, puis il reprend sa place.
+    happy.set(state === 'success' ? withSequence(withTiming(1, { duration: 200 }), withDelay(2200, withTiming(0, slow))) : withTiming(0, { duration: 200 }));
     if (state === 'success' && !reduce) bump.set(withSequence(withTiming(1, { duration: 140 }), withSpring(0, motion.springBouncy)));
-  }, [state, reduce, think, glow, error, bump]);
+  }, [state, reduce, think, glow, error, bump, listen, happy]);
   useEffect(() => {
     if (signal && !reduce) bump.set(withSequence(withTiming(0.6, { duration: 60 }), withSpring(0, motion.springSoft)));
   }, [signal, reduce, bump]);
@@ -117,6 +143,8 @@ export function DaliliOrb({ size = 132, state = 'rest', signal = 0, surface = 'd
     t: t.get(),
     swirl: swirl.get(),
     think: think.get(),
+    listen: listen.get(),
+    happy: happy.get(),
     glow: glow.get(),
     bump: bump.get(),
     error: error.get(),

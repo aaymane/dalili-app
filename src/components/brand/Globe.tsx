@@ -1,73 +1,87 @@
-import { Canvas, Circle, Fill, Group, ImageShader, Path, Shader, Skia, useImage, vec, type SkPath } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, Circle, Fill, FilterMode, Group, ImageShader, MipmapMode, Path, Shader, Skia, useImage, vec, type SkPath } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { cancelAnimation, useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, withDecay, withDelay, withSpring, type SharedValue } from 'react-native-reanimated';
+import { cancelAnimation, useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue, withDecay, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
-import { aurora, motion } from '@/theme/tokens';
+import { EASE_OUT } from '@/theme/motion';
+import { motion } from '@/theme/tokens';
 
 /**
- * Le globe : une vraie sphère calculée par pixel, dont les terres (Natural Earth, domaine public) sont une trame de
- * points. Il tourne sous le doigt avec son inertie. Les trajets sont de vrais grands cercles, cachés derrière la Terre.
+ * La vraie Terre : images de la NASA (domaine public) posées sur une sphère calculée par pixel. Le jour, les villes
+ * allumées la nuit, les nuages d'une vraie journée et leur ombre, le soleil qui se reflète sur la mer, l'air au bord.
+ * Textures fabriquées par design/aurora/scripts/terre.cjs. Elle tourne sous le doigt ; les trajets sont de vrais
+ * grands cercles, cachés derrière elle.
  */
 const GLOBE = `
-uniform shader land;
-uniform float2 res;
+uniform shader day;
+uniform shader maps;
 uniform float2 center;
 uniform float R;
 uniform float lon;
 uniform float lat;
-uniform float3 air;
-uniform float3 warm;
-uniform float3 blue;
-uniform float3 deep;
+uniform float drift;
+uniform float3 sun;
 const float PI = 3.14159265;
 
+float2 uvOf(float3 v, float shift) {
+  float cl = cos(lat); float sl = sin(lat);
+  float3 w = float3(v.x, v.y * cl + v.z * sl, -v.y * sl + v.z * cl);
+  float la = asin(clamp(w.y, -1.0, 1.0));
+  float lo = atan(w.x, w.z) + lon + shift;
+  return float2(fract(lo / (2.0 * PI) + 0.5), 0.5 - la / PI);
+}
 half4 main(float2 p) {
   float2 q = (p - center) / R;
-  float r2 = dot(q, q);
-  float r = sqrt(r2);
+  float r = length(q);
   float px = 1.0 / R;
-  float2 sunDir = normalize(float2(0.62, -0.78));
-  float side = 0.5 + 0.5 * dot(q / max(r, 0.001), sunDir);
-  float out1 = max(r - 1.0, 0.0);
-  float halo = exp(-out1 * 9.0) * pow(side, 1.6);
-  float3 col = mix(blue, air, 0.55 * side) * halo * 0.85 + warm * exp(-out1 * 26.0) * pow(side, 9.0) * 0.6;
-  float a = clamp(halo * 0.85, 0.0, 1.0);
+  // L'air autour de la Terre : une lueur fine, seulement du côté du soleil.
+  float2 dir = q / max(r, 0.001);
+  float lit = smoothstep(-0.35, 0.95, dot(float3(dir.x, -dir.y, 0.0), sun) + 0.12 * sun.z);
+  float o = max(r - 1.0, 0.0);
+  float halo = (exp(-o * 34.0) * 0.75 + exp(-o * 9.0) * 0.30) * lit + exp(-o * 30.0) * 0.07;
+  float3 col = mix(float3(0.10, 0.36, 1.0), float3(0.46, 0.74, 1.0), exp(-o * 40.0)) * halo;
+  float a = clamp(halo, 0.0, 1.0);
   if (r < 1.0) {
-    float z = sqrt(1.0 - r2);
+    float z = sqrt(1.0 - r * r);
     float3 v = float3(q.x, -q.y, z);
-    float cl = cos(lat); float sl = sin(lat);
-    float3 w = float3(v.x, v.y * cl + v.z * sl, -v.y * sl + v.z * cl);
-    float la = asin(clamp(w.y, -1.0, 1.0));
-    float lo = atan(w.x, w.z) + lon;
-    float stepLa = PI / 96.0;
-    float row = floor(la / stepLa) + 0.5;
-    float laC = row * stepLa;
-    float stepLo = stepLa / max(cos(laC), 0.08);
-    float cellLo = (floor(lo / stepLo) + 0.5) * stepLo;
-    float2 duv = float2((lo - cellLo) * cos(laC), la - laC) / stepLa;
-    float u = fract(cellLo / (2.0 * PI) + 0.5);
-    float vv = 0.5 - laC / PI;
-    float is = land.eval(float2(u * 1024.0, vv * 512.0)).r;
-    float soft = clamp(px / (stepLa * max(z, 0.15)), 0.05, 0.5);
-    float dotm = (1.0 - smoothstep(0.33 - soft, 0.33 + soft, length(duv))) * smoothstep(0.35, 0.65, is);
-    float day = clamp(dot(v, normalize(float3(0.55, 0.62, 0.55))), 0.0, 1.0);
-    float fres = pow(1.0 - z, 3.0);
-    float3 sea = mix(deep, blue, 0.10 + 0.42 * day);
-    float3 body = sea + mix(blue, air, 0.35 + 0.65 * day) * dotm * (0.35 + 0.85 * day);
-    body = mix(body, mix(blue, air, side), fres * (0.25 + 0.75 * side));
-    body += warm * pow(1.0 - z, 7.0) * pow(side, 9.0) * 0.9;
-    float edge = smoothstep(1.0, 1.0 - 1.6 * px, r);
+    float2 uv = uvOf(v, 0.0);
+    float3 ground = day.eval(uv * float2(3072.0, 1536.0)).rgb;
+    float3 m = maps.eval(uv * float2(2048.0, 1024.0)).rgb;
+    float cloud = maps.eval(uvOf(v, drift) * float2(2048.0, 1024.0)).g;
+    float shade = maps.eval(uvOf(normalize(v + sun * 0.012), drift) * float2(2048.0, 1024.0)).g;
+    float ndl = dot(v, sun);
+    float light = smoothstep(-0.10, 0.85, ndl);
+    float3 surf = pow(ground, float3(0.80)) * float3(1.22, 1.20, 1.26);
+    // Les fonds marins de la carte sont trop vifs : la mer redevient profonde.
+    surf = mix(surf, surf * surf * float3(0.75, 0.80, 0.72) + float3(0.004, 0.022, 0.070), smoothstep(0.3, 0.7, m.b));
+    surf *= 1.0 - 0.45 * shade * light;
+    // Le soleil sur la mer : un cœur net et une nappe large.
+    float3 hv = normalize(sun + float3(0.0, 0.0, 1.0));
+    float s = max(dot(v, hv), 0.0);
+    float glint = (pow(s, 220.0) * 0.55 + pow(s, 34.0) * 0.26) * m.b * (1.0 - 0.8 * cloud);
+    float3 body = surf * light * 0.98 + float3(1.0, 0.95, 0.86) * glint * smoothstep(0.0, 0.3, ndl);
+    body = mix(body, float3(0.96, 0.98, 1.0) * (0.10 + 1.0 * light) * smoothstep(-0.14, 0.2, ndl), cloud * 0.88 * smoothstep(-0.14, 0.12, ndl));
+    // Le crépuscule, puis la nuit : les villes s'allument.
+    float dusk = exp(-(ndl - 0.03) * (ndl - 0.03) * 90.0);
+    body += float3(0.85, 0.34, 0.12) * dusk * 0.10 * (0.5 + 0.5 * cloud);
+    float night = 1.0 - smoothstep(-0.12, 0.10, ndl);
+    float3 dark = float3(0.010, 0.022, 0.060) + ground * float3(0.030, 0.050, 0.110) + float3(0.05, 0.08, 0.16) * cloud * 0.5;
+    body += (dark + (float3(1.0, 0.72, 0.36) * m.r * 1.5 + float3(1.0, 0.92, 0.75) * m.r * m.r * 0.9) * (1.0 - 0.6 * cloud)) * night;
+    // L'air vu par la tranche.
+    float f = 1.0 - z;
+    float air = smoothstep(-0.25, 0.6, ndl);
+    body = mix(body, float3(0.28, 0.58, 1.0), pow(f, 2.2) * 0.62 * air);
+    body += float3(0.55, 0.80, 1.0) * pow(f, 7.0) * 0.75 * air + float3(0.05, 0.12, 0.34) * pow(f, 4.0) * 0.6;
+    float edge = smoothstep(1.0, 1.0 - 1.8 * px, r);
     col = mix(col, body, edge);
     a = mix(a, 1.0, edge);
   }
-  return half4(half3(clamp(col, 0.0, 1.0)) , a);
+  return half4(half3(clamp(col, 0.0, 1.0)), max(a, clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0)));
 }`;
 const globeEffect = Skia.RuntimeEffect.Make(GLOBE);
-const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-const COLORS = { air: hex(aurora.glacier), warm: hex(aurora.dawn), blue: hex('#0B45E6'), deep: hex('#050B24') };
+const SMOOTH = { filter: FilterMode.Linear, mipmap: MipmapMode.None } as const;
 
 export type Place = { lon: number; lat: number };
 /** Les villes du parcours : départs du Maghreb, arrivées en France. */
@@ -111,21 +125,28 @@ function greatCircle(a: Place, b: Place) {
 }
 
 export type Route = { from: Place; to: Place };
-export type GlobeView = { lon: SharedValue<number>; lat: SharedValue<number>; zoom: SharedValue<number>; draw: SharedValue<number> };
+export type GlobeView = { lon: SharedValue<number>; lat: SharedValue<number>; zoom: SharedValue<number>; draw: SharedValue<number>; /** Où est le soleil, en degrés : 0 = derrière nous (plein jour), 60 = à droite, 150 = il fait nuit. */ sun: SharedValue<number> };
 
 /** Position du globe (degrés), zoom (1 = rayon donné) et part des trajets déjà tracée (0 → 1). */
-export function useGlobeView(start: { lon: number; lat: number; zoom?: number; draw?: number }): GlobeView {
-  return { lon: useSharedValue(start.lon), lat: useSharedValue(start.lat), zoom: useSharedValue(start.zoom ?? 1), draw: useSharedValue(start.draw ?? 1) };
+export function useGlobeView(start: { lon: number; lat: number; zoom?: number; draw?: number; sun?: number }): GlobeView {
+  return { lon: useSharedValue(start.lon), lat: useSharedValue(start.lat), zoom: useSharedValue(start.zoom ?? 1), draw: useSharedValue(start.draw ?? 1), sun: useSharedValue(start.sun ?? 58) };
 }
 
 type Props = { width: number; height: number; radius: number; cy?: number; view: GlobeView; routes?: Route[]; interactive?: boolean; /** Degrés par seconde au repos. */ drift?: number; /** Vue vers laquelle le globe revient après un geste (le trajet n'est jamais perdu). */ home?: Place };
 
 export function Globe({ width, height, radius, cy = height / 2, view, routes = [], interactive = true, drift = 0, home }: Props) {
-  const image = useImage(require('@/assets/aurora/land.png'));
+  const day = useImage(require('@/assets/aurora/earth-day.webp'));
+  const maps = useImage(require('@/assets/aurora/earth-maps.webp'));
   const reduce = useReducedMotion();
   const focused = useIsFocused();
   const held = useSharedValue(false);
-  const { lon, lat, zoom, draw } = view;
+  const { lon, lat, zoom, draw, sun } = view;
+  // Les images arrivent après l'écran : la Terre se lève, elle n'apparaît pas d'un coup.
+  const ready = !!day && !!maps;
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    if (ready) shown.set(withTiming(1, { duration: reduce ? 0 : motion.slow, easing: EASE_OUT }));
+  }, [ready, reduce, shown]);
 
   const frame = useFrameCallback((f) => {
     if (!held.get()) lon.set(lon.get() + (drift * Math.min(50, f.timeSincePreviousFrame ?? 16)) / 1000);
@@ -168,35 +189,33 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
     })
     .onFinalize(() => held.set(false));
 
-  const uniforms = useDerivedValue(() => ({
-    res: [width, height],
-    center: [width / 2, cy],
-    R: radius * zoom.get(),
-    lon: lon.get() * RAD,
-    lat: lat.get() * RAD,
-    ...COLORS,
-  }));
+  const uniforms = useDerivedValue(() => {
+    const s = sun.get() * RAD;
+    const up = 0.34;
+    const flat = Math.sqrt(1 - up * up);
+    return {
+      center: [width / 2, cy],
+      R: radius * zoom.get(),
+      lon: lon.get() * RAD,
+      lat: lat.get() * RAD,
+      // Les nuages glissent un peu plus vite que le sol : on sent leur hauteur.
+      drift: (lon.get() - 3) * RAD * 0.02,
+      sun: [Math.sin(s) * flat, up, Math.cos(s) * flat],
+    };
+  });
 
   const arcs = routes.map((r) => greatCircle(r.from, r.to));
-  // Le trajet, projeté et coupé là où il passe derrière la Terre.
-  const project = (p: number[]) => {
-    'worklet';
-    const a = lon.get() * RAD;
-    const b = lat.get() * RAD;
-    const x = p[0] * Math.cos(a) - p[2] * Math.sin(a);
-    const z0 = p[0] * Math.sin(a) + p[2] * Math.cos(a);
-    const y = p[1] * Math.cos(b) - z0 * Math.sin(b);
-    const z = p[1] * Math.sin(b) + z0 * Math.cos(b);
-    const R = radius * zoom.get();
-    return { x: width / 2 + x * R, y: cy - y * R, on: z > 0 || x * x + y * y > 1 };
-  };
+  // Lu directement ici par chaque dessin : Reanimated ne voit pas une valeur lue seulement dans une fonction appelée,
+  // et les trajets resteraient figés pendant que la Terre tourne.
+  const cam = useDerivedValue(() => ({ a: lon.get() * RAD, b: lat.get() * RAD, R: radius * zoom.get(), x: width / 2, y: cy }));
   const trail = useDerivedValue<SkPath>(() => {
     const b = Skia.PathBuilder.Make();
+    const view3d = cam.get();
     for (const arc of arcs) {
       let pen = false;
       const end = Math.max(0, Math.min(1, draw.get())) * STEPS;
       for (let i = 0; i <= Math.floor(end); i++) {
-        const q = project(arc[i]);
+        const q = project(arc[i], view3d);
         if (q.on) {
           if (pen) b.lineTo(q.x, q.y);
           else b.moveTo(q.x, q.y);
@@ -208,7 +227,7 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
         const u = arc[k];
         const v = arc[k + 1];
         const f = end - k;
-        const q = project([u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, u[2] + (v[2] - u[2]) * f]);
+        const q = project([u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, u[2] + (v[2] - u[2]) * f], view3d);
         if (q.on) b.lineTo(q.x, q.y);
       }
     }
@@ -220,21 +239,24 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
     <GestureDetector gesture={pan}>
       <View style={{ width, height }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Canvas style={{ width, height }}>
-          {image ? (
-            <Fill>
+          {ready ? (
+            <Fill opacity={shown}>
               <Shader source={globeEffect} uniforms={uniforms}>
-                <ImageShader image={image} fit="none" tx="repeat" ty="clamp" />
+                <ImageShader image={day} fit="none" tx="repeat" ty="clamp" sampling={SMOOTH} />
+                <ImageShader image={maps} fit="none" tx="repeat" ty="clamp" sampling={SMOOTH} />
               </Shader>
             </Fill>
           ) : null}
           <Group>
-            <Path path={trail} style="stroke" strokeWidth={7} strokeCap="round" strokeJoin="round" color="rgba(255,180,138,0.22)" />
-            <Path path={trail} style="stroke" strokeWidth={2.2} strokeCap="round" strokeJoin="round" color="#FFE3D2" />
+            <Path path={trail} style="stroke" strokeWidth={6} strokeCap="round" strokeJoin="round" color="#3D8BFF" opacity={0.75}>
+              <BlurMask blur={7} style="normal" />
+            </Path>
+            <Path path={trail} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" color="#CFE6FF" />
           </Group>
           {routes.map((r, i) => (
             <Group key={i}>
-              <Stop p={unit(r.from)} project={project} color="#DDF1FF" />
-              <Stop p={unit(r.to)} project={project} color="#FFB48A" big />
+              <Stop p={unit(r.from)} cam={cam} color="#DDF1FF" />
+              <Stop p={unit(r.to)} cam={cam} color="#FFD9BF" big />
             </Group>
           ))}
         </Canvas>
@@ -243,12 +265,23 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
   );
 }
 
-function Stop({ p, project, color, big }: { p: number[]; project: (p: number[]) => { x: number; y: number; on: boolean }; color: string; big?: boolean }) {
+type Camera = { a: number; b: number; R: number; x: number; y: number };
+/** Un point de la sphère vu à l'écran ; `on` : faux quand il passe derrière la Terre. */
+function project(p: number[], v: Camera) {
+  'worklet';
+  const x = p[0] * Math.cos(v.a) - p[2] * Math.sin(v.a);
+  const z0 = p[0] * Math.sin(v.a) + p[2] * Math.cos(v.a);
+  const y = p[1] * Math.cos(v.b) - z0 * Math.sin(v.b);
+  const z = p[1] * Math.sin(v.b) + z0 * Math.cos(v.b);
+  return { x: v.x + x * v.R, y: v.y - y * v.R, on: z > 0 || x * x + y * y > 1 };
+}
+
+function Stop({ p, cam, color, big }: { p: number[]; cam: SharedValue<Camera>; color: string; big?: boolean }) {
   const c = useDerivedValue(() => {
-    const q = project(p);
+    const q = project(p, cam.get());
     return vec(q.x, q.y);
   });
-  const o = useDerivedValue(() => (project(p).on ? 1 : 0));
+  const o = useDerivedValue(() => (project(p, cam.get()).on ? 1 : 0));
   return (
     <Group opacity={o}>
       <Circle c={c} r={big ? 9 : 6.5} color={color} opacity={0.24} />

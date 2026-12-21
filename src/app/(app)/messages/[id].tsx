@@ -22,6 +22,7 @@ import { nameOf } from '@/features/messages/components/ConversationRow';
 import { Bubble, Composer, DaySeparator, TrustNote, TypingBubble } from '@/features/messages/components/Thread';
 import { isSameDay } from '@/lib/date';
 import { threadKey, useConversation, useDeleteMessage, useEditMessage, useSendMessage, useThread } from '@/features/messages/hooks';
+import { RepliesSheet } from '@/features/mentors/notebook/RepliesSheet';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
@@ -55,6 +56,8 @@ export default function Thread() {
   const [menu, setMenu] = useState<{ m: Message; content: OwnContent } | null>(null);
   const [safety, setSafety] = useState(false);
   const [attaching, setAttaching] = useState(false);
+  const [replies, setReplies] = useState(false);
+  const [draft, setDraft] = useState<{ id: number; text: string }>();
   // Choix en attente : iOS ignore un écran système ouvert pendant que la feuille se ferme.
   const pendingAttach = useRef<AttachSource | null>(null);
   const list = useRef<FlatList<Message>>(null);
@@ -194,7 +197,7 @@ export default function Thread() {
       </Text>
     </View>
   ) : (
-    <Composer onSend={(body) => post(body)} onTyping={thread.notifyTyping} onAttach={() => setAttaching(true)} disabled={!c} />
+    <Composer onSend={(body) => post(body)} onTyping={thread.notifyTyping} onAttach={() => setAttaching(true)} onReplies={c?.asRole === 'mentor' ? () => setReplies(true) : undefined} draft={draft} disabled={!c} />
   );
 
   return (
@@ -244,6 +247,17 @@ export default function Thread() {
           });
         }}
       />
+      {c?.asRole === 'mentor' ? (
+        <RepliesSheet
+          visible={replies}
+          onClose={() => setReplies(false)}
+          name={first}
+          onPick={(text) => {
+            setDraft((d) => ({ id: (d?.id ?? 0) + 1, text }));
+            setReplies(false);
+          }}
+        />
+      ) : null}
       <BottomSheet visible={attaching} onClose={() => setAttaching(false)} onClosed={onAttachSheetClosed}>
         <View style={{ gap: 14 }}>
           <Text variant="h2">{t('messages.attachTitle', { name: first || t('messages.yourMentor') })}</Text>

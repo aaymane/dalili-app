@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowUp, FileText, Lock, Paperclip, RotateCcw } from 'lucide-react-native';
+import { ArrowUp, FileText, Lock, Paperclip, RotateCcw, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -215,6 +215,8 @@ export function Composer({
   onSend,
   onTyping,
   onAttach,
+  onReplies,
+  draft,
   disabled,
   placeholder,
   label,
@@ -223,6 +225,10 @@ export function Composer({
   onTyping?: () => void;
   /** Le trombone : joindre une photo ou un PDF (messagerie seulement, pas les commentaires). */
   onAttach?: () => void;
+  /** L'éclair : tes réponses prêtes (mentor). */
+  onReplies?: () => void;
+  /** Un texte à poser dans le champ ; un nouvel `id` le pose à nouveau. */
+  draft?: { id: number; text: string };
   disabled?: boolean;
   placeholder?: string;
   label?: string;
@@ -232,6 +238,11 @@ export function Composer({
   const styles = useStyles();
   const theme = useRoleTheme();
   const [text, setText] = useState('');
+  const [seen, setSeen] = useState(draft?.id);
+  if (draft && draft.id !== seen) {
+    setSeen(draft.id);
+    setText(text.trim() ? `${text.trimEnd()}\n${draft.text}` : draft.text);
+  }
   const ready = !disabled && text.trim().length > 0;
   const send = () => {
     if (!ready) return;
@@ -243,6 +254,11 @@ export function Composer({
       {onAttach ? (
         <PressableScale onPress={onAttach} disabled={disabled} haptic="select" style={styles.attach} accessibilityLabel={t('messages.attachA11y')}>
           <Paperclip size={20} color={c.subtle} />
+        </PressableScale>
+      ) : null}
+      {onReplies ? (
+        <PressableScale onPress={onReplies} disabled={disabled} haptic="select" style={[styles.attach, { marginStart: -8 }]} accessibilityLabel={t('mentorDesk.replies.title')}>
+          <Zap size={20} color={c.subtle} />
         </PressableScale>
       ) : null}
       <TextInput

@@ -18,6 +18,8 @@ type Props = {
   children: ReactNode;
   /** Couleurs du ciel (haut, milieu, bas) : l'horizon Aurora se lève dedans. */
   top?: readonly string[];
+  /** Un décor à la place du ciel (fixe, derrière l'en-tête et le contenu). */
+  backdrop?: ReactNode;
   scroll?: boolean;
   header?: ReactNode;
   footer?: ReactNode;
@@ -32,7 +34,7 @@ type Props = {
 };
 
 /** Gabarit d'écran : dégradé haut, safe-area, scroll (tirer pour actualiser), footer collant. */
-export function Screen({ children, top, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true }: Props) {
+export function Screen({ children, top, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -75,6 +77,7 @@ export function Screen({ children, top, scroll = true, header, footer, padded = 
   // L'en-tête lit aussi le défilement (liseré qui apparaît) : le contexte enveloppe tout l'écran.
   const body = (
     <ScrollContext value={scroll ? scrollY : null}>
+      {backdrop}
       {top ? <Horizon top={top} base={bg ?? c.bg} /> : null}
       <View style={{ flex: 1, paddingTop: insets.top }}>
         {header}

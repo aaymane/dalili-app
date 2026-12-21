@@ -31,6 +31,8 @@ export type MentorRequest = {
   /** La photo de l'étudiant (chemin dans `avatars`, lien temporaire), s'il en a mis une. */
   studentAvatarPath?: string | null;
   studentAvatarUrl?: string | null;
+  /** Clé opaque et stable de l'étudiant pour ce mentor (carnet). Absente en démo. */
+  studentKey?: string;
 };
 
 /**
@@ -262,8 +264,10 @@ export async function fetchMentorRequests(): Promise<MentorRequest[]> {
       return { id: r.id, startsAt: r.when, topic: r.topic, status, student: `${first} ${last?.charAt(0) ?? ''}.`, city: r.origin, country: null };
     });
   }
-  const { data, error } = await supabase.rpc('mentor_requests');
+  // Les clés ne servent qu'au carnet : sans elles (migration pas encore appliquée), il se rabat sur le nom.
+  const [{ data, error }, keys] = await Promise.all([supabase.rpc('mentor_requests'), supabase.rpc('mentor_student_keys')]);
   if (error) throw error;
+  const keyOfBooking = new Map<string, string>(((keys.data ?? []) as Record<string, any>[]).map((k) => [k.booking_id, k.student_key]));
   const urls = await avatarUrls((data ?? []).map((r: Record<string, any>) => r.student_avatar));
   return (data ?? []).map((r: Record<string, any>) => ({
     id: r.id,
@@ -275,6 +279,7 @@ export async function fetchMentorRequests(): Promise<MentorRequest[]> {
     country: r.student_country,
     studentAvatarPath: r.student_avatar ?? null,
     studentAvatarUrl: r.student_avatar ? (urls[r.student_avatar] ?? null) : null,
+    studentKey: keyOfBooking.get(r.id),
   }));
 }
 

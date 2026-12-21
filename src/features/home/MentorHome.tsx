@@ -1,130 +1,113 @@
 import { router } from 'expo-router';
 import { ShieldCheck, WifiOff } from 'lucide-react-native';
-import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
 import { Reveal } from '@/components/motion/Reveal';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Text } from '@/components/ui/Text';
-import type { MentorRequest } from '@/features/mentors/api';
 import { splitMentorAgenda } from '@/features/mentors/appointments';
-import { RequestCard } from '@/features/mentors/components/RequestCard';
 import { useMentorRequests, useMentorSlots, useMyMentor } from '@/features/mentors/hooks';
-import { SafetySheet } from '@/features/safety/components/SafetySheet';
+import { useNotebookSync } from '@/features/mentors/notebook/store';
+import { displayName, useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { enter, leave, reflow } from '@/theme/motion';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { enter, reflow } from '@/theme/motion';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
-import { ArrivalsBoard } from './mentor/ArrivalsBoard';
-import { MentorStatement } from './mentor/MentorStatement';
+import { AvailabilityToggle } from './mentor/AvailabilityToggle';
+import { RepliesRow, StudentsRow, TodoCard } from './mentor/Desk';
+import { MentorNight } from './mentor/MentorNight';
+import { PeopleStage } from './mentor/PeopleStage';
 import { Showcase } from './mentor/Showcase';
 import { ThanksCarousel } from './mentor/ThanksCarousel';
+import { WeekPlan } from './mentor/WeekPlan';
 
-/** L'accueil montre les 3 demandes les plus proches ; l'agenda les montre toutes. */
-const HOME_REQUESTS = 3;
-
-/** Chiffres réels, tirés des demandes. */
-function impactOf(requests: MentorRequest[]) {
-  const month = new Date().toISOString().slice(0, 7);
-  const accepted = requests.filter((r) => r.status === 'confirmed' || r.status === 'done');
-  return {
-    acceptedThisMonth: accepted.filter((r) => r.startsAt.slice(0, 7) === month).length,
-    calls: accepted.filter((r) => r.status === 'done' || new Date(r.startsAt).getTime() < Date.now()).length,
-  };
-}
-
+/** L'accueil du mentor : les gens d'abord (la nuit), puis tout ce qui aide à s'organiser (la feuille). */
 export function MentorHome() {
-  const { gradients, tones } = useTheme();
-  const styles = useStyles();
+  const { tones } = useTheme();
   const t = useT();
+  const styles = useStyles();
+  useNotebookSync();
   const mine = useMyMentor();
   const requests = useMentorRequests();
-  const [reported, setReported] = useState<MentorRequest | null>(null);
-  const [reporting, setReporting] = useState(false);
   const mentor = mine.data;
-  const slots = useMentorSlots(mentor?.id).data ?? [];
-  const agenda = splitMentorAgenda(requests.data ?? []);
-  const impact = impactOf(requests.data ?? []);
-  const next = agenda.upcoming[0];
-  const pending = agenda.toHandle;
-  const report = (r: MentorRequest) => {
-    setReported(r);
-    setReporting(true);
-  };
+  const slots = useMentorSlots(mentor?.id).data;
+  const name = useProfile((s) => displayName(s.profile));
+  const list = requests.data ?? [];
+  const agenda = splitMentorAgenda(list);
   const reviews = mentor?.reviews ?? [];
+  const hour = new Date().getHours();
+  const evening = hour >= 18 || hour < 5;
 
   return (
-    <Screen top={gradients.roleTop.mentor} tabBar padded={false} header={<AppHeader />}>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 22 }}>
-        {mine.isError && !mentor ? (
+    <Screen
+      backdrop={<MentorNight />}
+      tabBar
+      padded={false}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader />
+        </SchemeContext>
+      }>
+      <View style={styles.hero}>
+        <Animated.View entering={enter(0)} style={styles.hello}>
+          <Text variant="h2" color="#fff" style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">
+            {t(evening ? 'mentorHome.helloEvening' : 'mentorHome.hello', { name })}
+          </Text>
+          {mentor ? <AvailabilityToggle mentor={mentor} /> : null}
+        </Animated.View>
+        {mentor ? <PeopleStage mentor={mentor} pending={agenda.toHandle} upcoming={agenda.upcoming} slots={slots?.length} /> : <View style={{ height: 340 }} />}
+      </View>
+
+      <ArcSheet style={styles.sheet}>
+        {(mine.isError && !mentor) || (requests.isError && !requests.data) ? (
           <Animated.View entering={enter(0)}>
-            <OfflineCard onRetry={() => void mine.refetch()} />
+            <OfflineCard onRetry={() => void Promise.all([mine.refetch(), requests.refetch()])} />
           </Animated.View>
-        ) : !mentor ? (
-          <Skeleton height={360} radius={radius.xxl} label={t('mentorHome.loadingA11y')} />
+        ) : null}
+        {!mentor ? (
+          mine.isError ? null : <Skeleton height={300} radius={radius.xxl} label={t('mentorHome.loadingA11y')} />
         ) : (
           <>
-            <MentorStatement next={next} pending={pending} open={mentor.availableThisWeek} />
-
-            <Animated.View entering={enter(1)} layout={reflow}>
-              <ArrivalsBoard mentor={mentor} next={next} pending={pending} helped={impact.acceptedThisMonth} calls={impact.calls} slots={slots.length} />
-            </Animated.View>
-
             {!mentor.charterOk ? (
               <Animated.View entering={enter(2)} layout={reflow}>
                 <CharterCard />
               </Animated.View>
             ) : null}
-
-            {/* Les demandes n'ont leur section que s'il y en a : « tout est à jour » est déjà dit par le tableau. */}
-            {requests.isError && !requests.data ? (
-              <Animated.View entering={enter(3)}>
-                <OfflineCard onRetry={() => void requests.refetch()} />
-              </Animated.View>
-            ) : pending.length ? (
-              <Animated.View entering={enter(3)} exiting={leave} layout={reflow}>
-                <SectionHeader
-                  title={t('mentorHome.requests')}
-                  subtitle={t('mentorHome.pending', { count: pending.length })}
-                  action={pending.length > HOME_REQUESTS ? t('mentorHome.seeAll', { count: pending.length }) : undefined}
-                  onAction={() => router.navigate('/(app)/(tabs)/agenda')}
-                  accent={tones.green.ink}
-                />
-                <Animated.View layout={reflow} style={styles.surface}>
-                  {pending.slice(0, HOME_REQUESTS).map((r, i) => (
-                    <Animated.View key={r.id} entering={enter(4 + i)} exiting={leave} layout={reflow}>
-                      <RequestCard r={r} first={i === 0} onReport={report} />
-                    </Animated.View>
-                  ))}
-                </Animated.View>
-              </Animated.View>
-            ) : null}
-
+            <Animated.View entering={enter(3)} layout={reflow}>
+              <SectionHeader title={t('mentorDesk.week')} />
+              <WeekPlan requests={list} slots={slots ?? []} />
+            </Animated.View>
+            <Animated.View entering={enter(4)} layout={reflow}>
+              <SectionHeader title={t('mentorDesk.todo')} />
+              <TodoCard requests={list} slots={slots?.length} open={mentor.availableThisWeek} />
+            </Animated.View>
             <Reveal>
-              <SectionHeader
-                title={t('mentorHome.thanks.title')}
-                subtitle={reviews.length ? t('mentorHome.thanks.sub', { count: reviews.length }) : undefined}
-                accent={tones.green.ink}
-              />
+              <SectionHeader title={t('mentorDesk.students')} subtitle={t('mentorDesk.studentsSub')} />
+              <StudentsRow requests={list} />
+            </Reveal>
+            <Reveal>
+              <RepliesRow />
+            </Reveal>
+            <Reveal>
+              <SectionHeader title={t('mentorHome.thanks.title')} subtitle={reviews.length ? t('mentorHome.thanks.sub', { count: reviews.length }) : undefined} accent={tones.green.ink} />
               <ThanksCarousel reviews={reviews} />
             </Reveal>
-
             <Reveal>
               <SectionHeader title={t('mentorHome.showcase.title')} subtitle={t('mentorHome.sheetSub')} accent={tones.green.ink} />
-              <Showcase mentor={mentor} slots={slots.length} />
+              <Showcase mentor={mentor} slots={slots?.length ?? 0} />
             </Reveal>
           </>
         )}
-      </View>
-      <SafetySheet visible={reporting} onClose={() => setReporting(false)} target={reported ? { bookingId: reported.id } : null} name={reported?.student ?? t('mentorHome.thisStudent')} />
+      </ArcSheet>
     </Screen>
   );
 }
@@ -168,6 +151,9 @@ function OfflineCard({ onRetry }: { onRetry: () => void }) {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
+  hero: { gap: 16, paddingBottom: 14 },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 },
+  sheet: { paddingHorizontal: 20, paddingTop: 4, gap: 28 },
   surface: { borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden', ...shadow.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   charter: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderWidth: 1.5, borderColor: c.mentor },

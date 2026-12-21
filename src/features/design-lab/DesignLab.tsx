@@ -86,7 +86,7 @@ export function DesignLab() {
 
           <Section title="Globe" note="Se tourne au doigt, avec son inertie.">
             <View style={styles.night}>
-              <Globe width={width - 40} height={300} radius={210} cy={250} view={view} routes={[{ from: PLACES.Alger, to: PLACES.Lyon }, { from: PLACES.Casablanca, to: PLACES.Paris }, { from: PLACES.Tunis, to: PLACES.Marseille }]} />
+              <Globe drift={14} width={width - 40} height={300} radius={210} cy={250} view={view} routes={[{ from: PLACES.Alger, to: PLACES.Lyon }, { from: PLACES.Casablanca, to: PLACES.Paris }, { from: PLACES.Tunis, to: PLACES.Marseille }]} />
             </View>
           </Section>
 

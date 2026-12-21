@@ -52,3 +52,19 @@ Sources : `design/aurora/blend/crystal_logo.blend` et `design/aurora/scripts/`.
 `LOG=<journal Metro> scripts/relance.sh`, puis `scripts/captures.sh <dossier> nom=lien` et `scripts/film.sh sortie.mp4 8`.
 Écrire les captures hors du projet : sinon Metro recharge l'app en boucle.
 Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
+
+## Vague 2 (22/12/2026) : la vraie Terre, l'IA, l'espace mentor
+
+- **La Terre** (`components/brand/Globe.tsx`) : images de la NASA (service GIBS, domaine public) : Blue Marble pour le
+  jour, Black Marble pour les villes la nuit, nuages du satellite NOAA-20 du 22/09/2026. `view.sun` place le soleil : sur
+  l'accueil de connexion, il fait nuit puis le jour se lève pendant que les trajets se tracent. Textures refaites avec
+  `design/aurora/scripts/terre.cjs`. Piège : Reanimated ne voit pas une valeur partagée lue dans une fonction appelée ;
+  la caméra passe donc par `cam`, sinon les trajets restent figés pendant la rotation.
+- **Dalili IA** : toujours nuit (`SchemeContext`, barre d'onglets comprise). L'orbe a un regard qui dit son état réel ;
+  l'onde ne bouge que pendant une réponse (`AiSky`).
+- **Relief** : `tactile` (tokens), `Knob`, `RingPortrait`, `ArcSheet`. Un bouton en relief = une action, jamais un décor.
+- **Espace mentor** : les personnes d'abord (`PeopleStage`), puis la semaine, les choses à faire, les étudiants et les
+  réponses prêtes. Le tableau des arrivées a disparu de l'accueil mentor.
+- **Carnet** (`features/mentors/notebook`) : notes privées, tâches, réponses. Sur le téléphone d'abord, puis copie dans
+  `mentor_notebook` (migration `20261222100000_carnet_mentor.sql`, lue par le mentor seul). À appliquer AVANT la mise à
+  jour : sans elle, le carnet marche mais reste sur le téléphone.

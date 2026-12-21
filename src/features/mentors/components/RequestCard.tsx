@@ -15,14 +15,12 @@ import { daysFromToday, formatDayMonth, formatTime, relativeDays } from '@/lib/d
 import { haptics } from '@/lib/haptics';
 import { pop } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { fonts, palette, radius } from '@/theme/tokens';
+import { fonts, radius } from '@/theme/tokens';
 
 import type { MentorRequest } from '../api';
 import { appointmentState } from '../appointments';
 import { useAnswerRequest } from '../hooks';
-
-const AVATAR_TONES = [palette.electricLight, palette.aiIndigo, palette.mentor, palette.host];
-const avatarTone = (name: string) => AVATAR_TONES[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_TONES.length];
+import { avatarTone } from '../tone';
 
 /** Le temps de voir le tampon se poser avant que la demande quitte la liste des « à traiter ». */
 const STAMP_MS = 750;
@@ -71,7 +69,7 @@ export function RequestCard({ r, first, onReport }: { r: MentorRequest; first?: 
   const name = r.student ?? t('mentorHome.aStudent');
   const nameA11y = r.student ?? t('mentorHome.thisStudent');
   // Bouton plein : vert foncé, texte de la couleur du fond (contraste AA en clair comme en sombre).
-  const solid = { backgroundColor: tones.green.ink };
+  const solid = { backgroundColor: tones.green.ink, boxShadow: 'inset 0px 2px 2px rgba(200,255,240,0.45), inset 0px -3px 4px rgba(0,40,32,0.25), 0px 6px 14px rgba(15,122,85,0.28)' };
 
   const send = (ok: boolean) =>
     answer.mutate(
@@ -199,7 +197,7 @@ const useStyles = makeStyles(({ c }) => ({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingStart: 58 },
   btn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill },
-  ghost: { paddingHorizontal: 12 },
+  ghost: { paddingHorizontal: 14, backgroundColor: c.fill, boxShadow: 'inset 0px 2px 2px rgba(255,255,255,0.35), inset 0px -2px 4px rgba(20,38,110,0.10)' },
   soft: { backgroundColor: c.mentorSoft },
   confirmed: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   pill: { marginTop: 2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: c.fill },

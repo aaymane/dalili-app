@@ -1442,6 +1442,20 @@ select tests.must_count('publication effacée : le signalement garde la copie du
   $q$select * from public.mentorat_reports where post_id is null and content_excerpt = 'Message choquant'$q$, 1);
 rollback;
 
+-- ───────────── carnet du mentor ─────────────
+begin;
+insert into public.mentors (id, user_id, first_name, last_name, city, is_active) values
+  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000b', 'Salma', 'B', 'Lyon', true) on conflict do nothing;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+insert into public.mentor_notebook (data) values ('{"notes":{"k":"privé"}}');
+select tests.must_count('B, mentor, relit son carnet', $q$select * from public.mentor_notebook where data->'notes'->>'k' = 'privé'$q$, 1);
+select tests.must_fail('un carnet trop lourd est refusé', $q$update public.mentor_notebook set data = jsonb_build_object('x', repeat('a', 200001))$q$);
+select tests.must_fail('B écrit le carnet de A', $q$insert into public.mentor_notebook (user_id, data) values ('00000000-0000-0000-0000-00000000000a', '{}')$q$);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select tests.must_count('A ne lit pas le carnet de B', 'select * from public.mentor_notebook', 0);
+rollback;
+
 -- ───────────── serveur du site (clé service) ─────────────
 begin;
 set local role service_role;

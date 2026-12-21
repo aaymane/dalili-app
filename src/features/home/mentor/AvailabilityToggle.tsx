@@ -18,7 +18,7 @@ const TRAVEL = TRACK_W - KNOB - 6;
 const SNAP = { duration: 320, dampingRatio: 0.85, overshootClamping: true } as const;
 
 /**
- * « Ta porte », en petit, dans le coin du tableau des arrivées : « Ouvert » (les étudiants de ta ville peuvent te
+ * « Ta porte », en petit, en haut de l’accueil mentor : « Ouvert » (les étudiants de ta ville peuvent te
  * proposer un appel) ou « En pause ». Un toucher bascule : le bouton glisse, la pastille change de couleur, retour
  * haptique ; si la base refuse, il revient et le dit.
  */
