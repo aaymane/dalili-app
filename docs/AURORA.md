@@ -68,3 +68,15 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
 - **Carnet** (`features/mentors/notebook`) : notes privées, tâches, réponses. Sur le téléphone d'abord, puis copie dans
   `mentor_notebook` (migration `20261222100000_carnet_mentor.sql`, lue par le mentor seul). À appliquer AVANT la mise à
   jour : sans elle, le carnet marche mais reste sur le téléphone.
+
+## Vague 3 (22/12/2026) : nouvelle identité et accueil étudiant
+
+- **Nouvelle charte** (choix du porteur du projet) : Manrope (titres) et Geist (texte) remplacent Montserrat et Open
+  Sans ; bleu `#245BFF`, nuit `#080F20`, brume `#F4F6FA`, glacier `#A8C7FF`. Tout est dans `src/theme/tokens.ts`.
+  Le symbole du logo, l'icône de l'app et l'écran de lancement gardent l'ancien bleu (ils demandent un nouveau build).
+- **Accueil étudiant** (`features/home/student/StudentSky.tsx`) : la vraie Terre se lève derrière la feuille courbe, avec
+  le trajet de l'étudiant. Elle s'éclaire quand le parcours avance et tourne un peu au défilement. Aucune boucle au repos.
+- **Verre électrique** (`Glass`, matière `electric`) : la prochaine action, une seule par écran. Une couleur pleine est
+  posée sous le verre peint : le texte blanc se lit même avant la première image.
+- **Piège** : `dev-profil` doit OUBLIER la fiche mentor (`resetQueries`), sinon `useMentorRoleSync` navigue pendant
+  l'ouverture de l'écran et iOS plante (« pushing the same view controller instance more than once »).

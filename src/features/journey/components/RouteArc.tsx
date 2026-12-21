@@ -113,7 +113,7 @@ export function RouteArc({ progress }: { progress: number }) {
           <Defs>
             <LinearGradient id="route" x1="0" y1="0" x2="1" y2="0">
               <Stop offset="0" stopColor="#7FA6FF" />
-              <Stop offset="1" stopColor="#3D78FF" />
+              <Stop offset="1" stopColor="#5C86FF" />
             </LinearGradient>
           </Defs>
           <Path d={d} stroke="rgba(255,255,255,0.28)" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" fill="none" />
@@ -135,5 +135,5 @@ export function RouteArc({ progress }: { progress: number }) {
 const styles = StyleSheet.create({
   box: { height: H, marginTop: 4 },
   plane: { position: 'absolute', left: 0, top: 0, width: PLANE, height: PLANE },
-  planeGlow: { position: 'absolute', left: 4, top: 4, width: PLANE - 8, height: PLANE - 8, borderRadius: PLANE, backgroundColor: 'rgba(61,120,255,0.55)', shadowColor: '#3D78FF', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
+  planeGlow: { position: 'absolute', left: 4, top: 4, width: PLANE - 8, height: PLANE - 8, borderRadius: PLANE, backgroundColor: 'rgba(61,120,255,0.55)', shadowColor: '#5C86FF', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
 });

@@ -27,7 +27,7 @@ const SHAPES = {
 export type AuroraIconName = keyof typeof SHAPES;
 
 /** `active` : forme pleine, détails découpés dans la couleur `cut`. */
-export function AuroraIcon({ name, size = 24, color = '#014DF8', fill = 'none', strokeWidth = 1.8, active, cut = '#FFFFFF', style }: { name: AuroraIconName; size?: number; color?: string; fill?: string; strokeWidth?: number; active?: boolean; cut?: string; style?: LucideProps['style'] }) {
+export function AuroraIcon({ name, size = 24, color = '#245BFF', fill = 'none', strokeWidth = 1.8, active, cut = '#FFFFFF', style }: { name: AuroraIconName; size?: number; color?: string; fill?: string; strokeWidth?: number; active?: boolean; cut?: string; style?: LucideProps['style'] }) {
   const { body, detail } = SHAPES[name];
   // Le détail de ces trois icônes vit HORS de la forme : il garde la couleur du trait.
   const outside = name === 'Profile' || name === 'Bell' || name === 'Journey' || name === 'Community';

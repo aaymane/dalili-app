@@ -25,10 +25,12 @@ export function Knob({ icon: Icon, tone = 'pearl', size = 60, onPress, disabled,
   return (
     <PressableScale onPress={onPress} disabled={disabled} haptic="press" scaleTo={0.9} style={styles.wrap} accessibilityLabel={accessibilityLabel}>
       <View style={{ width: size, height: size, borderRadius: size / 2, boxShadow: '0px 10px 20px rgba(3,10,40,0.38), 0px 2px 4px rgba(3,10,40,0.30)' }}>
-        <LinearGradient colors={m.face} style={[styles.face, { borderRadius: size / 2 }]}>
+        {/* La découpe est faite par le parent : le dégradé natif oublie parfois son arrondi au premier affichage. */}
+        <View style={[styles.face, { borderRadius: size / 2, overflow: 'hidden' }]}>
+          <LinearGradient colors={m.face} style={StyleSheet.absoluteFill} />
           <View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, boxShadow: 'inset 0px 2px 2px rgba(255,255,255,0.75), inset 0px -4px 6px rgba(10,24,80,0.20)' }]} />
           <Icon size={Math.round(size * 0.42)} color={m.ink} strokeWidth={2.5} />
-        </LinearGradient>
+        </View>
       </View>
       {label ? (
         <Text variant="caption" color={labelColor} align="center" numberOfLines={1}>

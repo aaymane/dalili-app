@@ -46,6 +46,6 @@ export const labFonts = {
   handBold: 'Caveat_700Bold',
   /** Police du système : undefined laisse iOS et Android choisir (SF Pro, Roboto). */
   system: Platform.select({ ios: 'System', default: undefined }),
-  body: 'OpenSans_400Regular',
-  bodySemi: 'OpenSans_600SemiBold',
+  body: 'Geist_400Regular',
+  bodySemi: 'Geist_500Medium',
 } as const;

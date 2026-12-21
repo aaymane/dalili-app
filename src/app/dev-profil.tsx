@@ -102,7 +102,8 @@ export default function DevProfil() {
     const mentor: Partial<Profile> =
       role === 'mentor' ? { roles: ['mentor'], activeRole: 'mentor', situation: 'in_france', mentorCity: preset.profile.destinationCity ?? null } : {};
     useLocalDb.getState().setMentorApplication(role === 'mentor' ? { documents: ['titre_sejour', 'certificat_scolarite'], sent: true, approved: true } : { documents: [], sent: false, approved: false });
-    void queryClient.invalidateQueries({ queryKey: ['mentor'] });
+    // Oubliée, pas seulement périmée : sinon la fiche du profil précédent rebascule l'app en mentor pendant l'ouverture.
+    void queryClient.resetQueries({ queryKey: ['mentor'] });
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
     useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(nom ? { firstName: nom } : {}) }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();

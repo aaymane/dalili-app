@@ -104,5 +104,5 @@ const useStyles = makeStyles(({ c, scheme }) => ({
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: materials[scheme].frosted, borderWidth: 1, borderColor: materials[scheme].edge, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
   badge: { position: 'absolute', top: 10, right: 11, width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
-  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(1,77,248,0.35)', backgroundColor: scheme === 'dark' ? 'rgba(20,27,49,0.7)' : 'rgba(255,255,255,0.6)' },
+  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(36,91,255,0.35)', backgroundColor: scheme === 'dark' ? 'rgba(20,27,49,0.7)' : 'rgba(255,255,255,0.6)' },
 }));

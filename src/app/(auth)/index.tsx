@@ -18,7 +18,7 @@ import { useT } from '@/i18n';
 import { env } from '@/lib/env';
 import { useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
-import { aurora } from '@/theme/tokens';
+import { fonts, aurora } from '@/theme/tokens';
 
 const MARK = 52;
 /** Google et Apple : seulement quand ils sont branchés dans Supabase (ou en mode démo, où ils ouvrent un compte local). */
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 36, lineHeight: 42, letterSpacing: -0.8 },
   wordmark: {
-    fontFamily: 'Montserrat_900Black',
+    fontFamily: fonts.displayBlack,
     letterSpacing: 2,
     fontSize: 22,
   },

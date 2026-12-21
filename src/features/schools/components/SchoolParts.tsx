@@ -57,7 +57,7 @@ export function SchoolCover({
       ) : school.coverUrl ? (
         <Image source={{ uri: school.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityIgnoresInvertColors />
       ) : (
-        <LinearGradient colors={['#1B2470', '#014DF8', '#0B1233']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}>
+        <LinearGradient colors={['#1B2470', '#245BFF', '#0B1233']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}>
           <View
             style={[
               styles.halo,

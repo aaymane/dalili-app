@@ -87,7 +87,7 @@ const useStyles = makeStyles(({ c, shadow }) => ({
     padding: 24,
     paddingTop: 28,
     borderWidth: 2,
-    borderColor: 'rgba(1,77,248,0.35)',
+    borderColor: 'rgba(36,91,255,0.35)',
     ...shadow.md,
   },
   check: {

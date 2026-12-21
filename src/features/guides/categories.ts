@@ -7,7 +7,7 @@ export type GuideCategory = 'visa' | 'logement' | 'argent' | 'sante' | 'etudes' 
 
 /** `soft` : fond pastel en clair ; `softDark` : la même teinte, sombre (mode sombre). Voir `softOf`. */
 export const categories: Record<GuideCategory, { color: string; soft: string; softDark: string }> = {
-  visa: { color: '#014DF8', soft: '#E6EEFF', softDark: '#15244F' },
+  visa: { color: '#245BFF', soft: '#E6EEFF', softDark: '#15244F' },
   logement: { color: '#EA580C', soft: '#FDEDE3', softDark: '#3A1F12' },
   argent: { color: '#16A34A', soft: '#E5F6EC', softDark: '#0F2C1C' },
   sante: { color: '#E5484D', soft: '#FDE8E8', softDark: '#3A161A' },

@@ -36,7 +36,7 @@ function StrengthBar({ value }: { value: number }) {
   const { c } = useTheme();
   const t = useT();
   const rtl = useIsRTL();
-  const colors = ['#E5484D', '#F59E0B', '#3D78FF', '#16A34A'];
+  const colors = ['#E5484D', '#F59E0B', '#5C86FF', '#16A34A'];
   const labels = t('auth.register.strength').split(',');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>

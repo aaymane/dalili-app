@@ -309,7 +309,7 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   fields: { flexDirection: 'row', gap: 14, marginTop: 'auto' },
   perforation: { width: 0, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.28)', marginVertical: 16 },
   stub: { width: STUB, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 8, gap: 2 },
-  countdown: { fontFamily: 'Montserrat_900Black', fontSize: 28, lineHeight: 34 },
+  countdown: { fontFamily: fonts.displayBlack, fontSize: 28, lineHeight: 34 },
   countdownRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginBottom: 4 },
   countdownRtl: { flexDirection: 'row-reverse' },
   affix: { fontFamily: fonts.displayBlack, fontSize: 20, lineHeight: 26 },

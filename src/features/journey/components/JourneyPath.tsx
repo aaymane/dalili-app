@@ -279,6 +279,6 @@ const useStyles = makeStyles(({ c }) => ({
     width: PLANE - 6,
     height: PLANE - 6,
     borderRadius: PLANE,
-    backgroundColor: 'rgba(1,77,248,0.18)',
+    backgroundColor: 'rgba(36,91,255,0.18)',
   },
 }));

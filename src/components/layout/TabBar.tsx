@@ -213,5 +213,5 @@ const styles = StyleSheet.create({
 const useStyles = makeStyles(({ scheme }) => ({
   // Opaque : la rangée au repos disparaît sous la lentille, seule la rangée colorée s'y voit.
   lensFill: { backgroundColor: scheme === 'dark' ? '#1B2A5C' : '#FFFFFF' },
-  lens: { boxShadow: scheme === 'dark' ? '0px 4px 14px rgba(0,0,0,0.35)' : '0px 4px 14px rgba(1,77,248,0.16)' },
+  lens: { boxShadow: scheme === 'dark' ? '0px 4px 14px rgba(0,0,0,0.35)' : '0px 4px 14px rgba(36,91,255,0.16)' },
 }));

@@ -1,3 +1,4 @@
+import { fonts } from '@/theme/tokens';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -100,7 +101,7 @@ function LabIndex() {
     <ScrollView style={{ flex: 1, direction: 'ltr' }} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: insets.bottom + 30, paddingHorizontal: 20, gap: 14 }}>
       <Animated.View entering={enter(0)}>
         <Text style={{ fontFamily: labFonts.monoBold, fontSize: 11, letterSpacing: 2.4, color: '#7C86A8' }}>DALILI · LABO V2 · DEV</Text>
-        <Text style={{ fontFamily: 'Montserrat_900Black', fontSize: 34, lineHeight: 38, letterSpacing: -1.1, color: '#F5F7FF', marginTop: 10 }}>Trois directions pour l’accueil.</Text>
+        <Text style={{ fontFamily: fonts.displayBlack, fontSize: 34, lineHeight: 38, letterSpacing: -1.1, color: '#F5F7FF', marginTop: 10 }}>Trois directions pour l’accueil.</Text>
         <Text style={{ fontSize: 15, lineHeight: 22, color: '#AAB2CD', marginTop: 10 }}>
           Même situation partout : {persona.firstName}, {persona.fromCity} → {persona.toCity}, arrivée dans {persona.arrivalInDays} jours, visa à préparer, pas encore de logement.
         </Text>

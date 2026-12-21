@@ -1,6 +1,7 @@
 /**
  * DALILI — Design tokens
- * Source de vérité : Charte graphique DALILI + Design System Figma.
+ * Direction « Beyond Borders » (22/12/2026) : Manrope + Geist, bleu #245BFF, nuit #080F20, brume #F4F6FA.
+ * Elle remplace la charte d'origine (Montserrat, Open Sans, #014DF8), à la demande du porteur du projet.
  * Ne jamais écrire une couleur / taille en dur dans un écran : toujours passer par ces tokens.
  */
 
@@ -15,12 +16,12 @@
  */
 export const lightPalette = {
   // Marque
-  navy: '#141D45', // Encre — couleur dominante, textes & structures
-  navyDeep: '#070D2A', // fonds sombres (splash, hero cards)
+  navy: '#0B1533', // Encre — couleur dominante, textes & structures
+  navyDeep: '#080F20', // fonds sombres (splash, hero cards)
   navyInk: '#0F1739',
-  electric: '#014DF8', // Bleu Électrique — unique couleur d'action + rôle Étudiant
-  electricLight: '#3D78FF',
-  electricSoft: '#E3ECFF',
+  electric: '#245BFF', // Bleu Électrique — unique couleur d'action + rôle Étudiant
+  electricLight: '#5C86FF',
+  electricSoft: '#E6EDFF',
 
   // Rôles
   mentor: '#1FB17C',
@@ -49,15 +50,15 @@ export const lightPalette = {
 
   // Neutres
   white: '#FFFFFF',
-  bg: '#F1F5FB',
+  bg: '#F4F6FA',
   surface: '#FFFFFF',
   card: '#FFFFFF',
   /** Carte choisie (option cochée). */
   cardSelected: '#FBFCFF',
   onAccent: '#FFFFFF',
   /** Fond neutre d'une piste, d'un compteur, d'une pastille au repos. */
-  fill: '#E9EFF8',
-  line: '#DFE6F3',
+  fill: '#EBEFF6',
+  line: '#E3E8F1',
   /** Contour appuyé (case à cocher, bouton radio). */
   lineStrong: '#CBD1E1',
   muted: '#69719A',
@@ -99,9 +100,9 @@ export const darkPalette: Palette = {
   warningInk: '#FCD47D',
 
   white: '#FFFFFF',
-  bg: '#050A1A',
+  bg: '#080F20',
   surface: '#0F1731',
-  card: '#111A37',
+  card: '#131D38',
   cardSelected: '#172247',
   onAccent: '#FFFFFF',
   fill: '#1A2445',
@@ -184,36 +185,36 @@ export const radius = {
 } as const;
 
 export const fonts = {
-  // Montserrat — titres & logo
-  displayBlack: 'Montserrat_900Black',
-  displayBold: 'Montserrat_700Bold',
-  displaySemi: 'Montserrat_600SemiBold',
-  displayMedium: 'Montserrat_500Medium',
-  // Open Sans — texte courant
-  body: 'OpenSans_400Regular',
-  bodySemi: 'OpenSans_600SemiBold',
-  bodyBold: 'OpenSans_700Bold',
+  // Manrope : titres et nom de marque
+  displayBlack: 'Manrope_800ExtraBold',
+  displayBold: 'Manrope_700Bold',
+  displaySemi: 'Manrope_600SemiBold',
+  displayMedium: 'Manrope_500Medium',
+  // Geist : texte courant
+  body: 'Geist_400Regular',
+  bodySemi: 'Geist_500Medium',
+  bodyBold: 'Geist_600SemiBold',
 } as const;
 
 export const type = {
-  /** L'énoncé d'un écran, un seul par écran (« Salma, une seule chose à faire. ») : Montserrat Black serré. */
-  display: { fontFamily: fonts.displayBlack, fontSize: 33, lineHeight: 37, letterSpacing: -1.1 },
+  /** L'énoncé d'un écran, un seul par écran (« Salma, une seule chose à faire. ») : Manrope très gras, serré. */
+  display: { fontFamily: fonts.displayBlack, fontSize: 35, lineHeight: 39, letterSpacing: -1.5 },
   /**
    * Le titre d'une démarche, identique sur la carte de l'accueil et en tête de la fiche : il voyage de l'une à
    * l'autre sans changer de taille ni de coupure de ligne (largeur mesurée sur la carte).
    */
-  title: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 31, letterSpacing: -0.6 },
-  hero: { fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
-  h1: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
-  h2: { fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 21 },
+  title: { fontFamily: fonts.displayBold, fontSize: 27, lineHeight: 32, letterSpacing: -0.9 },
+  hero: { fontFamily: fonts.displayBold, fontSize: 32, lineHeight: 38, letterSpacing: -1.1 },
+  h1: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, letterSpacing: -0.8 },
+  h2: { fontFamily: fonts.displayBold, fontSize: 20, lineHeight: 26, letterSpacing: -0.5 },
+  h3: { fontFamily: fonts.displaySemi, fontSize: 16.5, lineHeight: 22, letterSpacing: -0.25 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 22 },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   smallStrong: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 14 },
+  caption: { fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 15 },
   overline: { fontFamily: fonts.displayBold, fontSize: 10.5, lineHeight: 14, letterSpacing: 1.1, textTransform: 'uppercase' as const },
-  button: { fontFamily: fonts.displayBold, fontSize: 15, lineHeight: 20, letterSpacing: 0.1 },
+  button: { fontFamily: fonts.displayBold, fontSize: 15.5, lineHeight: 20, letterSpacing: -0.2 },
 } as const;
 
 export type TypeVariant = keyof typeof type;
@@ -235,7 +236,7 @@ export const shadow = {
     elevation: 6,
   },
   glow: {
-    shadowColor: '#014DF8',
+    shadowColor: '#245BFF',
     shadowOpacity: 0.35,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 10 },
@@ -300,27 +301,27 @@ export const depth = {
 
 export const gradients = {
   /** Fond haut d'écran (bleu lavande → blanc), comme sur le prototype. */
-  screenTop: ['#9FB5FF', '#D9E2FF', '#F1F5FB'] as const,
+  screenTop: ['#BCD0FF', '#E4ECFF', '#F4F6FA'] as const,
   hero: ['#0D1C5E', '#060C2C'] as const,
-  heroGlow: ['rgba(1,77,248,0.55)', 'rgba(1,77,248,0)'] as const,
-  electric: ['#2F6BFF', '#014DF8'] as const,
+  heroGlow: ['rgba(36,91,255,0.55)', 'rgba(36,91,255,0)'] as const,
+  electric: ['#4A79FF', '#245BFF'] as const,
   mentor: ['#2BC78F', '#169367'] as const,
   host: ['#F97A3A', '#D9480F'] as const,
   night: ['#040817', '#081240', '#0B2A8C'] as const,
   /** Couleur de Dalili IA (électrique → glacier), utilisée pour le bouton central et le chat. */
   ai: ['#0B3FD9', '#1787DC'] as const,
   /** Dégradés pastel des écrans de questions (un par étape). */
-  peach: ['#FFD7B5', '#FFF1E6', '#F1F5FB'] as const,
-  sky: ['#9DB6FF', '#E3EAFF', '#F1F5FB'] as const,
-  mint: ['#A5EBC8', '#E6F8EF', '#F1F5FB'] as const,
-  lilac: ['#B9CBFF', '#E6ECFF', '#F1F5FB'] as const,
+  peach: ['#FFD7B5', '#FFF1E6', '#F4F6FA'] as const,
+  sky: ['#9DB6FF', '#E3EAFF', '#F4F6FA'] as const,
+  mint: ['#A5EBC8', '#E6F8EF', '#F4F6FA'] as const,
+  lilac: ['#B9CBFF', '#E6ECFF', '#F4F6FA'] as const,
   /** Hauts d'écran thématiques : Dalili IA (lavande), lexique (lilas), urgences (rose). */
-  aiTop: ['#B4DBFA', '#DFF0FD', '#F1F5FB'] as const,
-  lilacTop: ['#B9CBFF', '#E6ECFF', '#F1F5FB'] as const,
-  sosTop: ['#FFC9D2', '#FFE9ED', '#F1F5FB'] as const,
+  aiTop: ['#B4DBFA', '#DFF0FD', '#F4F6FA'] as const,
+  lilacTop: ['#B9CBFF', '#E6ECFF', '#F4F6FA'] as const,
+  sosTop: ['#FFC9D2', '#FFE9ED', '#F4F6FA'] as const,
   /** Haut d'écran par rôle. */
   roleTop: {
-    student: ['#9FB5FF', '#D9E2FF', '#F1F5FB'],
+    student: ['#BCD0FF', '#E4ECFF', '#F4F6FA'],
     mentor: ['#8EDFC0', '#D5F3E7', '#F5F8F7'],
     host: ['#FFC29E', '#FFE4D3', '#FBF7F5'],
   } as const,
@@ -329,18 +330,18 @@ export const gradients = {
 /** Dégradés en mode sombre : les hauts d'écran partent d'une teinte du rôle et se fondent dans le fond nuit. */
 export const darkGradients = {
   ...gradients,
-  screenTop: ['#15214F', '#0C1331', '#050A1A'] as const,
-  peach: ['#3A2418', '#1A1410', '#050A1A'] as const,
-  sky: ['#16224F', '#0D1431', '#050A1A'] as const,
-  mint: ['#0F3326', '#0A1A16', '#050A1A'] as const,
-  lilac: ['#16245C', '#0C1535', '#050A1A'] as const,
-  aiTop: ['#0E3157', '#0A1A34', '#050A1A'] as const,
-  lilacTop: ['#16245C', '#0C1535', '#050A1A'] as const,
-  sosTop: ['#3B1622', '#1C0D14', '#050A1A'] as const,
+  screenTop: ['#15214F', '#0C1331', '#080F20'] as const,
+  peach: ['#3A2418', '#1A1410', '#080F20'] as const,
+  sky: ['#16224F', '#0D1431', '#080F20'] as const,
+  mint: ['#0F3326', '#0A1A16', '#080F20'] as const,
+  lilac: ['#16245C', '#0C1535', '#080F20'] as const,
+  aiTop: ['#0E3157', '#0A1A34', '#080F20'] as const,
+  lilacTop: ['#16245C', '#0C1535', '#080F20'] as const,
+  sosTop: ['#3B1622', '#1C0D14', '#080F20'] as const,
   roleTop: {
-    student: ['#15214F', '#0C1331', '#050A1A'],
-    mentor: ['#0F3326', '#0A1A16', '#050A1A'],
-    host: ['#3A2014', '#1A110C', '#050A1A'],
+    student: ['#15214F', '#0C1331', '#080F20'],
+    mentor: ['#0F3326', '#0A1A16', '#080F20'],
+    host: ['#3A2014', '#1A110C', '#080F20'],
   } as const,
 };
 
@@ -357,9 +358,10 @@ export const roleColorsFor = (c: Palette): Record<Role, { main: string; soft: st
  * - `frosted` : surface fonctionnelle posée sur l'horizon, voile laiteux, sans flou à calculer ;
  * - `liquid`  : navigation et en-têtes, vrai flou du système ;
  * - `aurora`  : LA surface signature, une seule par écran : la nuit et son horizon pris dans le verre ;
+ * - `electric`: LA prochaine action, une seule par écran : le bleu de l'action pris dans le verre ;
  * - `crystal` : objets précieux (lentille, sceaux) : bord épais, dispersion visible.
  */
-export type Material = 'solid' | 'frosted' | 'liquid' | 'aurora' | 'crystal';
+export type Material = 'solid' | 'frosted' | 'liquid' | 'aurora' | 'electric' | 'crystal';
 export const materials = {
   light: {
     veil: 'rgba(248,251,255,0.76)', veilOpaque: 'rgba(248,251,255,0.95)', frosted: 'rgba(255,255,255,0.72)',
@@ -383,4 +385,4 @@ export type Tactile = keyof typeof tactile;
 /** La nuit de l'espace mentor : du bleu profond au turquoise. */
 export const mentorNight = ['#060B22', '#0A1F47', '#0E4A5C', '#127568'] as const;
 
-export const aurora = { glacier: '#8FD0FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#014DF8', abyss: '#040817' } as const;
+export const aurora = { glacier: '#A8C7FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#245BFF', abyss: '#040817' } as const;

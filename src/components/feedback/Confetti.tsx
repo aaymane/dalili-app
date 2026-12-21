@@ -3,7 +3,7 @@ import { Dimensions, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { create } from 'zustand';
 
-const COLORS = ['#014DF8', '#3D78FF', '#1FB17C', '#F59E0B', '#EA580C', '#8FD0FF', '#F43F5E', '#FFFFFF'];
+const COLORS = ['#245BFF', '#5C86FF', '#1FB17C', '#F59E0B', '#EA580C', '#8FD0FF', '#F43F5E', '#FFFFFF'];
 
 const useConfetti = create<{ shot: number; fire: () => void }>((set) => ({
   shot: 0,

@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
+import { ArcSheet } from '@/components/material/ArcSheet';
 import { Reveal } from '@/components/motion/Reveal';
 import { Screen } from '@/components/layout/Screen';
 import { IconTile } from '@/components/ui/IconTile';
@@ -23,7 +24,7 @@ import { MentorsSoon } from '@/features/mentors/components/MentorsSoon';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { rise } from '@/theme/motion';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
 import { AskField } from './AskField';
@@ -32,6 +33,7 @@ import { useSyncDawn } from '@/components/material/dawn';
 import { useJourney } from '@/features/journey/store';
 
 import { JourneyThread } from './student/JourneyThread';
+import { StudentSky } from './student/StudentSky';
 import { ToolsGrid } from './ToolsGrid';
 
 /**
@@ -41,7 +43,7 @@ import { ToolsGrid } from './ToolsGrid';
  * les mentors, les outils et les communautés.
  */
 export function StudentHome() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
   const { data: mentors = [] } = useMentors();
@@ -53,7 +55,8 @@ export function StudentHome() {
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const ticket = useTicket();
   // Le jour se lève avec le parcours : la même lumière sur tous les écrans.
-  useSyncDawn(useJourney().progress);
+  const { progress } = useJourney();
+  useSyncDawn(progress);
   // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
   // Il est en haut de l'accueil dès que la date d'arrivée est connue, billet débloqué ou non.
   const days = useMorningCountdown(ticket.data.days, ticket.data.dateKnown && ticket.data.days > 0);
@@ -66,9 +69,21 @@ export function StudentHome() {
   const bookingMentor = booking ? mentors.find((m) => m.id === booking.mentorId) : null;
 
   return (
-    <Screen top={gradients.roleTop.student} tabBar padded={false} scrollProps={{ scrollEnabled: !morphOpen }} header={<AppHeader />}>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 22 }}>
+    <Screen
+      backdrop={<StudentSky country={profile.country} from={ticket.data.from} to={city} progress={progress} />}
+      tabBar
+      padded={false}
+      scrollProps={{ scrollEnabled: !morphOpen }}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader />
+        </SchemeContext>
+      }>
+      <SchemeContext value="dark">
         <HomeStatement days={days} countdown={!ticket.onHome} />
+      </SchemeContext>
+      <ArcSheet>
+      <View style={{ paddingHorizontal: 20, paddingTop: 4, gap: 22 }}>
         <JourneyThread
           onArrival={() => setArrivalOpen(true)}
           destination={ticket.onHome ? <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} /> : undefined}
@@ -127,6 +142,7 @@ export function StudentHome() {
           </View>
         </Reveal>
       </View>
+      </ArcSheet>
       <ArrivalSheet visible={arrivalOpen} onClose={() => setArrivalOpen(false)} />
     </Screen>
   );

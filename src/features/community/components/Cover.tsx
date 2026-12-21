@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { makeStyles } from '@/theme/scheme';
 
 /** Couverture illustrée (dégradé + emoji + halos) — remplace les photos tant qu'il n'y en a pas. */
-export function Cover({ colors, emoji, height = 150, label, labelColor = '#3D78FF', children, radius = 22 }: { colors: readonly [string, string]; emoji: string; height?: number; label?: string; labelColor?: string; children?: ReactNode; radius?: number }) {
+export function Cover({ colors, emoji, height = 150, label, labelColor = '#5C86FF', children, radius = 22 }: { colors: readonly [string, string]; emoji: string; height?: number; label?: string; labelColor?: string; children?: ReactNode; radius?: number }) {
   const styles = useStyles();
   return (
     <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.cover, { height, borderRadius: radius }]}>

@@ -1,29 +1,25 @@
-import { Plane } from 'lucide-react-native';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Trans } from 'react-i18next';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { ArrowRight } from '@/components/ui/DirIcons';
 import { Text } from '@/components/ui/Text';
-import { SplitFlap } from '@/features/home/mentor/SplitFlap';
 import { useMorph } from '@/features/journey/morph/state';
 import { useJourney } from '@/features/journey/store';
 import { useTicket } from '@/features/journey/ticket';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { rise } from '@/theme/motion';
-import { useTheme } from '@/theme/scheme';
+import { aurora } from '@/theme/tokens';
 
-/** Repère du nombre dans la traduction du compte à rebours (« J-{{n}} », « {{n}} يومًا »). */
-const SLOT = '\u0001';
+import { useEarthWindow } from './StudentSky';
 
 /**
- * Les trois premières secondes, en haut de l'accueil : la route (« ALGER → LYON » et le compte à rebours en
- * volets, qui tombent chaque matin — sauf quand le billet est sur l'accueil : il porte déjà le sien), puis un seul
- * énoncé, en grand — « Salma, une seule chose à faire. » — qui annonce la carte juste dessous.
+ * Les trois premières secondes : un seul énoncé, en grand (« Salma, une seule chose à faire. »), la Terre dessous
+ * (voir StudentSky), et ta route au bas de la fenêtre. Le compte à rebours s'efface quand le billet est sur
+ * l'accueil : il porte déjà le sien.
  */
 export function HomeStatement({ days, countdown = true }: { days: number; countdown?: boolean }) {
-  const { c } = useTheme();
   const t = useT();
   const ticket = useTicket();
   const j = useJourney();
@@ -32,41 +28,41 @@ export function HomeStatement({ days, countdown = true }: { days: number; countd
   const transitioning = useMorph((s) => (s.open !== null && s.open.upcomingIndex === undefined) || s.advance !== null);
   const done = !j.current && !transitioning;
   const key = done ? (name ? 'thread.statementDone' : 'thread.statementDoneAnon') : name ? 'thread.statement' : 'thread.statementAnon';
-  const [pre = '', post = ''] = t('ticket.countdown', { n: SLOT }).split(SLOT).map((x) => x.trim());
+  const gap = useEarthWindow();
 
   return (
-    <View style={{ gap: 12 }}>
-      <Animated.View entering={rise(0)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
-          <Text variant="smallStrong" color={c.subtle} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {from}
-          </Text>
-          <IconTile icon={Plane} size={26} />
-          <Text variant="smallStrong" color={c.subtle} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {to}
-          </Text>
-        </View>
-        {countdown && dateKnown && days > 0 ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginStart: 'auto' }} accessible accessibilityLabel={t('ticket.countdown', { n: days })}>
-            {pre ? (
-              <Text variant="overline" color={c.navy}>
-                {pre}
-              </Text>
-            ) : null}
-            <SplitFlap value={String(days)} label={t('ticket.countdown', { n: days })} size="ticketSm" mode="counter" tick />
-            {post ? (
-              <Text variant="overline" color={c.navy}>
-                {post}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-      </Animated.View>
-      <Animated.View entering={rise(70)}>
+    <View style={{ paddingHorizontal: 20 }}>
+      <Animated.View entering={rise(0)}>
         <Text variant="display" accessibilityRole="header">
-          <Trans i18nKey={key} values={{ name, city: to }} components={{ em: <Text variant="display" color={c.electric} /> }} />
+          <Trans i18nKey={key} values={{ name, city: to }} components={{ em: <Text variant="display" color={aurora.glacier} /> }} />
         </Text>
+      </Animated.View>
+      <View style={{ height: gap }} />
+      <Animated.View entering={rise(120)} style={styles.route}>
+        <Text variant="smallStrong" color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
+          {from}
+        </Text>
+        <ArrowRight size={14} color={aurora.dawn} />
+        <Text variant="smallStrong" color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
+          {to}
+        </Text>
+        {countdown && dateKnown && days > 0 ? (
+          <>
+            <View style={styles.dot} />
+            <Text variant="smallStrong" color={aurora.glacier}>
+              {t('ticket.countdown', { n: days })}
+            </Text>
+          </>
+        ) : null}
       </Animated.View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  route: {
+    alignSelf: 'center', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 38, borderRadius: 999, marginBottom: 6,
+    backgroundColor: 'rgba(8,15,32,0.72)', borderWidth: 1, borderColor: 'rgba(168,199,255,0.28)', boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.18), 0px 10px 24px rgba(0,0,0,0.35)',
+  },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'rgba(168,199,255,0.6)' },
+});

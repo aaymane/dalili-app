@@ -34,8 +34,8 @@ import { SHEET_GAP, SHEET_PAD, SHEET_RADIUS, SHEET_TITLE_TOP, unrecede } from '.
 import { StepMorphHeading } from './StepMorphHeading';
 import { devGesture, morphProgress, ms, registerCloser, useMorph, type MorphOrigin, type Rect } from './state';
 
-/** La teinte moyenne de la carte Aurora : la feuille naît de cette couleur. */
-const NIGHT = '#07144A';
+/** La teinte moyenne de la carte électrique : la feuille naît de cette couleur. */
+const NIGHT = '#1C48DD';
 const ABlur = Animated.createAnimatedComponent(BlurView);
 
 /** La fermeture : départ doux, arrivée posée — la carte se range sous le doigt, sans heurt. */

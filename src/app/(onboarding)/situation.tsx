@@ -71,7 +71,7 @@ export default function Situation() {
           title={t('onboarding.situation.abroad')}
           text={t('onboarding.situation.abroadText')}
           badge={t('onboarding.situation.abroadBadge')}
-          colors={['#5B9DFF', '#014DF8']}
+          colors={['#5B9DFF', '#245BFF']}
           icon={<Globe2 size={26} color="#fff" />}
           delay={250}
           onPress={() => {

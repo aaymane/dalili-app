@@ -1,10 +1,10 @@
-import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium';
-import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
-import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
-import { Montserrat_900Black } from '@expo-google-fonts/montserrat/900Black';
-import { OpenSans_400Regular } from '@expo-google-fonts/open-sans/400Regular';
-import { OpenSans_600SemiBold } from '@expo-google-fonts/open-sans/600SemiBold';
-import { OpenSans_700Bold } from '@expo-google-fonts/open-sans/700Bold';
+import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
+import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { LocaleProvider, Stack, useSegments } from 'expo-router';
@@ -33,13 +33,13 @@ export default function RootLayout() {
   const direction = useDirection();
   useLanguageSync();
   const [fontsLoaded] = useFonts({
-    Montserrat_500Medium,
-    Montserrat_600SemiBold,
-    Montserrat_700Bold,
-    Montserrat_900Black,
-    OpenSans_400Regular,
-    OpenSans_600SemiBold,
-    OpenSans_700Bold,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
   });
   const hydrated = useHydrated();
   const status = useAuth((s) => s.status);

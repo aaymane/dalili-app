@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/scheme';
-import { type TypeVariant } from '@/theme/tokens';
+import { fonts, type TypeVariant } from '@/theme/tokens';
 
 import { openTerm } from './GlossarySheet';
 
@@ -45,14 +45,14 @@ export function RichText({ text, variant = 'body', color }: { text: string; vari
               }}
               accessibilityRole="link"
               accessibilityHint={t('glossary.openHint')}
-              style={{ color: c.electric, textDecorationLine: 'underline', textDecorationStyle: 'dotted', fontFamily: 'OpenSans_600SemiBold' }}>
+              style={{ color: c.electric, textDecorationLine: 'underline', textDecorationStyle: 'dotted', fontFamily: fonts.bodySemi }}>
               {term[1]}
             </RNText>
           );
         const bold = p.match(/^\*\*([^*]+)\*\*$/);
         if (bold)
           return (
-            <RNText key={i} style={{ fontFamily: 'OpenSans_700Bold' }}>
+            <RNText key={i} style={{ fontFamily: fonts.bodyBold }}>
               {bold[1]}
             </RNText>
           );
@@ -63,7 +63,7 @@ export function RichText({ text, variant = 'body', color }: { text: string; vari
               key={i}
               onPress={() => openLink(link[2])}
               accessibilityRole="link"
-              style={{ color: c.electric, textDecorationLine: 'underline', fontFamily: 'OpenSans_600SemiBold' }}>
+              style={{ color: c.electric, textDecorationLine: 'underline', fontFamily: fonts.bodySemi }}>
               {link[1]}
             </RNText>
           );

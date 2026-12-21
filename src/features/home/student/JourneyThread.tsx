@@ -17,7 +17,6 @@ import { SpatialCard } from '@/components/material/SpatialCard';
 import { ArrowRight, ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { SplitFlap } from '@/features/home/mentor/SplitFlap';
 import { CARD_PAD } from '@/features/journey/morph/geometry';
 import { closeMorph, devGesture, morphProgress, ms, useMorph } from '@/features/journey/morph/state';
 import { StepMorphHeading } from '@/features/journey/morph/StepMorphHeading';
@@ -137,7 +136,9 @@ export function JourneyThread({ onArrival, destination }: { onArrival: () => voi
         <View style={styles.doneText}>
           {doneCount ? (
             <>
-              <SplitFlap value={String(doneCount)} label={String(doneCount)} size="ticketSm" mode="counter" tick />
+              <Text variant="h2" color={c.navy}>
+                {doneCount}
+              </Text>
               <Text variant="smallStrong" color={c.subtle} numberOfLines={1} style={{ flexShrink: 1 }}>
                 {t('thread.done', { count: doneCount, total: j.total })}
               </Text>
@@ -155,7 +156,7 @@ export function JourneyThread({ onArrival, destination }: { onArrival: () => voi
 
       {/* La carte : le fil y entre par le haut et s'arrête sur son repère. */}
       <View onLayout={(e) => setCardY(e.nativeEvent.layout.y)}>
-        {shown ? <NextStepCard item={shown} checked={!!advance} draw={draw} progress={j.progress} /> : <AllDoneCard onPress={() => openSteps()} />}
+        {shown ? <NextStepCard item={shown} checked={!!advance} draw={draw} /> : <AllDoneCard onPress={() => openSteps()} />}
       </View>
 
       {/* La suite, en pointillés : les deux prochaines étapes, puis l'arrivée. */}
@@ -259,8 +260,8 @@ function Marker({ checked, night }: { checked: boolean; night?: boolean }) {
   }, [checked, k]);
   const fill = useAnimatedStyle(() => ({ opacity: k.get(), transform: [{ scale: 0.55 + 0.45 * k.get() }] }));
   return (
-    <View style={[styles.marker, night && { borderColor: aurora.glacier, backgroundColor: aurora.abyss }]}>
-      <View style={[styles.markerDot, night && { backgroundColor: aurora.glacier }]} />
+    <View style={[styles.marker, night && { borderColor: '#fff', backgroundColor: aurora.electric }]}>
+      <View style={[styles.markerDot, night && { backgroundColor: '#fff' }]} />
       <Animated.View style={[styles.markerFill, fill]}>
         <Check size={11} color={c.onAccent} strokeWidth={3.5} />
       </Animated.View>
@@ -312,7 +313,7 @@ function UpcomingCard({ item, index }: { item: Step; index: number }) {
   );
 }
 
-function NextStepCard({ item, checked, draw, progress }: { item: Step; checked: boolean; draw: boolean; progress: number }) {
+function NextStepCard({ item, checked, draw }: { item: Step; checked: boolean; draw: boolean }) {
   const { c } = useTheme();
   const styles = useStyles();
   const t = useT();
@@ -337,17 +338,17 @@ function NextStepCard({ item, checked, draw, progress }: { item: Step; checked: 
         haptic="press"
         accessibilityLabel={t('thread.openA11y', { title: step.title })}>
         <View ref={cardRef} collapsable={false}>
-        <SpatialCard dawn={progress} radius={radius.xl} contentStyle={styles.aurora}>
-          <View style={[styles.cardThread, { backgroundColor: aurora.glacier }]} />
+        <SpatialCard material="electric" radius={radius.xl} contentStyle={styles.aurora}>
+          <View style={[styles.cardThread, { backgroundColor: '#fff' }]} />
           <Animated.View key={step.id} entering={rise()} exiting={leave} style={{ gap: 10 }}>
             <Animated.View style={[styles.kicker, fade]}>
               <Animated.View entering={draw ? pop(640) : undefined}>
                 <Marker checked={checked} night />
               </Animated.View>
-              <Text variant="smallStrong" color={aurora.glacier} numberOfLines={1} style={{ flexShrink: 1 }}>
+              <Text variant="smallStrong" color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {t('thread.next')}
               </Text>
-              <Text variant="caption" color="rgba(255,255,255,0.75)">
+              <Text variant="caption" color="rgba(255,255,255,0.85)">
                 · {t('common.minutes', { n: step.minutes })}
               </Text>
             </Animated.View>
@@ -355,7 +356,7 @@ function NextStepCard({ item, checked, draw, progress }: { item: Step; checked: 
               <StepMorphHeading step={step} color="#fff" />
             </View>
             <Animated.View style={[{ gap: 16 }, fade]}>
-              <Text variant="small" color="rgba(255,255,255,0.86)">
+              <Text variant="small" color="rgba(255,255,255,0.92)">
                 {sentence}
               </Text>
               <View style={styles.cardFoot}>
@@ -423,8 +424,8 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   markerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.electric },
   markerFill: { position: 'absolute', top: -2.5, left: -2.5, width: NODE, height: NODE, borderRadius: NODE / 2, backgroundColor: c.electric, alignItems: 'center', justifyContent: 'center' },
   cardFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  when: { flexShrink: 1, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: 'rgba(143,208,255,0.20)' },
-  go: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  when: { flexShrink: 1, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.18)' },
+  go: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', boxShadow: 'inset 0px -3px 5px rgba(36,91,255,0.16), 0px 8px 18px rgba(4,16,80,0.35)' },
   row: { flexDirection: 'row', gap: 14, paddingStart: CARD_PAD },
   upcoming: { flex: 1, paddingTop: 8 },
   upcomingCard: { padding: 10, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.line },

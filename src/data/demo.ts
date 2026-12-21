@@ -38,7 +38,7 @@ export const demoMentors: Mentor[] = [
       { author: 'Khalil R.', text: '« C’est lui qui m’a aidé à obtenir mon visa, merci Adnane ! »', rating: 5 },
     ],
     availableThisWeek: true,
-    avatarColor: '#3D78FF',
+    avatarColor: '#5C86FF',
   },
   {
     id: 'm-nour',
@@ -218,7 +218,7 @@ export const demoPosts: Post[] = [
     id: 'p1',
     groupId: 'g-paris',
     author: 'Khalil Rguig',
-    authorColor: '#3D78FF',
+    authorColor: '#5C86FF',
     createdAt: hoursAgo(2),
     body: "Salut tout le monde ! J'ai enfin terminé mon dossier CAF après 3 semaines de galère… Si quelqu'un a besoin d'aide pour remplir le formulaire de demande d'aide au logement, n'hésitez pas ! C'est assez complexe au début mais j'ai compris le truc 💪",
     likes: 24,
@@ -309,14 +309,14 @@ export const demoEvents: CommunityEvent[] = [
     capacity: 30,
     attendees: 18,
     price: 'free',
-    cover: ['#014DF8', '#1F2850'],
+    cover: ['#245BFF', '#1F2850'],
     emoji: '🧾',
   },
 ];
 
 export const demoPartners: Partner[] = [
   { id: 'pa-1', name: 'École partenaire', kind: 'school', tagline: 'Diplôme reconnu par l’État', color: '#1F2850' },
-  { id: 'pa-2', name: 'Banque partenaire', kind: 'bank', tagline: 'Compte étudiant gratuit', color: '#014DF8' },
+  { id: 'pa-2', name: 'Banque partenaire', kind: 'bank', tagline: 'Compte étudiant gratuit', color: '#245BFF' },
   { id: 'pa-3', name: 'Assurance partenaire', kind: 'insurance', tagline: 'Habitation dès 4 €/mois', color: '#1FB17C' },
 ];
 

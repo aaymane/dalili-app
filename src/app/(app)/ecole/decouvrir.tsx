@@ -108,7 +108,7 @@ export default function Discover() {
         {slide.photo ? (
           <KenBurns uri={slide.photo} duration={PAGE_MS + 1500} drift={index % 2 ? 1 : -1} />
         ) : (
-          <LinearGradient colors={['#1B2470', '#014DF8', '#0B1233']} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['#1B2470', '#245BFF', '#0B1233']} style={StyleSheet.absoluteFill} />
         )}
       </Animated.View>
       <LinearGradient colors={['rgba(11,18,51,0.75)', 'rgba(11,18,51,0)']} style={[styles.shade, { top: 0, height: insets.top + 140 }]} pointerEvents="none" />

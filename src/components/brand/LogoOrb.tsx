@@ -17,7 +17,7 @@ export function LogoOrb({ size = 132, pulse = true }: { size?: number; pulse?: b
   return (
     <View style={{ width: size * 1.6, height: size * 1.6, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={[{ position: 'absolute' }, glow]}>
-        <Glow size={size * 1.75} color="#3D78FF" opacity={0.75} />
+        <Glow size={size * 1.75} color="#5C86FF" opacity={0.75} />
       </Animated.View>
       <Animated.View style={core}>
         <LinearGradient

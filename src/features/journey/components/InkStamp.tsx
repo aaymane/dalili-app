@@ -99,7 +99,7 @@ export type InkStampProps = {
 };
 
 /**
- * Un tampon de douane : double filet, le mot en Montserrat Black espacé, la date et la ville dessous.
+ * Un tampon de douane : double filet, le mot en Manrope espacé, la date et la ville dessous.
  * Le vocabulaire du voyage (DIRECTION.md §2) : un tampon « fait », pas un trophée.
  */
 export function InkStamp({ label, line, ink, size = 'md', round = false, wear }: InkStampProps) {
