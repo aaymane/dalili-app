@@ -7,7 +7,6 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-na
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
-import { NightSky } from '@/components/material/NightSky';
 import { useScrollY } from '@/components/motion/scroll';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -19,16 +18,19 @@ import { Text } from '@/components/ui/Text';
 import { useMentor } from '@/data/hooks';
 import type { Mentor } from '@/data/types';
 import { MentorRoute } from '@/features/mentors/components/MentorRoute';
+import { Artwork } from '@/features/community/components/Artwork';
+import { Poster } from '@/features/community/components/Poster';
 import { useReasonLabel } from '@/features/mentors/components/useReasonLabel';
 import { useMyMentor } from '@/features/mentors/hooks';
 import { matchMentor, SHOWN_FROM } from '@/features/mentors/match';
 import { useShortlist } from '@/features/mentors/shortlist';
 import { specialtyLabel } from '@/features/mentors/specialties';
-import { avatarTone } from '@/features/mentors/tone';
+import { avatarMatter, avatarTone } from '@/features/mentors/tone';
 import { useConversationWithMentor } from '@/features/messages/hooks';
 import { useProfile } from '@/features/profile/store';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useIsRTL, useT } from '@/i18n';
+import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
@@ -37,6 +39,11 @@ import { rise } from '@/theme/motion';
 const PORTRAIT = 188;
 const SMALL = 50;
 const HEADER = 64;
+
+/** Le fond de la fiche, assorti à sa photo de profil. */
+function MentorMatter({ m }: { m: Mentor }) {
+  return <Artwork id={m.id} colors={usePhotoColors(avatarMatter(`${m.firstName} ${m.lastName}`.trim()), m.avatarUrl, m.avatarPath)} />;
+}
 
 /** L'en-tête de la fiche : le portrait ouvert, qui se range à côté du retour quand on lit, suivi par son prénom. */
 function ProfileTop({ m, percent }: { m: Mentor; percent: number | null }) {
@@ -119,7 +126,8 @@ export default function MentorProfile() {
 
   return (
     <Screen
-      backdrop={<NightSky part={0.6} />}
+      // Sa matière, la même que sur sa carte.
+      backdrop={<Poster><MentorMatter m={m} /></Poster>}
       padded={false}
       header={<ProfileTop m={m} percent={match?.percent ?? null} />}
       footer={

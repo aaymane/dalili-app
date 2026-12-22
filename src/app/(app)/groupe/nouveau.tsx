@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/Input';
 import { OptionCard } from '@/components/ui/OptionCard';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { DEFAULT_COVER } from '@/data/cover';
 import { remoteCreateGroup, uploadCover } from '@/data/api';
 import { useLocalDb } from '@/data/local-db';
 import { Cover } from '@/features/community/components/Cover';
@@ -21,12 +22,13 @@ import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/scheme';
 
-const COVERS: { colors: [string, string]; emoji: string }[] = [
+const COVERS: { colors: readonly [string, string]; emoji: string }[] = [
+  { colors: DEFAULT_COVER, emoji: '👋' },
   { colors: ['#F59E0B', '#1E1B4B'], emoji: '🗼' },
   { colors: ['#38BDF8', '#065F46'], emoji: '🌿' },
   { colors: ['#A855F7', '#1E3A8A'], emoji: '💻' },
   { colors: ['#FB7185', '#7C2D12'], emoji: '🎶' },
-  { colors: ['#22C55E', '#14532D'], emoji: '⚽' },
+  { colors: ['#245BFF', '#0A1440'], emoji: '⚽' },
   { colors: ['#DC2626', '#14532D'], emoji: '🍵' },
 ];
 
@@ -74,7 +76,7 @@ function NewGroup() {
     <Screen top={gradients.roleTop.student} keyboard padded={false} header={<AppHeader back pill={t('community.createGroup')} hideActions />} footer={<Button label={t('community.create')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={create} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {photo ? null : <Cover colors={COVERS[cover].colors} emoji={COVERS[cover].emoji} height={150} label={t('community.groupBadge')} />}
-        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
           {COVERS.map((c, i) => (
             <PressableScale key={i} haptic="select" onPress={() => setCover(i)} accessibilityLabel={t('community.newGroup.coverA11y', { n: i + 1 })} accessibilityState={{ selected: cover === i }} style={{ width: 40, height: 40, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: cover === i ? colors.electric : 'transparent' }}>
               <Cover colors={c.colors} emoji={c.emoji} height={36} radius={10} />

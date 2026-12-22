@@ -93,6 +93,11 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
 ## Vague 5 : le verre dépoli
 
 - **La matière** (`components/material/SoftGlass.tsx`) : une encre marbrée calculée dans les couleurs de l'objet, puis une plaque de verre qui floute vraiment ce qu'elle recouvre (`BackdropBlur` de Skia). Formes et couleurs dans `soft-glass-shapes.ts`, repli en dégradés sur le web.
-- **`GlassFolder`** : le dossier. Vide, sa matière dépasse derrière l'onglet ; rempli, ses papiers sortent en éventail et montent encore sous le doigt. Coffre à documents (`CategoryFolder`) et groupes (`GroupPoster`).
+- **`GlassFolder`** : le dossier. Vide, sa matière dépasse derrière l'onglet ; rempli, ses papiers sortent en éventail et montent encore sous le doigt. Réservé au coffre à documents (`CategoryFolder`).
 - **`GlassTicket`** : le billet d'un événement, talon en verre, encoches vraiment découpées.
 - **Règles** : le voile s'épaissit en bas, là où on lit. « Réduire la transparence » : verre opaque. « Réduire les animations » : papiers déjà sortis. En arabe, l'onglet change de côté. La toile ne se redessine que si les papiers bougent.
+- **`GlassCard`** : `arc` (mentors : le verre se lève en horizon, le visage s'y pose) ou `plate` (groupes : une plaque flotte dans la matière). Chaque objet a sa forme, la matière est commune.
+- **`GlassIcon`** : les icônes des groupes, dessinées pour DALILI (`glass-icon-shapes.ts`) : une forme pleine, une forme de verre qui la floute. L'emoji choisi par le créateur donne l'icône ; inconnu, c'est « des gens ».
+- **La pile de mentors** : une seule sorte de carte (`DeckCard`), qui passe de derrière à devant sans être redessinée.
+- **Couleurs assorties** (`lib/usePhotoColors.ts`) : la matière prend la couleur de la photo de profil qui va avec (mentor, groupe ; pour un événement, le groupe qui l'organise). Sans photo, celle de l'avatar ou de l'icône. La teinte est lue sur le téléphone, une fois par photo.
+- **Par défaut** (`data/cover.ts`) : l'émeraude à veines de cuivre, quand il n'y a ni photo, ni groupe, ni couleur choisie.

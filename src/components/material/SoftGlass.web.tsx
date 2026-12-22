@@ -37,3 +37,7 @@ export function GlassTicket({ width, height, fold, children, ...look }: Look & {
     </View>
   );
 }
+
+export function GlassCard({ from, ...rest }: Look & { width: number; height: number; kind: 'arc' | 'plate'; from: number; children?: ReactNode }) {
+  return <GlassTicket {...rest} fold={from} />;
+}

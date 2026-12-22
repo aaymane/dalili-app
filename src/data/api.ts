@@ -5,6 +5,7 @@
  */
 import { supabase } from '@/lib/supabase';
 
+import { coverOf } from './cover';
 import { demoEvents, demoGroups, demoMentors, demoPosts } from './demo';
 import { useLocalDb } from './local-db';
 import { avatarUrls, fileName, prepareJpeg, removeFiles, signedUrls, uploadFile, type Bucket } from './media';
@@ -43,7 +44,7 @@ const toGroup = (r: Row): Group => ({
   tags: r.tags ?? [],
   members: r.members_count ?? 0,
   privacy: r.privacy ?? 'public',
-  cover: [r.cover_from ?? '#5C86FF', r.cover_to ?? '#1F2850'],
+  cover: coverOf(r.cover_from, r.cover_to),
   emoji: r.emoji ?? '👋',
   coverPath: r.cover_path ?? null,
   createdBy: r.created_by ?? null,
@@ -62,7 +63,7 @@ const toEvent = (r: Row): CommunityEvent => ({
   attendees: r.attendees_count ?? 0,
   price: r.price ?? 'free',
   link: r.link ?? undefined,
-  cover: [r.cover_from ?? '#245BFF', r.cover_to ?? '#1F2850'],
+  cover: coverOf(r.cover_from, r.cover_to),
   emoji: r.emoji ?? '🎉',
   coverPath: r.cover_path ?? null,
   createdBy: r.created_by ?? null,

@@ -5,7 +5,7 @@ import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { toast } from '@/components/feedback/Toast';
-import { GlassFolder, GlassTicket } from '@/components/material/SoftGlass';
+import { GlassCard, GlassTicket } from '@/components/material/SoftGlass';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -14,6 +14,7 @@ import { MY_GROUPS, type EventWithState, type GroupWithState } from '@/data/hook
 import { useLocalDb } from '@/data/local-db';
 import { t, useT } from '@/i18n';
 import { formatTime, monthShort, relativeDays, weekdayName } from '@/lib/date';
+import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { fonts, radius, tactile } from '@/theme/tokens';
 
@@ -118,41 +119,49 @@ function JoinPill({ g }: { g: GroupWithState }) {
   );
 }
 
-/** Un groupe à découvrir : un dossier en verre dépoli, à sa couleur. Son nom se lit sur le verre. */
+/** Un groupe à découvrir : sa matière, son icône en verre, et une plaque qui flotte devant avec son nom. */
 export function GroupPoster({ g, width }: { g: GroupWithState; width: number }) {
+  const look = usePhotoColors(g.cover, g.coverUrl, g.coverPath);
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   return (
-    <GlassFolder id={g.id} colors={g.cover} uri={g.coverUrl} width={width} height={232} top={54}>
+    <GlassCard kind="plate" from={PLATE} id={g.id} colors={look} uri={g.coverUrl} width={width} height={236}>
       <PressableScale scaleTo={0.98} onPress={() => openGroup(g.id)} style={styles.poster} accessibilityLabel={`${g.name}. ${t('community.group.membersCity', { count: g.members, city: g.city })}`}>
-        <Emblem colors={g.cover} emoji={g.emoji} size={38} />
-        <Text variant="h3" numberOfLines={2} style={{ marginTop: 9 }}>
-          {g.name}
-        </Text>
-        <Text variant="caption" color={c.subtle} numberOfLines={1}>
+        <View style={styles.posterIcon}>
+          <Emblem colors={g.cover} emoji={g.emoji} size={78} onMatter />
+        </View>
+        <View style={{ height: 46, justifyContent: 'center' }}>
+          <Text variant="h3" align="center" numberOfLines={2}>
+            {g.name}
+          </Text>
+        </View>
+        <Text variant="caption" color={c.subtle} align="center" numberOfLines={1}>
           {t('community.group.membersCity', { count: g.members, city: g.city })}
         </Text>
       </PressableScale>
       <View style={styles.posterJoin} pointerEvents="box-none">
         <JoinPill g={g} />
       </View>
-    </GlassFolder>
+    </GlassCard>
   );
 }
+/** Où commence la plaque de verre d'un groupe. */
+const PLATE = 100;
 
 /**
  * Une invitation (rail « Prochains événements ») : un vrai billet. En haut l'affiche et la date en très grand ; sous la
  * perforation, le talon en verre dépoli : le titre, le lieu, l'heure et les places.
  */
 export function EventInvite({ e }: { e: EventWithState }) {
+  const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} accessibilityRole="button">
-      <GlassTicket id={e.id} colors={e.cover} uri={e.coverUrl} width={INVITE_W} height={ART_H + STUB_H} fold={ART_H}>
+      <GlassTicket id={e.id} colors={look} uri={e.coverUrl} width={INVITE_W} height={ART_H + STUB_H} fold={ART_H}>
         <View style={styles.art}>
           <View style={styles.inviteTop}>
             <View style={styles.soon}>
@@ -202,13 +211,14 @@ export function EventInvite({ e }: { e: EventWithState }) {
 
 /** Un événement dans une liste (ListGroup) : la date, le titre, le lieu et l'heure. */
 export function EventRow({ e }: { e: EventWithState }) {
+  const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.985} onPress={() => openEvent(e.id)} style={styles.row}>
       <View style={styles.dateBox}>
-        <Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} />
+        <Artwork id={e.id} colors={look} uri={e.coverUrl} cacheKey={e.coverPath} />
         <Text variant="h2" color="#fff">
           {d.getDate()}
         </Text>
@@ -238,8 +248,9 @@ const useStyles = makeStyles(({ c }) => ({
   join: { height: 36, paddingHorizontal: 18, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   joinEdge: { borderRadius: 18, boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.6), inset 0px -3px 5px rgba(6,20,90,0.25)' },
   member: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#CFF5EA' },
-  poster: { flex: 1, paddingTop: 66, paddingHorizontal: 14 },
-  posterJoin: { position: 'absolute', start: 14, bottom: 14 },
+  poster: { flex: 1, paddingHorizontal: 16 },
+  posterIcon: { height: PLATE + 4, alignItems: 'center', justifyContent: 'center' },
+  posterJoin: { position: 'absolute', left: 0, right: 0, bottom: 19, alignItems: 'center' },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
   art: { height: ART_H, padding: 16, justifyContent: 'space-between' },

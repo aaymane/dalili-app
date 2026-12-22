@@ -51,3 +51,9 @@ export function papersFor(count: number, w: number, h: number, top: number) {
     .slice(0, Math.min(3, count))
     .map((p, i) => ({ i, x: p.x, y: top - p.up, w: pw, h: Math.min(h - top + p.up - 18, pw * 1.1), rot: p.rot, white: p.white, rise: p.up + 14 }));
 }
+
+/** Un rectangle arrondi. */
+export const roundBox = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+/** Le verre qui se lève en horizon : `from` est son point le plus haut, au milieu. */
+export const arcPane = (w: number, h: number, from: number) => `M-2 ${from + 34} Q${w / 2} ${from - 34} ${w + 2} ${from + 34} V${h + 2} H-2 Z`;

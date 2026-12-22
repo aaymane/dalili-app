@@ -1,21 +1,21 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { MapPin, Star } from 'lucide-react-native';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { ChevronRight } from '@/components/ui/DirIcons';
+import { GlassCard } from '@/components/material/SoftGlass';
 import { PickSwitch } from '@/components/ui/PickSwitch';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import type { Mentor } from '@/data/types';
 import { useT } from '@/i18n';
+import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius, studentNight, tactile } from '@/theme/tokens';
+import { tactile } from '@/theme/tokens';
 
 import { SHOWN_FROM, type Match } from '../match';
-import { avatarTone } from '../tone';
+import { avatarMatter, avatarTone } from '../tone';
 
 const open = (id: string) => router.push({ pathname: '/(app)/mentor/[id]', params: { id } });
 
@@ -42,22 +42,17 @@ function MatchLine({ m, match }: { m: Mentor; match?: Match }) {
   );
 }
 
-/** Carte verticale (carrousel « Mentors pour toi ») : la nuit, l'arc de la fiche, et le visage posé entre les deux. */
+/** Carte verticale (carrousel « Mentors pour toi ») : sa matière, le verre qui se lève, et le visage posé dessus. */
 export function MentorTile({ m, match }: { m: Mentor; match?: Match }) {
   const { c } = useTheme();
   const styles = useStyles();
   const name = `${m.firstName} ${m.lastName}`.trim();
+  const look = usePhotoColors(avatarMatter(name), m.avatarUrl, m.avatarPath);
   return (
-    <PressableScale onPress={() => open(m.id)} style={styles.tile}>
-      <View style={styles.tileClip}>
-        <LinearGradient colors={[studentNight[1], studentNight[2], studentNight[3]]} start={{ x: 0.1, y: 0 }} end={{ x: 0.7, y: 1 }} style={styles.tileSky} />
-        <Svg width={TILE_W} height={29} style={styles.tileArc}>
-          <Path d={`M0 29 V28 Q${TILE_W / 2} -24 ${TILE_W} 28 V29 Z`} fill={c.card} />
-        </Svg>
+    <PressableScale onPress={() => open(m.id)}>
+      <GlassCard kind="arc" from={62} id={m.id} colors={look} width={TILE_W} height={TILE_H}>
         <View style={{ alignItems: 'center', marginTop: 16 }}>
-          <View style={{ borderRadius: 60, padding: 4, backgroundColor: c.card }}>
-            <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={98} color={avatarTone(name)} progress={(match?.percent ?? 0) / 100} on="day" />
-          </View>
+          <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={102} color={avatarTone(name)} progress={(match?.percent ?? 0) / 100} on="day" />
         </View>
         <View style={styles.tileWords}>
           <Text variant="h3" numberOfLines={1} align="center">
@@ -77,7 +72,7 @@ export function MentorTile({ m, match }: { m: Mentor; match?: Match }) {
             <Rating value={m.rating} />
           </View>
         </View>
-      </View>
+      </GlassCard>
     </PressableScale>
   );
 }
@@ -116,12 +111,9 @@ export function MentorRow({ m, match, pick }: { m: Mentor; match?: Match; pick?:
 }
 
 const TILE_W = 188;
+const TILE_H = 234;
 
-const useStyles = makeStyles(({ c, shadow }) => ({
-  tile: { width: TILE_W, borderRadius: radius.xxl, backgroundColor: c.card, ...shadow.sm },
-  tileClip: { borderRadius: radius.xxl, overflow: 'hidden', paddingBottom: 16 },
-  tileSky: { position: 'absolute', left: 0, right: 0, top: 0, height: 86 },
-  tileArc: { position: 'absolute', top: 58 },
+const useStyles = makeStyles(() => ({
   tileWords: { alignItems: 'center', paddingHorizontal: 12, marginTop: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },

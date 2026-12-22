@@ -10,7 +10,7 @@ import { useReduceTransparency } from '@/lib/useReduceTransparency';
 import { useTheme } from '@/theme/scheme';
 
 import { rgb } from './color';
-import { FOLDER_TOP, folderBack, folderFront, papersFor, seedOf, ticketShape, tint } from './soft-glass-shapes';
+import { FOLDER_TOP, arcPane, folderBack, folderFront, papersFor, roundBox, seedOf, ticketShape, tint } from './soft-glass-shapes';
 
 /**
  * Le verre dépoli (docs/AURORA.md, vague 5). Une matière marbrée, des feuilles, puis une plaque de verre qui floute
@@ -101,6 +101,8 @@ function Pane({ d, top, w, h, glow }: { d: string; top: number; w: number; h: nu
   return (
     <>
       <BackdropBlur blur={13} clip={path}>
+        {/* Une lumière de la couleur de l'objet, dans l'épaisseur du verre : sans elle, la nuit floutée vire au gris. */}
+        {solid ? null : <Fill color={mix(glow, dark ? '#1A3A8C' : '#FFFFFF', dark ? 0.35 : 0.5)} opacity={dark ? 0.22 : 0.62} />}
         <Fill>
           <LinearGradient start={vec(0, top)} end={vec(0, top + (h - top) * 0.72)} colors={veil} />
         </Fill>
@@ -109,7 +111,6 @@ function Pane({ d, top, w, h, glow }: { d: string; top: number; w: number; h: nu
             <RadialGradient c={vec(w * 0.5, top + (h - top) * 0.42)} r={w * 0.52} colors={[dark ? 'rgba(120,165,255,0.16)' : 'rgba(255,255,255,0.62)', 'rgba(255,255,255,0)']} />
           </Circle>
         )}
-        <Fill color={glow} opacity={dark ? 0.1 : 0.06} />
       </BackdropBlur>
       <Path path={path} style="stroke" strokeWidth={1.4}>
         <LinearGradient start={vec(0, top)} end={vec(w, h)} colors={dark ? ['rgba(200,222,255,0.55)', 'rgba(200,222,255,0.08)', 'rgba(200,222,255,0.24)'] : ['rgba(255,255,255,1)', 'rgba(255,255,255,0.35)', 'rgba(255,255,255,0.95)']} />
@@ -209,11 +210,13 @@ function SheetTitle({ s, k, title, rtl, width }: { s: SheetShape; k: SharedValue
   );
 }
 
-/** Le billet en verre : la matière traverse tout, et le talon la floute. Les encoches sont de vraies découpes. */
-export function GlassTicket({ width: w, height: h, fold, children, ...look }: Look & { width: number; height: number; /** Où commence le talon. */ fold: number; children?: ReactNode }) {
+type SlabProps = Look & { width: number; height: number; /** Le contour de l'objet. */ shape: string; /** La plaque de verre, et où elle commence. */ pane: string; paneTop: number; children?: ReactNode };
+
+/** Un objet en verre, de n'importe quelle forme : la matière le remplit, une plaque en floute une partie. */
+function GlassSlab({ width: w, height: h, shape: outline, pane, paneTop, children, ...look }: SlabProps) {
   const { scheme } = useTheme();
   const photo = useImage(look.uri ?? null);
-  const shape = useMemo(() => Skia.Path.MakeFromSVGString(ticketShape(w, h, fold)), [w, h, fold]);
+  const shape = useMemo(() => Skia.Path.MakeFromSVGString(outline), [outline]);
   return (
     <View style={{ width: w, height: h }}>
       <Canvas style={local.canvas} pointerEvents="none">
@@ -226,9 +229,9 @@ export function GlassTicket({ width: w, height: h, fold, children, ...look }: Lo
               <Matter look={look} w={w} h={h} photo={photo} />
               {/* Le texte blanc se lit sur toutes les matières et toutes les photos. */}
               <Fill>
-                <LinearGradient start={vec(0, 0)} end={vec(0, fold)} colors={['rgba(4,8,30,0.30)', 'rgba(4,8,30,0.05)', 'rgba(4,8,30,0.55)']} />
+                <LinearGradient start={vec(0, 0)} end={vec(0, paneTop)} colors={['rgba(4,8,30,0.30)', 'rgba(4,8,30,0.05)', 'rgba(4,8,30,0.55)']} />
               </Fill>
-              <Pane d={`M0 ${fold} H${w} V${h} H0 Z`} top={fold} w={w} h={h} glow={look.colors[0]} />
+              <Pane d={pane} top={paneTop} w={w} h={h} glow={look.colors[0]} />
             </Group>
           </Group>
         ) : null}
@@ -236,6 +239,21 @@ export function GlassTicket({ width: w, height: h, fold, children, ...look }: Lo
       {children}
     </View>
   );
+}
+
+/** Le billet en verre : la matière traverse tout, et le talon la floute. Les encoches sont de vraies découpes. */
+export function GlassTicket({ fold, ...rest }: Look & { width: number; height: number; /** Où commence le talon. */ fold: number; children?: ReactNode }) {
+  const { width: w, height: h } = rest;
+  return <GlassSlab {...rest} shape={ticketShape(w, h, fold)} pane={`M0 ${fold} H${w} V${h} H0 Z`} paneTop={fold} />;
+}
+
+/**
+ * La carte en verre. `arc` : le verre se lève en horizon, un visage s'y pose (mentors) ; `plate` : une plaque flotte
+ * dans la matière, avec une marge tout autour (groupes).
+ */
+export function GlassCard({ kind, from, ...rest }: Look & { width: number; height: number; kind: 'arc' | 'plate'; /** Où commence le verre. */ from: number; children?: ReactNode }) {
+  const { width: w, height: h } = rest;
+  return <GlassSlab {...rest} shape={roundBox(0, 0, w, h, 28)} pane={kind === 'arc' ? arcPane(w, h, from) : roundBox(7, from, w - 14, h - from - 7, 21)} paneTop={from} />;
 }
 
 /** La matière seule, en plein (affiche d'une page, petite date). */

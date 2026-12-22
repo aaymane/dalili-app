@@ -1,21 +1,15 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Baby, BookOpen, BriefcaseBusiness, Code, Coffee, Dumbbell, Flower2, HeartHandshake, House, Landmark, Leaf, MoonStar, Music, PartyPopper, Plane, Receipt, Trophy, Users, Utensils, type LucideIcon } from 'lucide-react-native';
-import { createElement, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { GlassIcon } from '@/components/material/GlassIcon';
+import { glyphOf } from '@/components/material/glass-icon-shapes';
 import { Marble } from '@/components/material/SoftGlass';
 import { mix } from '@/lib/color';
 
 const NIGHT = '#081233';
 const hex = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : '#245BFF');
-
-/** Le signe choisi par le créateur (un emoji dans la base) devient une icône gravée, au trait de l'app. */
-const SIGN: Record<string, LucideIcon> = {
-  '🗼': Landmark, '🐘': Leaf, '🇲🇦': MoonStar, '🇩🇿': MoonStar, '🇹🇳': MoonStar, '💻': Code, '🌹': Flower2, '🌿': Leaf, '🎶': Music, '⚽': Trophy, '🍵': Coffee,
-  '🎾': Trophy, '🧺': Utensils, '🧾': Receipt, '🎉': PartyPopper, '👋': Users, '📚': BookOpen, '💼': BriefcaseBusiness, '🏠': House, '✈️': Plane, '🤝': HeartHandshake, '🏋️': Dumbbell, '👶': Baby,
-};
-export const Sign = ({ emoji, size }: { emoji: string; size: number }) => createElement(SIGN[emoji] ?? Users, { size, color: '#fff', strokeWidth: 2 });
 
 /**
  * L'affiche d'un groupe ou d'un événement : sa photo s'il en a une ; sinon la matière marbrée de ses couleurs, la même
@@ -37,23 +31,12 @@ export function Artwork({ id, colors, uri, cacheKey }: { id: string; colors: rea
   );
 }
 
-/** L'emblème d'un groupe : sa photo, ou une médaille bombée dans sa couleur, avec son signe gravé. */
-export function Emblem({ colors, emoji, size = 52, uri, cacheKey }: { colors: readonly [string, string]; emoji: string; size?: number; uri?: string | null; cacheKey?: string | null }) {
-  const main = hex(colors[0]);
-  const r = size / 2;
+/** L'emblème d'un groupe : sa photo, ou son icône en verre dans sa couleur (`onMatter` : posée sur la matière). */
+export function Emblem({ colors, emoji, size = 52, uri, cacheKey, onMatter }: { colors: readonly [string, string]; emoji: string; size?: number; uri?: string | null; cacheKey?: string | null; onMatter?: boolean }) {
+  if (!uri) return <GlassIcon name={glyphOf(emoji)} size={size} color={hex(colors[0])} onMatter={onMatter} />;
   return (
-    <View style={{ width: size, height: size, borderRadius: r, boxShadow: '0px 6px 14px rgba(6,14,50,0.26)' }}>
-      <View style={{ flex: 1, borderRadius: r, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-        {uri ? (
-          <Image source={{ uri, cacheKey: cacheKey ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
-        ) : (
-          <>
-            <LinearGradient colors={[mix(main, '#FFFFFF', 0.12), mix(main, NIGHT, 0.55)]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
-            <Sign emoji={emoji} size={Math.round(size * 0.42)} />
-          </>
-        )}
-        <View style={[StyleSheet.absoluteFill, { borderRadius: r, boxShadow: `inset 0px 2px 2px rgba(255,255,255,0.55), inset 0px -${Math.round(size * 0.07)}px ${Math.round(size * 0.1)}px rgba(4,10,40,0.32)` }]} />
-      </View>
+    <View style={{ width: size, height: size, borderRadius: size * 0.32, overflow: 'hidden' }}>
+      <Image source={{ uri, cacheKey: cacheKey ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
     </View>
   );
 }

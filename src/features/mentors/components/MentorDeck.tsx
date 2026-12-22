@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { GlassCard } from '@/components/material/SoftGlass';
 import { Knob } from '@/components/ui/Knob';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/Text';
 import type { Mentor } from '@/data/types';
 import { useIsRTL, useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
+import { usePhotoColors } from '@/lib/usePhotoColors';
 import { EASE_OUT, rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { motion, radius, tactile } from '@/theme/tokens';
@@ -21,7 +22,7 @@ import { motion, radius, tactile } from '@/theme/tokens';
 import { SHOWN_FROM, type Match } from '../match';
 import { useShortlist } from '../shortlist';
 import { specialtyLabel } from '../specialties';
-import { avatarTone } from '../tone';
+import { avatarMatter, avatarTone } from '../tone';
 import { useReasonLabel } from './useReasonLabel';
 
 export type Ranked = { m: Mentor; match: Match };
@@ -29,9 +30,10 @@ export type Ranked = { m: Mentor; match: Match };
 type Side = -1 | 1;
 
 const RING = 148;
-const BODY_TOP = 62;
-const ARC = 38;
-const CARD_H = 400;
+/** La carte commence sous le haut du portrait ; le verre se lève derrière lui. */
+const CARD_TOP = 30;
+const GLASS_AT = 66;
+const CARD_H = 408;
 /** Au-delà, la carte part ; en dessous, elle revient sous le doigt. */
 const THROW = 104;
 
@@ -43,6 +45,7 @@ function Face({ item, w }: { item: Ranked; w: number }) {
   const reason = useReasonLabel();
   const { m, match } = item;
   const name = `${m.firstName} ${m.lastName}`.trim();
+  const look = usePhotoColors(avatarMatter(name), m.avatarUrl, m.avatarPath);
   const strong = match.percent !== null && match.percent >= SHOWN_FROM;
   const label = strong ? t('choose.match', { n: match.percent }) : t('choose.other');
   // Les points communs d'abord ; s'il n'y en a pas assez, ses autres sujets.
@@ -54,16 +57,11 @@ function Face({ item, w }: { item: Ranked; w: number }) {
       scaleTo={0.985}
       style={{ width: w, height: CARD_H }}
       accessibilityLabel={t('choose.cardA11y', { name, headline: m.headline, city: m.city, match: label })}>
-      {/* Le corps d'abord, puis l'arc : son ombre ne dessine pas de couture. */}
-      <View style={styles.body} />
-      <Svg width={w} height={ARC + 1} style={{ position: 'absolute', top: BODY_TOP }}>
-        <Path d={`M0 ${ARC + 1} V${ARC} Q0 ${ARC - 14} 16 ${ARC - 18} Q${w / 2} ${-ARC * 0.62} ${w - 16} ${ARC - 18} Q${w} ${ARC - 14} ${w} ${ARC} V${ARC + 1} Z`} fill={c.card} />
-      </Svg>
+      <View style={{ position: 'absolute', top: CARD_TOP }}>
+        <GlassCard kind="arc" from={GLASS_AT} id={m.id} colors={look} width={w} height={CARD_H - CARD_TOP} />
+      </View>
       <View style={{ alignItems: 'center' }}>
-        {/* L'anneau est posé sur un disque de la couleur de la carte : il a l'air encastré dedans. */}
-        <View style={[styles.seat, { backgroundColor: c.card }]}>
-          <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={RING} color={avatarTone(name)} progress={(match.percent ?? 0) / 100} on="day" />
-        </View>
+        <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={RING} color={avatarTone(name)} progress={(match.percent ?? 0) / 100} on="day" />
       </View>
       <View style={styles.words}>
         <Text variant="title" align="center" numberOfLines={1} adjustsFontSizeToFit>
@@ -107,8 +105,11 @@ function Face({ item, w }: { item: Ranked; w: number }) {
   );
 }
 
-/** La carte du dessus : elle suit le doigt, penche, et part du côté choisi. */
-function TopCard({ item, w, lead, leaving, from, onGone }: { item: Ranked; w: number; lead: SharedValue<number>; leaving: Side | null; from: Side | 0; onGone: (side: Side) => void }) {
+/**
+ * Une carte de la pile. Dessus, elle suit le doigt, penche, et part du côté choisi. Derrière, elle attend et avance à
+ * mesure que celle du dessus s'en va. C'est la même vue dans les deux rôles : elle passe devant sans se redessiner.
+ */
+function DeckCard({ item, front, w, lead, leaving, from, onGone }: { item: Ranked; front: boolean; w: number; lead: SharedValue<number>; leaving: Side | null; from: Side | 0; onGone: (side: Side) => void }) {
   const reduce = useReducedMotion();
   const dir = useIsRTL() ? -1 : 1;
   const x = useSharedValue(from * dir * w * 1.5);
@@ -125,7 +126,7 @@ function TopCard({ item, w, lead, leaving, from, onGone }: { item: Ranked; w: nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving]);
   const pan = Gesture.Pan()
-    .enabled(!leaving)
+    .enabled(front && !leaving)
     .activeOffsetX([-12, 12])
     .failOffsetY([-14, 14])
     .onUpdate((e) => {
@@ -148,12 +149,18 @@ function TopCard({ item, w, lead, leaving, from, onGone }: { item: Ranked; w: nu
         x.set(withSpring(0, motion.springSoft));
       }
     });
-  const card = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: reduce ? 0 : Math.abs(x.get()) * 0.05 }, { rotateZ: reduce ? '0deg' : `${interpolate(x.get(), [-w, w], [-11, 11])}deg` }] }));
+  const card = useAnimatedStyle(() => {
+    const k = front ? 1 : lead.get();
+    return {
+      opacity: 0.35 + 0.65 * k,
+      transform: [{ translateX: x.get() }, { translateY: 30 * (1 - k) + (reduce ? 0 : Math.abs(x.get()) * 0.05) }, { rotateZ: reduce ? '0deg' : `${interpolate(x.get(), [-w, w], [-11, 11])}deg` }, { scale: 0.92 + 0.08 * k }],
+    };
+  });
   const yes = useAnimatedStyle(() => ({ opacity: interpolate(x.get() * dir, [24, THROW], [0, 1], Extrapolation.CLAMP), transform: [{ scale: interpolate(x.get() * dir, [24, THROW], [0.6, 1], Extrapolation.CLAMP) }] }));
   const no = useAnimatedStyle(() => ({ opacity: interpolate(-x.get() * dir, [24, THROW], [0, 1], Extrapolation.CLAMP), transform: [{ scale: interpolate(-x.get() * dir, [24, THROW], [0.6, 1], Extrapolation.CLAMP) }] }));
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View style={card}>
+      <Animated.View style={[StyleSheet.absoluteFill, { zIndex: front ? 2 : 1 }, card]} pointerEvents={front ? 'auto' : 'none'} accessibilityElementsHidden={!front} importantForAccessibility={front ? 'auto' : 'no-hide-descendants'}>
         <Face item={item} w={w} />
         <Animated.View pointerEvents="none" style={[local.stamp, { [dir > 0 ? 'left' : 'right']: 18, backgroundColor: tactile.turquoise.face[1] }, yes]}>
           <Check size={30} color="#fff" strokeWidth={3} />
@@ -163,16 +170,6 @@ function TopCard({ item, w, lead, leaving, from, onGone }: { item: Ranked; w: nu
         </Animated.View>
       </Animated.View>
     </GestureDetector>
-  );
-}
-
-/** La carte d'après : elle attend derrière, et avance à mesure que celle du dessus s'en va. */
-function NextCard({ item, w, lead }: { item: Ranked; w: number; lead: SharedValue<number> }) {
-  const style = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * lead.get(), transform: [{ translateY: 30 * (1 - lead.get()) }, { scale: 0.92 + 0.08 * lead.get() }] }));
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Face item={item} w={w} />
-    </Animated.View>
   );
 }
 
@@ -217,6 +214,8 @@ export function MentorDeck({ list }: { list: Ranked[] }) {
     const last = past[past.length - 1];
     if (!last || leaving) return;
     if (last.side === 1) drop(last.id);
+    // Celle qui était devant recule en douceur pour lui laisser la place.
+    lead.set(1);
     setBack(last);
     setPast((p) => p.slice(0, -1));
   };
@@ -244,8 +243,9 @@ export function MentorDeck({ list }: { list: Ranked[] }) {
   return (
     <View style={{ alignItems: 'center', gap: 16 }}>
       <View style={{ width: w, height: CARD_H }}>
-        {left[1] ? <NextCard key={`n-${left[1].m.id}`} item={left[1]} w={w} lead={lead} /> : null}
-        <TopCard key={`${top.m.id}-${past.length}`} item={top} w={w} lead={lead} leaving={leaving} from={back?.id === top.m.id ? back.side : 0} onGone={gone} />
+        {left.slice(0, 2).map((x, i) => (
+          <DeckCard key={x.m.id} item={x} front={i === 0} w={w} lead={lead} leaving={i ? null : leaving} from={!i && back?.id === x.m.id ? back.side : 0} onGone={gone} />
+        ))}
       </View>
       <View style={styles.dock}>
         <Knob icon={Undo2} size={48} onPress={undo} disabled={!past.length || !!leaving} accessibilityLabel={t('choose.undoA11y')} label={t('choose.undo')} labelColor="#fff" />
@@ -258,13 +258,11 @@ export function MentorDeck({ list }: { list: Ranked[] }) {
 }
 
 const local = StyleSheet.create({
-  stamp: { position: 'absolute', top: BODY_TOP + 34, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0px 2px 2px rgba(255,255,255,0.55), 0px 8px 18px rgba(3,10,40,0.35)' },
+  stamp: { position: 'absolute', top: CARD_TOP + 26, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0px 2px 2px rgba(255,255,255,0.55), 0px 8px 18px rgba(3,10,40,0.35)' },
 });
 
 const useStyles = makeStyles(({ c }) => ({
-  body: { position: 'absolute', left: 0, right: 0, top: BODY_TOP + ARC, bottom: 0, backgroundColor: c.card, borderBottomLeftRadius: radius.xxl, borderBottomRightRadius: radius.xxl, boxShadow: '0px 22px 34px rgba(2,8,40,0.38)' },
-  seat: { borderRadius: 999, padding: 5 },
-  words: { alignItems: 'center', gap: 3, paddingHorizontal: 20, marginTop: 4 },
+  words: { alignItems: 'center', gap: 3, paddingHorizontal: 20, marginTop: 8 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
   lang: { minWidth: 28, height: 20, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1.2, borderColor: c.electric, alignItems: 'center', justifyContent: 'center' },
   quote: { marginTop: 10 },

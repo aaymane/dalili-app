@@ -71,8 +71,8 @@ export default function GroupPage() {
       <ArcSheet style={{ paddingHorizontal: 20, gap: 22, minHeight: 560 }}>
         <Animated.View entering={rise()} style={{ gap: 16, marginTop: -72 }}>
           <View style={{ alignItems: 'center', gap: 12 }}>
-            <View style={{ padding: 6, borderRadius: 70, backgroundColor: c.bg }}>
-              <Emblem colors={g.cover} emoji={g.emoji} size={100} />
+            <View style={{ padding: 14, borderRadius: 70, backgroundColor: c.bg }}>
+              <Emblem colors={g.cover} emoji={g.emoji} size={86} />
             </View>
             <View style={{ alignItems: 'center', gap: 4 }}>
               <Text variant="hero" align="center">

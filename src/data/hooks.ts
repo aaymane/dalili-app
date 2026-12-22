@@ -20,7 +20,7 @@ import { notifyServer } from '@/features/notifications/push';
 import { t } from '@/i18n';
 
 import { useLocalDb } from './local-db';
-import type { Booking, Post } from './types';
+import type { CommunityEvent, Booking, Post } from './types';
 
 const MY_BOOKINGS = ['bookings', 'mine'] as const;
 /** Tes adhésions aux groupes (base), sous la clé des groupes : actualiser les groupes les relit aussi. */
@@ -97,8 +97,12 @@ export function useGroup(id?: string) {
   return { ...q, data: q.data.find((g) => g.id === id) };
 }
 
+/** Un événement est assorti au groupe qui l'organise : ses couleurs, ou celles de sa photo. Sans groupe, il garde les siennes. */
+const hostLook = (g: { cover: CommunityEvent['cover']; coverUrl?: string | null; coverPath?: string | null } | undefined, own: CommunityEvent['cover']) => ({ cover: g?.cover ?? own, hostUrl: g?.coverUrl ?? null, hostPath: g?.coverPath ?? null });
+
 export function useEvents() {
   const q = useQuery({ queryKey: ['events'], queryFn: fetchEvents });
+  const { data: groups } = useGroups();
   const created = useLocalDb((s) => s.createdEvents);
   const joined = useLocalDb((s) => s.joinedEvents);
   const covers = useLocalDb((s) => s.covers);
@@ -108,12 +112,13 @@ export function useEvents() {
     const all = [...created.filter((c) => !remote.some((r) => r.id === c.id)), ...remote].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     return all.map((e) => ({
       ...e,
+      ...hostLook(groups.find((g) => g.id === e.groupId), e.cover),
       coverUrl: covers[e.id] ?? e.coverUrl ?? null,
       isMine: created.some((c) => c.id === e.id) || (!!uid && e.createdBy === uid),
       isGoing: joined.includes(e.id),
       attendees: e.attendees + (joined.includes(e.id) && !created.some((c) => c.id === e.id) ? 1 : 0),
     }));
-  }, [q.data, created, joined, covers, uid]);
+  }, [q.data, groups, created, joined, covers, uid]);
   return { ...q, data };
 }
 

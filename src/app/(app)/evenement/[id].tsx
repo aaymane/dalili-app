@@ -16,7 +16,7 @@ import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { remoteJoinEvent } from '@/data/api';
-import { useEvent, useGroup } from '@/data/hooks';
+import { useEvent, useGroup, type EventWithState } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import { SeatsBar } from '@/features/community/components/GroupCard';
 import { Artwork } from '@/features/community/components/Artwork';
@@ -25,6 +25,7 @@ import { AddCoverRow, useChangeCover } from '@/features/community/cover';
 import { useJourneyStore } from '@/features/journey/store';
 import { useT } from '@/i18n';
 import { formatLong, formatTime, monthShort, relativeDays, toISODate, weekdayName } from '@/lib/date';
+import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { fonts, radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
@@ -58,6 +59,11 @@ function Fact({ icon, title, sub, right, children }: { icon: ReactNode; title: s
   );
 }
 
+/** L'affiche : sa photo, sinon la matière assortie au groupe qui organise. */
+function EventMatter({ e }: { e: EventWithState }) {
+  return <Artwork id={e.id} colors={usePhotoColors(e.cover, e.hostUrl, e.hostPath)} uri={e.coverUrl} cacheKey={e.coverPath} />;
+}
+
 /** Détail d'un événement + inscription (ajoutée au calendrier du Parcours). */
 export default function EventPage() {
   const { c } = useTheme();
@@ -88,7 +94,7 @@ export default function EventPage() {
   return (
     <Screen
       // L'affiche en plein écran ; la fiche se lève dessus.
-      backdrop={<Poster><Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} /></Poster>}
+      backdrop={<Poster><EventMatter e={e} /></Poster>}
       padded={false}
       header={<SchemeContext value="dark"><AppHeader back /></SchemeContext>}
       footer={<Button label={e.isGoing ? t('community.event.leave') : full ? t('community.event.full') : t('community.event.participate')} variant={e.isGoing ? 'secondary' : 'primary'} disabled={full} icon={!e.isGoing && !full ? <ArrowRight size={18} color={c.white} /> : undefined} onPress={participate} />}>
