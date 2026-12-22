@@ -1,30 +1,94 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Flag, ShieldCheck, Star } from 'lucide-react-native';
-import { useState } from 'react';
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Check, Flag, MapPin, ShieldCheck, Star } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
+import { useScrollY } from '@/components/motion/scroll';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ListGroup } from '@/components/ui/ListGroup';
+import { PickSwitch } from '@/components/ui/PickSwitch';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import { useMentor } from '@/data/hooks';
+import type { Mentor } from '@/data/types';
 import { MentorRoute } from '@/features/mentors/components/MentorRoute';
+import { useReasonLabel } from '@/features/mentors/components/useReasonLabel';
 import { useMyMentor } from '@/features/mentors/hooks';
+import { matchMentor, SHOWN_FROM } from '@/features/mentors/match';
+import { useShortlist } from '@/features/mentors/shortlist';
 import { specialtyLabel } from '@/features/mentors/specialties';
+import { avatarTone } from '@/features/mentors/tone';
 import { useConversationWithMentor } from '@/features/messages/hooks';
+import { useProfile } from '@/features/profile/store';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
-import { useT } from '@/i18n';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { useIsRTL, useT } from '@/i18n';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
+/** Diamètre du portrait ouvert, et sa taille une fois rangé dans l'en-tête. */
+const PORTRAIT = 188;
+const SMALL = 50;
+const HEADER = 64;
+
+/** L'en-tête de la fiche : le portrait ouvert, qui se range à côté du retour quand on lit, suivi par son prénom. */
+function ProfileTop({ m, percent }: { m: Mentor; percent: number | null }) {
+  const rtl = useIsRTL();
+  const { width } = useWindowDimensions();
+  const name = `${m.firstName} ${m.lastName}`.trim();
+  return (
+    <View style={{ zIndex: 2 }}>
+      <SchemeContext value="dark">
+        <AppHeader back hideActions />
+      </SchemeContext>
+      <Collapsing width={width} rtl={rtl} title={m.firstName} percent={percent}>
+        <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={PORTRAIT} color={avatarTone(name)} progress={(percent ?? 0) / 100} />
+      </Collapsing>
+    </View>
+  );
+}
+
+function Collapsing({ width, rtl, title, percent, children }: { width: number; rtl: boolean; title: string; percent: number | null; children: ReactNode }) {
+  const y = useScrollY();
+  // Suit le doigt : aucun ressort, le portrait est là où le défilement le met.
+  const face = useAnimatedStyle(() => {
+    const p = interpolate(y?.get() ?? 0, [0, 170], [0, 1], Extrapolation.CLAMP);
+    const side = width / 2 - (20 + 44 + 12 + SMALL / 2);
+    return { transform: [{ translateX: (rtl ? 1 : -1) * side * p * p }, { translateY: (30 - (HEADER + PORTRAIT / 2)) * p - Math.min(0, y?.get() ?? 0) }, { scale: 1 + (SMALL / PORTRAIT - 1) * p }] };
+  });
+  const words = useAnimatedStyle(() => ({ opacity: interpolate(y?.get() ?? 0, [140, 190], [0, 1], Extrapolation.CLAMP) }));
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[top.words, words]}>
+        <Text variant="h3" color="#fff" numberOfLines={1} style={{ flex: 1 }}>
+          {title}
+        </Text>
+        {percent != null && percent >= SHOWN_FROM ? (
+          <Text variant="h3" color="#7DF0D4">
+            {`${percent} %`}
+          </Text>
+        ) : null}
+      </Animated.View>
+      <Animated.View style={[top.face, { left: (width - PORTRAIT) / 2 }, face]}>{children}</Animated.View>
+    </View>
+  );
+}
+
+const top = StyleSheet.create({
+  face: { position: 'absolute', top: HEADER, width: PORTRAIT, height: PORTRAIT },
+  words: { position: 'absolute', top: 8, height: 44, start: 20 + 44 + 12 + SMALL + 12, end: 20, flexDirection: 'row', alignItems: 'center' },
+});
+
 /** Profil public d'un mentor : qui, son trajet, ce qu'il a vécu, pour quoi il peut t'aider, ce qu'en disent les étudiants. */
 export default function MentorProfile() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -36,7 +100,15 @@ export default function MentorProfile() {
   const conversation = useConversationWithMentor(id);
   const own = !!mine && mine.id === id;
   const m = listed ?? (own ? mine : undefined);
+  const profile = useProfile((s) => s.profile);
+  const kept = useShortlist((s) => s.kept.includes(id));
+  const keep = useShortlist((s) => s.keep);
+  const drop = useShortlist((s) => s.drop);
+  const reason = useReasonLabel();
   if (!m) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  const name = `${m.firstName} ${m.lastName}`.trim();
+  // Ce que vous avez en commun, d'après vos deux profils (rien sur ta propre fiche).
+  const match = own ? null : matchMentor(m, profile);
 
   const book = (topic?: string) => router.push({ pathname: '/(app)/mentor/reserver', params: topic ? { id: m.id, topic } : { id: m.id } });
   const facts = [
@@ -47,16 +119,17 @@ export default function MentorProfile() {
 
   return (
     <Screen
-      top={gradients.roleTop.student}
+      backdrop={<NightSky part={0.6} />}
       padded={false}
-      header={<AppHeader back />}
+      header={<ProfileTop m={m} percent={match?.percent ?? null} />}
       footer={
         own ? (
           <Text variant="small" color={c.subtle} align="center">
             {t('mentors.profile.own')}
           </Text>
         ) : (
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <PickSwitch on={kept} onChange={(on) => (on ? keep(m.id) : drop(m.id))} accessibilityLabel={t('choose.keepA11y', { name: m.firstName })} />
             {conversation ? (
               <Button
                 label={t('mentors.profile.write')}
@@ -70,25 +143,45 @@ export default function MentorProfile() {
           </View>
         )
       }>
-      <View style={{ paddingHorizontal: 20, gap: 28 }}>
-        <Animated.View entering={rise()} style={styles.hero}>
-          <Avatar name={`${m.firstName} ${m.lastName}`} color={m.avatarColor} uri={m.avatarUrl} cacheKey={m.avatarPath} size={84} online={m.availableThisWeek} />
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text variant="h1">
-              {m.firstName} {m.lastName}
+      {/* La place du portrait, qui vit dans l'en-tête : il se range en haut quand on lit la fiche. */}
+      <View style={{ height: PORTRAIT + 14 }} />
+      <ArcSheet style={{ paddingHorizontal: 20, gap: 28, minHeight: 520 }}>
+        <Animated.View entering={rise()} style={{ alignItems: 'center', gap: 4 }}>
+          <Text variant="hero" align="center">
+            {name}
+          </Text>
+          {match?.percent != null && match.percent >= SHOWN_FROM ? (
+            <Text variant="bodyStrong" color={c.mentorInk}>
+              {t('choose.match', { n: match.percent })}
             </Text>
-            {m.headline ? (
-              <Text variant="small" color={c.subtle}>
-                {m.headline}
-              </Text>
-            ) : null}
-            <View style={styles.verified}>
-              <ShieldCheck size={14} color={c.mentorInk} />
-              <Text variant="caption" color={c.mentorInk}>
-                {t('mentors.profile.verified')}
-              </Text>
-            </View>
+          ) : null}
+          {m.headline ? (
+            <Text variant="body" color={c.subtle} align="center">
+              {m.headline}
+            </Text>
+          ) : null}
+          <View style={styles.line}>
+            <MapPin size={14} color={c.mentorInk} />
+            <Text variant="small" color={c.subtle}>
+              {m.city}
+            </Text>
+            <ShieldCheck size={14} color={c.mentorInk} style={{ marginStart: 10 }} />
+            <Text variant="small" color={c.mentorInk}>
+              {t('mentors.profile.verified')}
+            </Text>
           </View>
+          {match?.reasons.length ? (
+            <View style={styles.reasons}>
+              {match.reasons.slice(0, 5).map((r) => (
+                <View key={reason(r)} style={styles.reason}>
+                  <Check size={13} color={c.mentorInk} strokeWidth={3} />
+                  <Text variant="caption" color={c.mentorInk}>
+                    {reason(r)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </Animated.View>
 
         {/* La carte d'identité : son trajet, puis trois chiffres. */}
@@ -216,15 +309,16 @@ export default function MentorProfile() {
             </Text>
           </PressableScale>
         )}
-      </View>
+      </ArcSheet>
       <SafetySheet visible={reporting} onClose={() => setReporting(false)} target={{ mentorId: m.id }} name={m.firstName} onBlocked={() => router.back()} />
     </Screen>
   );
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  verified: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  reasons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 14 },
+  reason: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, height: 29, borderRadius: radius.pill, backgroundColor: c.mentorSoft },
   card: { gap: 16, padding: 16, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
   separator: { height: 1, backgroundColor: c.line },
   fact: { flex: 1, alignItems: 'center', gap: 2 },

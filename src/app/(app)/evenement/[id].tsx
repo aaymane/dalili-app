@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { CalendarDays, Link2, MapPin, Ticket, Users } from 'lucide-react-native';
@@ -10,6 +9,7 @@ import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
 import { Button } from '@/components/ui/Button';
 import { ArrowRight, ArrowUpRight } from '@/components/ui/DirIcons';
 import { ListGroup } from '@/components/ui/ListGroup';
@@ -19,12 +19,13 @@ import { remoteJoinEvent } from '@/data/api';
 import { useEvent, useGroup } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import { SeatsBar } from '@/features/community/components/GroupCard';
-import { AddCoverRow, CoverPhoto, useChangeCover } from '@/features/community/cover';
+import { Artwork } from '@/features/community/components/Artwork';
+import { Poster } from '@/features/community/components/Poster';
+import { AddCoverRow, useChangeCover } from '@/features/community/cover';
 import { useJourneyStore } from '@/features/journey/store';
 import { useT } from '@/i18n';
-import { wash } from '@/lib/color';
-import { formatLong, formatTime, monthShort, toISODate, weekdayName } from '@/lib/date';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { formatLong, formatTime, monthShort, relativeDays, toISODate, weekdayName } from '@/lib/date';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { fonts, radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
@@ -86,45 +87,47 @@ export default function EventPage() {
 
   return (
     <Screen
-      // Le haut de l'écran prend la couleur de l'événement, en lavis.
-      top={wash(e.cover[0], c.bg)}
+      // L'affiche en plein écran ; la fiche se lève dessus.
+      backdrop={<Poster><Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} /></Poster>}
       padded={false}
-      header={<AppHeader back />}
+      header={<SchemeContext value="dark"><AppHeader back /></SchemeContext>}
       footer={<Button label={e.isGoing ? t('community.event.leave') : full ? t('community.event.full') : t('community.event.participate')} variant={e.isGoing ? 'secondary' : 'primary'} disabled={full} icon={!e.isGoing && !full ? <ArrowRight size={18} color={c.white} /> : undefined} onPress={participate} />}>
-      <View style={{ paddingHorizontal: 20, gap: 26 }}>
-        {e.coverUrl ? (
-          <Animated.View entering={rise()}>
-            <CoverPhoto uri={e.coverUrl} cacheKey={e.coverPath} onChange={e.isMine ? cover.change : undefined} busy={cover.busy} />
-          </Animated.View>
-        ) : e.isMine ? (
-          <AddCoverRow onPress={cover.change} busy={cover.busy} />
-        ) : null}
-        {/* Le carton d'invitation : la date en grand, aux couleurs de l'événement, puis le titre. */}
-        <Animated.View entering={rise()} style={styles.hero}>
-          <LinearGradient colors={e.cover} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.date}>
-            <Text variant="caption" color="rgba(255,255,255,0.85)">
-              {weekdayName(d.getDay(), true)}
-            </Text>
-            <Text style={styles.day}>{d.getDate()}</Text>
-            <Text variant="caption" color="rgba(255,255,255,0.85)">
+      <Animated.View entering={rise()} style={styles.hero} accessible accessibilityLabel={`${upperFirst(formatLong(d))}, ${formatTime(d)}`}>
+        <View style={styles.soon}>
+          <Text variant="smallStrong" color="#fff">
+            {upperFirst(relativeDays(d))}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+          <Text style={styles.day}>{d.getDate()}</Text>
+          <View style={{ paddingBottom: 18 }}>
+            <Text variant="title" color="#fff">
               {monthShort(d)}
             </Text>
-          </LinearGradient>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text variant="h1">{e.title}</Text>
-            {group ? (
-              <PressableScale onPress={() => router.push({ pathname: '/(app)/groupe/[id]', params: { id: group.id } })} hitSlop={8} accessibilityRole="link">
-                <Text variant="smallStrong" color={c.electric}>
-                  {t('community.event.byGroup', { name: group.name })}
-                </Text>
-              </PressableScale>
-            ) : (
-              <Text variant="small" color={c.subtle}>
-                {e.city}
-              </Text>
-            )}
+            <Text variant="body" color="rgba(255,255,255,0.9)">
+              {weekdayName(d.getDay(), true)} · {formatTime(d)}
+            </Text>
           </View>
+        </View>
+      </Animated.View>
+      <ArcSheet style={{ paddingHorizontal: 20, gap: 26, minHeight: 520 }}>
+        <Animated.View entering={rise(40)} style={{ alignItems: 'center', gap: 4 }}>
+          <Text variant="hero" align="center">
+            {e.title}
+          </Text>
+          {group ? (
+            <PressableScale onPress={() => router.push({ pathname: '/(app)/groupe/[id]', params: { id: group.id } })} hitSlop={8} accessibilityRole="link">
+              <Text variant="smallStrong" color={c.electric} align="center">
+                {t('community.event.byGroup', { name: group.name })}
+              </Text>
+            </PressableScale>
+          ) : (
+            <Text variant="small" color={c.subtle}>
+              {e.city}
+            </Text>
+          )}
         </Animated.View>
+        {e.isMine ? <AddCoverRow onPress={cover.change} busy={cover.busy} change={!!e.coverUrl} /> : null}
 
         <Animated.View entering={rise(80)}>
           <ListGroup>
@@ -163,7 +166,7 @@ export default function EventPage() {
             </Text>
           </View>
         ) : null}
-      </View>
+      </ArcSheet>
       <SuccessModal
         visible={done}
         title={t('community.event.successTitle')}
@@ -180,9 +183,9 @@ export default function EventPage() {
 }
 
 const useStyles = makeStyles(({ c }) => ({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  date: { width: 78, height: 88, borderRadius: radius.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  day: { fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 38, color: c.white, letterSpacing: -0.6 },
+  hero: { height: 208, paddingHorizontal: 24, paddingTop: 6, justifyContent: 'space-between' },
+  soon: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: 'rgba(6,14,48,0.5)' },
+  day: { fontFamily: fonts.displayBold, fontSize: 132, lineHeight: 138, color: c.white, letterSpacing: -7 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 14 },
   factIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
 }));

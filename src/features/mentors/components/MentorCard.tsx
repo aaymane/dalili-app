@@ -1,16 +1,21 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Star } from 'lucide-react-native';
+import { MapPin, Star } from 'lucide-react-native';
 import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
-import { Avatar } from '@/components/ui/Avatar';
 import { ChevronRight } from '@/components/ui/DirIcons';
+import { PickSwitch } from '@/components/ui/PickSwitch';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import type { Mentor } from '@/data/types';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
-import { specialtyLabel } from '../specialties';
+import { radius, studentNight, tactile } from '@/theme/tokens';
+
+import { SHOWN_FROM, type Match } from '../match';
+import { avatarTone } from '../tone';
 
 const open = (id: string) => router.push({ pathname: '/(app)/mentor/[id]', params: { id } });
 
@@ -25,91 +30,99 @@ function Rating({ value }: { value: number }) {
   );
 }
 
-/**
- * Les visages des étudiants qui ont laissé un avis (3 au plus, chacun une fois), en chevauchement : la preuve que de
- * vrais étudiants l'ont rencontré. Photo si la base la donne (avis publié), sinon les initiales.
- */
-function ReviewerFaces({ m, size = 22 }: { m: Mentor; size?: number }) {
+/** « 72 % en commun », ou ce qu'il fait quand on n'a pas de quoi comparer. */
+function MatchLine({ m, match }: { m: Mentor; match?: Match }) {
   const { c } = useTheme();
   const t = useT();
-  const faces = m.reviews.filter((r, i, all) => all.findIndex((x) => (x.avatarPath ?? x.author) === (r.avatarPath ?? r.author)) === i).slice(0, 3);
-  if (!faces.length) return null;
+  const strong = match?.percent != null && match.percent >= SHOWN_FROM;
   return (
-    <View style={{ flexDirection: 'row' }} accessible accessibilityLabel={t('mentors.tile.reviewedBy', { names: faces.map((r) => r.author).join(', ') })}>
-      {faces.map((r, i) => (
-        <View key={r.id ?? `${r.author}-${i}`} style={{ marginStart: i ? -size / 3 : 0, zIndex: faces.length - i }}>
-          <Avatar name={r.author} size={size} color={c.muted} uri={r.avatarUrl} cacheKey={r.avatarPath} ring={c.card} />
+    <Text variant="caption" color={strong || m.availableThisWeek ? c.mentorInk : c.muted} numberOfLines={1}>
+      {strong ? t('choose.match', { n: match.percent }) : m.availableThisWeek ? t('mentors.tile.available') : t('mentors.tile.full')}
+    </Text>
+  );
+}
+
+/** Carte verticale (carrousel « Mentors pour toi ») : la nuit, l'arc de la fiche, et le visage posé entre les deux. */
+export function MentorTile({ m, match }: { m: Mentor; match?: Match }) {
+  const { c } = useTheme();
+  const styles = useStyles();
+  const name = `${m.firstName} ${m.lastName}`.trim();
+  return (
+    <PressableScale onPress={() => open(m.id)} style={styles.tile}>
+      <View style={styles.tileClip}>
+        <LinearGradient colors={[studentNight[1], studentNight[2], studentNight[3]]} start={{ x: 0.1, y: 0 }} end={{ x: 0.7, y: 1 }} style={styles.tileSky} />
+        <Svg width={TILE_W} height={29} style={styles.tileArc}>
+          <Path d={`M0 29 V28 Q${TILE_W / 2} -24 ${TILE_W} 28 V29 Z`} fill={c.card} />
+        </Svg>
+        <View style={{ alignItems: 'center', marginTop: 16 }}>
+          <View style={{ borderRadius: 60, padding: 4, backgroundColor: c.card }}>
+            <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={98} color={avatarTone(name)} progress={(match?.percent ?? 0) / 100} on="day" />
+          </View>
         </View>
-      ))}
+        <View style={styles.tileWords}>
+          <Text variant="h3" numberOfLines={1} align="center">
+            {name}
+          </Text>
+          <MatchLine m={m} match={match} />
+          <Text variant="small" color={c.subtle} numberOfLines={1} align="center" style={{ marginTop: 6 }}>
+            {m.headline || m.study}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+              <MapPin size={12} color={tactile.turquoise.face[1]} />
+              <Text variant="caption" color={c.subtle}>
+                {m.city}
+              </Text>
+            </View>
+            <Rating value={m.rating} />
+          </View>
+        </View>
+      </View>
+    </PressableScale>
+  );
+}
+
+/**
+ * Ligne de la liste Explorer (dans un ListGroup) : son visage, ce que vous avez en commun, son métier et sa ville.
+ * `pick` : l'interrupteur « garder dans ma sélection ».
+ */
+export function MentorRow({ m, match, pick }: { m: Mentor; match?: Match; pick?: { on: boolean; onChange: (on: boolean) => void } }) {
+  const { c } = useTheme();
+  const t = useT();
+  const styles = useStyles();
+  const name = `${m.firstName} ${m.lastName}`.trim();
+  return (
+    <View style={styles.row}>
+      <PressableScale
+        scaleTo={0.985}
+        onPress={() => open(m.id)}
+        style={styles.rowMain}
+        accessibilityLabel={`${name}, ${m.headline}, ${m.city}. ${m.availableThisWeek ? t('mentors.tile.available') : t('mentors.tile.full')}`}>
+        <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={64} color={avatarTone(name)} progress={(match?.percent ?? 0) / 100} on="day" />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text variant="h3" numberOfLines={1}>
+            {name}
+          </Text>
+          <MatchLine m={m} match={match} />
+          <Text variant="small" color={c.subtle} numberOfLines={1} style={{ marginTop: 3 }}>
+            {m.headline ? `${m.headline} · ` : ''}
+            {m.city}
+          </Text>
+        </View>
+      </PressableScale>
+      {pick ? <PickSwitch on={pick.on} onChange={pick.onChange} accessibilityLabel={t('choose.keepA11y', { name: m.firstName })} /> : <ChevronRight size={16} color={c.muted} />}
     </View>
   );
 }
 
-/** Carte verticale (carrousel « Mentors pour toi »). */
-export function MentorTile({ m }: { m: Mentor }) {
-  const { c } = useTheme();
-  const t = useT();
-  const styles = useStyles();
-  return (
-    <PressableScale onPress={() => open(m.id)} style={styles.tile}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <Avatar name={`${m.firstName} ${m.lastName}`} color={m.avatarColor} uri={m.avatarUrl} cacheKey={m.avatarPath} size={52} online={m.availableThisWeek} />
-        <Rating value={m.rating} />
-      </View>
-      <View style={{ gap: 2, marginTop: 12 }}>
-        <Text variant="h3" numberOfLines={1}>
-          {m.firstName} {m.lastName}
-        </Text>
-        <Text variant="small" color={c.muted} numberOfLines={1}>
-          {m.study} · {m.city}
-        </Text>
-      </View>
-      <Text variant="small" color={c.subtle} numberOfLines={2} style={{ marginTop: 10, minHeight: 36 }}>
-        {m.specialties.slice(0, 3).map(specialtyLabel).join(' · ')}
-      </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
-        <Text variant="caption" color={m.availableThisWeek ? c.mentorInk : c.muted} numberOfLines={1} style={{ flex: 1 }}>
-          {m.availableThisWeek ? t('mentors.tile.available') : t('mentors.tile.full')}
-        </Text>
-        <ReviewerFaces m={m} />
-      </View>
-    </PressableScale>
-  );
-}
+const TILE_W = 188;
 
-/** Ligne de la liste Explorer (dans un ListGroup) : qui, où, pour quoi. */
-export function MentorRow({ m }: { m: Mentor }) {
-  const { c } = useTheme();
-  const t = useT();
-  const styles = useStyles();
-  return (
-    <PressableScale
-      scaleTo={0.985}
-      onPress={() => open(m.id)}
-      style={styles.row}
-      accessibilityLabel={`${m.firstName} ${m.lastName}, ${m.headline}, ${m.city}. ${m.availableThisWeek ? t('mentors.tile.available') : t('mentors.tile.full')}`}>
-      <Avatar name={`${m.firstName} ${m.lastName}`} color={m.avatarColor} uri={m.avatarUrl} cacheKey={m.avatarPath} size={52} online={m.availableThisWeek} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text variant="h3" numberOfLines={1} style={{ flex: 1 }}>
-            {m.firstName} {m.lastName}
-          </Text>
-          {/* Pas de visages ici : la ligne est serrée, le nom passe d'abord (ils restent sur la carte et la fiche). */}
-          <Rating value={m.rating} />
-        </View>
-        <Text variant="small" color={c.muted} numberOfLines={1}>
-          {m.headline} · {m.city}
-        </Text>
-        <Text variant="small" color={c.subtle} numberOfLines={1} style={{ marginTop: 4 }}>
-          {m.specialties.slice(0, 3).map(specialtyLabel).join(' · ')}
-        </Text>
-      </View>
-      <ChevronRight size={16} color={c.muted} />
-    </PressableScale>
-  );
-}
-
-const useStyles = makeStyles(({ c }) => ({
-  tile: { width: 200, padding: 16, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.line },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14 },
+const useStyles = makeStyles(({ c, shadow }) => ({
+  tile: { width: TILE_W, borderRadius: radius.xxl, backgroundColor: c.card, ...shadow.sm },
+  tileClip: { borderRadius: radius.xxl, overflow: 'hidden', paddingBottom: 16 },
+  tileSky: { position: 'absolute', left: 0, right: 0, top: 0, height: 86 },
+  tileArc: { position: 'absolute', top: 58 },
+  tileWords: { alignItems: 'center', paddingHorizontal: 12, marginTop: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
 }));

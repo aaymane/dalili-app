@@ -9,11 +9,11 @@ import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
-import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Calendar } from '@/components/ui/Calendar';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import { remoteCreateBooking } from '@/data/api';
 import { useCancelBooking, useMentor, useMentors, useMyBookings } from '@/data/hooks';
@@ -29,6 +29,7 @@ import { activeBooking } from '@/features/mentors/appointments';
 import { SlotPicker } from '@/features/mentors/components/SlotPicker';
 import { useBusyTimes, useMentorSlots } from '@/features/mentors/hooks';
 import { specialtyLabel } from '@/features/mentors/specialties';
+import { avatarTone } from '@/features/mentors/tone';
 
 /** Heures que l'étudiant peut proposer. Ce ne sont pas des disponibilités : le mentor accepte selon son moment. */
 const TIMES = ['09:00', '10:30', '12:00', '14:00', '16:00', '18:00', '19:30', '21:00'];
@@ -136,7 +137,7 @@ export default function Reserve() {
       }>
       <View style={{ paddingHorizontal: 20, gap: 18 }}>
         <Animated.View entering={rise()} style={styles.who}>
-          <Avatar name={`${m.firstName} ${m.lastName}`} color={m.avatarColor} uri={m.avatarUrl} cacheKey={m.avatarPath} size={52} />
+          <RingPortrait name={`${m.firstName} ${m.lastName}`} color={avatarTone(`${m.firstName} ${m.lastName}`.trim())} uri={m.avatarUrl} cacheKey={m.avatarPath} size={72} on="day" />
           <View style={{ flex: 1 }}>
             <Text variant="smallStrong" color={c.electric}>
               {t('mentors.book.freeCall')}

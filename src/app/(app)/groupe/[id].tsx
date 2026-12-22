@@ -7,6 +7,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ListGroup } from '@/components/ui/ListGroup';
@@ -14,13 +15,14 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { useEvents, useGroup, usePosts } from '@/data/hooks';
-import { EventRow, GroupMark, useJoinGroup } from '@/features/community/components/GroupCard';
-import { AddCoverRow, CoverPhoto, useChangeCover } from '@/features/community/cover';
+import { EventRow, useJoinGroup } from '@/features/community/components/GroupCard';
+import { Artwork, Emblem } from '@/features/community/components/Artwork';
+import { Poster } from '@/features/community/components/Poster';
+import { AddCoverRow, useChangeCover } from '@/features/community/cover';
 import { PostCard } from '@/features/community/components/PostCard';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { wash } from '@/lib/color';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
@@ -52,28 +54,42 @@ export default function GroupPage() {
   const active = [...new Set(posts.flatMap((p) => [p.author, ...p.comments.map((x) => x.author)]))].filter((n) => n !== me);
 
   return (
-    // Le haut de l'écran prend la couleur du groupe, en lavis : pas de bannière.
-    <Screen top={wash(g.cover[0], c.bg)} padded={false} header={<AppHeader back />}>
-      <View style={{ paddingHorizontal: 20, gap: 22 }}>
-        <Animated.View entering={rise()} style={{ gap: 16 }}>
-          {g.coverUrl ? (
-            <CoverPhoto uri={g.coverUrl} cacheKey={g.coverPath} onChange={g.isMine ? cover.change : undefined} busy={cover.busy} />
-          ) : (
-            <GroupMark colors={g.cover} emoji={g.emoji} size={76} />
-          )}
-          <View style={{ gap: 4 }}>
-            <Text variant="hero">{g.name}</Text>
-            <Text variant="small" color={c.subtle}>
-              {t('community.group.membersCity', { count: g.members, city: g.city })} · {g.privacy === 'private' ? t('community.private') : t('community.public')}
-            </Text>
+    // L'affiche du groupe en plein écran ; la fiche se lève dessus, l'emblème posé sur son arc.
+    <Screen
+      backdrop={
+        <Poster>
+          <Artwork id={g.id} colors={g.cover} uri={g.coverUrl} cacheKey={g.coverPath} />
+        </Poster>
+      }
+      padded={false}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader back />
+        </SchemeContext>
+      }>
+      <View style={{ height: 120 }} />
+      <ArcSheet style={{ paddingHorizontal: 20, gap: 22, minHeight: 560 }}>
+        <Animated.View entering={rise()} style={{ gap: 16, marginTop: -72 }}>
+          <View style={{ alignItems: 'center', gap: 12 }}>
+            <View style={{ padding: 6, borderRadius: 70, backgroundColor: c.bg }}>
+              <Emblem colors={g.cover} emoji={g.emoji} size={100} />
+            </View>
+            <View style={{ alignItems: 'center', gap: 4 }}>
+              <Text variant="hero" align="center">
+                {g.name}
+              </Text>
+              <Text variant="small" color={c.subtle} align="center">
+                {t('community.group.membersCity', { count: g.members, city: g.city })} · {g.privacy === 'private' ? t('community.private') : t('community.public')}
+              </Text>
+            </View>
           </View>
           {g.description ? (
-            <Text variant="body" color={c.subtle} numberOfLines={g.isMember ? 3 : undefined}>
+            <Text variant="body" color={c.subtle} align="center" numberOfLines={g.isMember ? 3 : undefined}>
               {g.description}
             </Text>
           ) : null}
           {g.tags.length ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
               {g.tags.map((tag) => (
                 <View key={tag} style={styles.tag}>
                   <Text variant="caption" color={c.subtle}>
@@ -83,7 +99,7 @@ export default function GroupPage() {
               ))}
             </View>
           ) : null}
-          {g.isMine && !g.coverUrl ? <AddCoverRow onPress={cover.change} busy={cover.busy} /> : null}
+          {g.isMine ? <AddCoverRow onPress={cover.change} busy={cover.busy} change={!!g.coverUrl} /> : null}
           {g.isMember ? (
             <View style={styles.memberRow}>
               <View style={styles.memberPill}>
@@ -167,7 +183,7 @@ export default function GroupPage() {
             </ListGroup>
           </Animated.View>
         )}
-      </View>
+      </ArcSheet>
       <BottomSheet visible={menu} onClose={() => setMenu(false)}>
         <ListGroup>
           <PressableScale

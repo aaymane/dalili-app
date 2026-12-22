@@ -12,6 +12,7 @@ import { useJourneyStore } from '@/features/journey/store';
 import { fetchProfile, restoreAvatar, syncProfile } from '@/features/profile/api';
 import { clearLocalAvatars } from '@/features/profile/avatar';
 import { useNotebook } from '@/features/mentors/notebook/store';
+import { useShortlist } from '@/features/mentors/shortlist';
 import { useProfile } from '@/features/profile/store';
 
 import { mergeJourney, mergeProfile } from './merge';
@@ -33,6 +34,7 @@ export function resetLocalData() {
   useJourneyStore.getState().reset();
   useLocalDb.getState().reset();
   useNotebook.getState().reset();
+  useShortlist.getState().reset();
   useProfile.getState().reset();
   clearLocalAvatars();
   // Le coffre : la liste et les fichiers du mode démo, les aperçus ouverts, et on le referme.

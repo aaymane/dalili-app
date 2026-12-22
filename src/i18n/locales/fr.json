@@ -1980,5 +1980,31 @@
       "confirm": "C’est toujours bon pour notre appel ? Si tu as un empêchement, dis-le-moi, on trouve un autre moment.",
       "thanks": "Merci pour cet appel ! Écris-moi dès que tu as avancé, ou si quelque chose coince."
     }
+  },
+  "choose": {
+    "match": "{{n}} % en commun",
+    "other": "Peut t’aider en vidéo",
+    "city": "Vit à {{city}}",
+    "country": "Même pays d’origine",
+    "topic": "T’aide : {{topic}}",
+    "free": "Disponible",
+    "pass": "Passer",
+    "keep": "Garder",
+    "undo": "Revenir",
+    "book": "Réserver",
+    "passA11y": "Passer {{name}}",
+    "keepA11y": "Garder {{name}} dans ta sélection",
+    "bookA11y": "Réserver un appel avec {{name}}",
+    "undoA11y": "Revenir au mentor précédent",
+    "cardA11y": "{{name}}, {{headline}}, {{city}}. {{match}}. Ouvrir sa fiche",
+    "doneTitle": "Ta sélection est prête",
+    "doneText": "Compare-les tranquillement juste en dessous, puis réserve un appel.",
+    "seenTitle": "Tu as vu tout le monde",
+    "seenText": "Personne en vue ? Reprends depuis le début, ou regarde la liste.",
+    "restart": "Recommencer",
+    "all": "Tous les mentors",
+    "allSub": "Les plus proches de toi d’abord",
+    "selection": "Ma sélection",
+    "selectionEmpty": "Garde un mentor : il t’attendra ici."
   }
 }

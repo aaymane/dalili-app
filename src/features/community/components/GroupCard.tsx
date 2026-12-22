@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { toast } from '@/components/feedback/Toast';
 import { ChevronRight } from '@/components/ui/DirIcons';
@@ -13,9 +13,13 @@ import { remoteJoinGroup } from '@/data/api';
 import { MY_GROUPS, type EventWithState, type GroupWithState } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import { t, useT } from '@/i18n';
-import { formatTime, monthShort, weekdayName } from '@/lib/date';
+import { formatTime, monthShort, relativeDays, weekdayName } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { fonts, radius } from '@/theme/tokens';
+import { fonts, radius, tactile } from '@/theme/tokens';
+
+import { Artwork, Emblem } from './Artwork';
+
+const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
 /**
  * Rejoindre ou quitter un groupe. Avec un compte, la base est la vérité : l'écran change tout de suite, puis relit
@@ -44,30 +48,6 @@ export function useJoinGroup() {
 const openGroup = (id: string) => router.push({ pathname: '/(app)/groupe/[id]', params: { id } });
 const openEvent = (id: string) => router.push({ pathname: '/(app)/evenement/[id]', params: { id } });
 
-/**
- * L'icône d'un groupe ou d'un événement : sa photo de couverture si le créateur en a mis une, sinon ses couleurs
- * et son emoji.
- */
-export function GroupMark({ colors, emoji, size = 48, uri, cacheKey }: { colors: readonly [string, string]; emoji: string; size?: number; uri?: string | null; cacheKey?: string | null }) {
-  if (uri)
-    return (
-      <View style={{ width: size, height: size, borderRadius: size * 0.3, overflow: 'hidden' }}>
-        <Image source={{ uri, cacheKey: cacheKey ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
-      </View>
-    );
-  return (
-    <LinearGradient
-      colors={colors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ width: size, height: size, borderRadius: size * 0.3, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: size * 0.48, lineHeight: size * 0.62 }} accessible={false}>
-        {emoji}
-      </Text>
-    </LinearGradient>
-  );
-}
-
 /** Places prises sur la capacité : un filet qui se remplit, et le chiffre. `light` : sur une invitation en couleur. */
 export function SeatsBar({ attendees, capacity, light }: { attendees: number; capacity: number; light?: boolean }) {
   const { c } = useTheme();
@@ -91,10 +71,9 @@ export function GroupRow({ g }: { g: GroupWithState }) {
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
-  const join = useJoinGroup();
   return (
     <PressableScale scaleTo={0.985} onPress={() => openGroup(g.id)} style={styles.row}>
-      <GroupMark colors={g.cover} emoji={g.emoji} uri={g.coverUrl} cacheKey={g.coverPath} />
+      <Emblem colors={g.cover} emoji={g.emoji} uri={g.coverUrl} cacheKey={g.coverPath} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="h3" numberOfLines={1}>
           {g.name}
@@ -106,76 +85,134 @@ export function GroupRow({ g }: { g: GroupWithState }) {
       {g.isMember ? (
         <ChevronRight size={16} color={c.muted} />
       ) : (
-        <PressableScale haptic="select" hitSlop={6} onPress={() => join(g)} style={styles.joinPill} accessibilityRole="button" accessibilityLabel={t('community.joinA11y', { name: g.name })}>
-          <Text variant="smallStrong" color={c.electric}>
-            {t('community.join')}
-          </Text>
-        </PressableScale>
+        <JoinPill g={g} />
       )}
     </PressableScale>
   );
 }
 
+/** « Rejoindre », en relief : bleu tant que tu n'y es pas, coche turquoise ensuite. */
+function JoinPill({ g }: { g: GroupWithState }) {
+  const t = useT();
+  const styles = useStyles();
+  const join = useJoinGroup();
+  if (g.isMember)
+    return (
+      <View style={styles.member}>
+        <Check size={13} color="#0E8F73" strokeWidth={3} />
+        <Text variant="caption" color="#0A6B56">
+          {t('community.member')}
+        </Text>
+      </View>
+    );
+  return (
+    <PressableScale haptic="select" hitSlop={6} onPress={() => join(g)} accessibilityRole="button" accessibilityLabel={t('community.joinA11y', { name: g.name })}>
+      <View style={styles.join}>
+        <LinearGradient colors={tactile.electric.face} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, styles.joinEdge]} />
+        <Text variant="smallStrong" color="#fff">
+          {t('community.join')}
+        </Text>
+      </View>
+    </PressableScale>
+  );
+}
+
+/** Un groupe à découvrir : son affiche, son emblème posé sur l'arc de la carte, et « Rejoindre ». */
+export function GroupPoster({ g, width }: { g: GroupWithState; width: number }) {
+  const { c } = useTheme();
+  const t = useT();
+  const styles = useStyles();
+  return (
+    <PressableScale scaleTo={0.98} onPress={() => openGroup(g.id)} style={[styles.poster, { width }]} accessibilityLabel={`${g.name}. ${t('community.group.membersCity', { count: g.members, city: g.city })}`}>
+      <View style={styles.posterClip}>
+        <View style={{ height: 96 }}>
+          <Artwork id={g.id} colors={g.cover} uri={g.coverUrl} cacheKey={g.coverPath} />
+        </View>
+        <Svg width={width} height={25} style={{ position: 'absolute', top: 72 }}>
+          <Path d={`M0 25 V24 Q${width / 2} -20 ${width} 24 V25 Z`} fill={c.card} />
+        </Svg>
+        <View style={{ alignItems: 'center', marginTop: -46 }}>
+          <View style={{ padding: 4, borderRadius: 40, backgroundColor: c.card }}>
+            {/* La photo est déjà sur l'affiche : l'emblème garde le signe du groupe. */}
+            <Emblem colors={g.cover} emoji={g.emoji} size={58} />
+          </View>
+        </View>
+        <View style={styles.posterWords}>
+          <View style={{ height: 48, justifyContent: 'center' }}>
+            <Text variant="h3" align="center" numberOfLines={2}>
+              {g.name}
+            </Text>
+          </View>
+          <Text variant="caption" color={c.muted} align="center" numberOfLines={1} style={{ marginBottom: 10 }}>
+            {t('community.group.membersCity', { count: g.members, city: g.city })}
+          </Text>
+          <JoinPill g={g} />
+        </View>
+      </View>
+    </PressableScale>
+  );
+}
+
 /**
- * Une invitation (rail « Prochains événements ») : la date en grand, puis le titre, le lieu, l'heure et les places.
- * Les couleurs sont celles de l'événement ; un voile en bas garde le texte lisible.
+ * Une invitation (rail « Prochains événements ») : un vrai billet. En haut l'affiche et la date en très grand ; sous la
+ * perforation, le talon : le titre, le lieu, l'heure et les places.
  */
 export function EventInvite({ e }: { e: EventWithState }) {
-  const { c, gradients } = useTheme();
-  // La couleur de l'événement éclaire le billet en haut à droite (couleur → la même, transparente : pas de bande grise sur iOS).
-  const glow = /^#[0-9a-f]{6}$/i.test(e.cover[0]) ? e.cover[0] : c.electric;
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} style={styles.invite} accessibilityRole="button">
-      {e.coverUrl ? (
-        // La vraie photo de l'événement ; un voile en haut garde la date lisible.
-        <>
-          <Image source={{ uri: e.coverUrl, cacheKey: e.coverPath ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
-          <LinearGradient colors={['rgba(0,0,0,0.3)', 'rgba(0,0,0,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.4 }} style={StyleSheet.absoluteFill} />
-        </>
-      ) : (
-        // Pas de photo : un billet de nuit éclairé par la couleur de l'événement, au lieu d'un aplat saturé et d'un emoji
-        // (dans la charte, le rouge veut dire urgence, et les couleurs vives sont réservées aux statuts).
-        <>
-          <LinearGradient colors={gradients.night} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={[`${glow}8C`, `${glow}00`]} start={{ x: 1, y: 0 }} end={{ x: 0.15, y: 0.75 }} style={StyleSheet.absoluteFill} />
-        </>
-      )}
-      <LinearGradient colors={['rgba(0,0,0,0)', e.coverUrl ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.5)']} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={styles.inviteTop}>
-        <View style={styles.date}>
-          <Text variant="caption" color="rgba(255,255,255,0.8)">
-            {weekdayName(d.getDay(), true)}
-          </Text>
-          <Text style={styles.day}>{d.getDate()}</Text>
-          <Text variant="caption" color="rgba(255,255,255,0.8)">
-            {monthShort(d)}
-          </Text>
+      <View style={styles.inviteClip}>
+        <View style={styles.art}>
+          <Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} />
+          <View style={styles.inviteTop}>
+            <View style={styles.soon}>
+              <Text variant="caption" color="#fff">
+                {upperFirst(relativeDays(d))}
+              </Text>
+            </View>
+            {e.isGoing ? (
+              <View style={[styles.soon, styles.going]}>
+                <Check size={12} color="#062B22" strokeWidth={3} />
+                <Text variant="caption" color="#062B22">
+                  {t('community.going')}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+            <Text style={styles.day}>{d.getDate()}</Text>
+            <View style={{ paddingBottom: 9 }}>
+              <Text variant="smallStrong" color="#fff">
+                {monthShort(d)}
+              </Text>
+              <Text variant="caption" color="rgba(255,255,255,0.85)">
+                {weekdayName(d.getDay(), true)} · {formatTime(e.startsAt)}
+              </Text>
+            </View>
+          </View>
         </View>
-        {e.isGoing ? (
-          <View style={styles.going}>
-            <Check size={12} color={c.white} strokeWidth={3} />
-            <Text variant="caption" color={c.white}>
-              {t('community.going')}
+        <View style={styles.stub}>
+          <View style={{ gap: 3 }}>
+            <Text variant="h2" numberOfLines={1}>
+              {e.title}
+            </Text>
+            <Text variant="small" color={c.subtle} numberOfLines={1}>
+              {e.place} · {e.city}
             </Text>
           </View>
-        ) : null}
-      </View>
-      <View style={{ gap: 4 }}>
-        <Text variant="h2" color={c.white} numberOfLines={2}>
-          {e.title}
-        </Text>
-        <Text variant="small" color="rgba(255,255,255,0.85)" numberOfLines={1} style={{ marginBottom: 8 }}>
-          {e.place} · {formatTime(e.startsAt)}
-        </Text>
-        {/* La perforation du billet : le talon, ce sont les places. */}
+          <SeatsBar attendees={e.attendees} capacity={e.capacity} />
+        </View>
         <View style={styles.perforation} accessible={false}>
           <View style={styles.dashes} />
         </View>
-        <SeatsBar attendees={e.attendees} capacity={e.capacity} light />
       </View>
+      {/* Les deux encoches du billet : la couleur de la page. */}
+      <View style={[styles.notch, { left: -11, backgroundColor: c.bg }]} />
+      <View style={[styles.notch, { right: -11, backgroundColor: c.bg }]} />
     </PressableScale>
   );
 }
@@ -188,10 +225,11 @@ export function EventRow({ e }: { e: EventWithState }) {
   return (
     <PressableScale scaleTo={0.985} onPress={() => openEvent(e.id)} style={styles.row}>
       <View style={styles.dateBox}>
-        <Text variant="h3" style={{ fontSize: 16 }}>
+        <Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} />
+        <Text variant="h2" color="#fff">
           {d.getDate()}
         </Text>
-        <Text variant="caption" color={c.muted} style={{ fontSize: 9 }}>
+        <Text variant="caption" color="#fff" style={{ fontSize: 10, lineHeight: 12 }}>
           {monthShort(d)}
         </Text>
       </View>
@@ -208,21 +246,30 @@ export function EventRow({ e }: { e: EventWithState }) {
   );
 }
 
-export const INVITE_W = 268;
+export const INVITE_W = 286;
+const ART_H = 196;
 
-const useStyles = makeStyles(({ c }) => ({
+const useStyles = makeStyles(({ c, shadow }) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 14, minHeight: 72 },
-  joinPill: { paddingHorizontal: 14, minHeight: 34, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: c.electricSoft },
+  join: { height: 36, paddingHorizontal: 18, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  joinEdge: { borderRadius: 18, boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.6), inset 0px -3px 5px rgba(6,20,90,0.25)' },
+  member: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#CFF5EA' },
+  poster: { borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
+  posterClip: { borderRadius: radius.xl, overflow: 'hidden', paddingBottom: 16 },
+  posterWords: { alignItems: 'center', paddingHorizontal: 12, marginTop: 6 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
-  invite: { width: INVITE_W, height: 248, borderRadius: radius.xl, overflow: 'hidden', padding: 16, justifyContent: 'space-between' },
+  invite: { width: INVITE_W, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.md },
+  inviteClip: { borderRadius: radius.xl, overflow: 'hidden' },
+  art: { height: ART_H, padding: 16, justifyContent: 'space-between' },
   inviteTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  // La date comme sur un carton d'invitation : le jour en très grand.
-  date: { alignItems: 'center', minWidth: 58, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
-  day: { fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 34, color: c.white, letterSpacing: -0.6 },
-  perforation: { height: 1, overflow: 'hidden', marginBottom: 10 },
+  soon: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 11, height: 26, borderRadius: radius.pill, backgroundColor: 'rgba(6,14,48,0.5)' },
+  going: { backgroundColor: '#7DF0D4' },
+  day: { fontFamily: fonts.displayBold, fontSize: 76, lineHeight: 80, color: c.white, letterSpacing: -4 },
+  stub: { padding: 16, paddingTop: 18, gap: 14 },
+  perforation: { position: 'absolute', top: ART_H, left: 18, right: 18, height: 1, overflow: 'hidden' },
   // Un trait pointillé sur un seul bord ne s'affiche pas sur iOS : un cadre pointillé dont on ne garde que le haut.
-  dashes: { height: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.32)', borderRadius: 1 },
-  going: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.2)' },
-  dateBox: { width: 44, height: 46, borderRadius: 12, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
+  dashes: { height: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: c.lineStrong, borderRadius: 1 },
+  notch: { position: 'absolute', top: ART_H - 11, width: 22, height: 22, borderRadius: 11 },
+  dateBox: { width: 52, height: 58, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 }));

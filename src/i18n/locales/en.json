@@ -1980,5 +1980,31 @@
       "confirm": "Still good for our call? If something came up, tell me and we’ll find another time.",
       "thanks": "Thanks for the call! Write to me once you’ve made progress, or if something gets stuck."
     }
+  },
+  "choose": {
+    "match": "{{n}}% in common",
+    "other": "Can help you on video",
+    "city": "Lives in {{city}}",
+    "country": "Same home country",
+    "topic": "Helps with: {{topic}}",
+    "free": "Available",
+    "pass": "Skip",
+    "keep": "Keep",
+    "undo": "Back",
+    "book": "Book",
+    "passA11y": "Skip {{name}}",
+    "keepA11y": "Keep {{name}} in your shortlist",
+    "bookA11y": "Book a call with {{name}}",
+    "undoA11y": "Go back to the previous mentor",
+    "cardA11y": "{{name}}, {{headline}}, {{city}}. {{match}}. Open profile",
+    "doneTitle": "Your shortlist is ready",
+    "doneText": "Take your time comparing them just below, then book a call.",
+    "seenTitle": "You’ve seen everyone",
+    "seenText": "No one stood out? Start again, or browse the list.",
+    "restart": "Start again",
+    "all": "All mentors",
+    "allSub": "Closest to you first",
+    "selection": "My shortlist",
+    "selectionEmpty": "Keep a mentor and you’ll find them here."
   }
 }

@@ -58,8 +58,8 @@ export function CoverPhoto({ uri, cacheKey, onChange, busy }: { uri: string; cac
   );
 }
 
-/** Pas encore de photo : le créateur peut en ajouter une (ligne en pointillés, discrète). */
-export function AddCoverRow({ onPress, busy }: { onPress: () => void; busy?: boolean }) {
+/** Le créateur ajoute une photo, ou la change (ligne en pointillés, discrète). */
+export function AddCoverRow({ onPress, busy, change }: { onPress: () => void; busy?: boolean; change?: boolean }) {
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
@@ -67,7 +67,7 @@ export function AddCoverRow({ onPress, busy }: { onPress: () => void; busy?: boo
     <PressableScale onPress={onPress} disabled={busy} style={styles.add} accessibilityRole="button">
       {busy ? <ActivityIndicator size="small" color={c.electric} /> : <ImagePlus size={18} color={c.electric} />}
       <Text variant="smallStrong" color={c.electric}>
-        {t('community.cover.add')}
+        {t(change ? 'community.cover.change' : 'community.cover.add')}
       </Text>
     </PressableScale>
   );

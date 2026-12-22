@@ -80,3 +80,12 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
   posée sous le verre peint : le texte blanc se lit même avant la première image.
 - **Piège** : `dev-profil` doit OUBLIER la fiche mentor (`resetQueries`), sinon `useMentorRoleSync` navigue pendant
   l'ouverture de l'écran et iOS plante (« pushing the same view controller instance more than once »).
+
+## Vague 4 : choisir son mentor, groupes, événements
+
+- **Choisir son mentor** (Explorer) : une pile de cartes sur la nuit (`MentorDeck`). Le visage est posé sur l'arc de sa fiche. Glisser ou toucher : garder, passer, revenir, réserver. En arabe, les côtés s'inversent avec les boutons. La recherche, les villes et la liste complète restent dessous, avec un interrupteur en relief (`PickSwitch`).
+- **« 72 % en commun » n'est jamais inventé** (`features/mentors/match.ts`, testé) : même ville (2), même pays d'origine (2), sujets qui t'inquiètent (3), disponible (1), rapporté à ce qu'on peut comparer. Moins de deux réponses dans le profil : aucun chiffre. Sous 30 % : on dit seulement qu'il peut aider en vidéo.
+- **Ma sélection** (`features/mentors/shortlist.ts`) : sur ce téléphone seulement, effacée au changement de compte. Le mentor n'en sait rien.
+- **Fiche du mentor** : le portrait se range dans l'en-tête au défilement (sous le doigt, sans ressort).
+- **Affiches** (`features/community/components/Artwork.tsx`) : la photo du créateur, sinon une scène dessinée dans ses couleurs, toujours la même pour un groupe donné. Les emojis de la base deviennent des icônes gravées (`Emblem`) ; un emoji inconnu donne l'icône « groupe ».
+- **Billets** : l'événement est un billet à encoches (`EventInvite`) ; sa page et celle du groupe s'ouvrent sur l'affiche en plein écran (`Poster`), la fiche se lève dessus.

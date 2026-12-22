@@ -382,6 +382,8 @@ export const tactile = {
   electric: { face: ['#5C8CFF', '#0F4DEB'], ink: '#FFFFFF' },
 } as const;
 export type Tactile = keyof typeof tactile;
+/** La nuit de l'étudiant : du bleu profond à l'électrique (choix du mentor, communauté). */
+export const studentNight = ['#060B22', '#0A1A4A', '#123C9C', '#2E78D6'] as const;
 /** La nuit de l'espace mentor : du bleu profond au turquoise. */
 export const mentorNight = ['#060B22', '#0A1F47', '#0E4A5C', '#127568'] as const;
 
