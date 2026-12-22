@@ -3,9 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { toast } from '@/components/feedback/Toast';
+import { GlassFolder, GlassTicket } from '@/components/material/SoftGlass';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -118,45 +118,32 @@ function JoinPill({ g }: { g: GroupWithState }) {
   );
 }
 
-/** Un groupe à découvrir : son affiche, son emblème posé sur l'arc de la carte, et « Rejoindre ». */
+/** Un groupe à découvrir : un dossier en verre dépoli, à sa couleur. Son nom se lit sur le verre. */
 export function GroupPoster({ g, width }: { g: GroupWithState; width: number }) {
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   return (
-    <PressableScale scaleTo={0.98} onPress={() => openGroup(g.id)} style={[styles.poster, { width }]} accessibilityLabel={`${g.name}. ${t('community.group.membersCity', { count: g.members, city: g.city })}`}>
-      <View style={styles.posterClip}>
-        <View style={{ height: 96 }}>
-          <Artwork id={g.id} colors={g.cover} uri={g.coverUrl} cacheKey={g.coverPath} />
-        </View>
-        <Svg width={width} height={25} style={{ position: 'absolute', top: 72 }}>
-          <Path d={`M0 25 V24 Q${width / 2} -20 ${width} 24 V25 Z`} fill={c.card} />
-        </Svg>
-        <View style={{ alignItems: 'center', marginTop: -46 }}>
-          <View style={{ padding: 4, borderRadius: 40, backgroundColor: c.card }}>
-            {/* La photo est déjà sur l'affiche : l'emblème garde le signe du groupe. */}
-            <Emblem colors={g.cover} emoji={g.emoji} size={58} />
-          </View>
-        </View>
-        <View style={styles.posterWords}>
-          <View style={{ height: 48, justifyContent: 'center' }}>
-            <Text variant="h3" align="center" numberOfLines={2}>
-              {g.name}
-            </Text>
-          </View>
-          <Text variant="caption" color={c.muted} align="center" numberOfLines={1} style={{ marginBottom: 10 }}>
-            {t('community.group.membersCity', { count: g.members, city: g.city })}
-          </Text>
-          <JoinPill g={g} />
-        </View>
+    <GlassFolder id={g.id} colors={g.cover} uri={g.coverUrl} width={width} height={232} top={54}>
+      <PressableScale scaleTo={0.98} onPress={() => openGroup(g.id)} style={styles.poster} accessibilityLabel={`${g.name}. ${t('community.group.membersCity', { count: g.members, city: g.city })}`}>
+        <Emblem colors={g.cover} emoji={g.emoji} size={38} />
+        <Text variant="h3" numberOfLines={2} style={{ marginTop: 9 }}>
+          {g.name}
+        </Text>
+        <Text variant="caption" color={c.subtle} numberOfLines={1}>
+          {t('community.group.membersCity', { count: g.members, city: g.city })}
+        </Text>
+      </PressableScale>
+      <View style={styles.posterJoin} pointerEvents="box-none">
+        <JoinPill g={g} />
       </View>
-    </PressableScale>
+    </GlassFolder>
   );
 }
 
 /**
  * Une invitation (rail « Prochains événements ») : un vrai billet. En haut l'affiche et la date en très grand ; sous la
- * perforation, le talon : le titre, le lieu, l'heure et les places.
+ * perforation, le talon en verre dépoli : le titre, le lieu, l'heure et les places.
  */
 export function EventInvite({ e }: { e: EventWithState }) {
   const { c } = useTheme();
@@ -164,10 +151,9 @@ export function EventInvite({ e }: { e: EventWithState }) {
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
-    <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} style={styles.invite} accessibilityRole="button">
-      <View style={styles.inviteClip}>
+    <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} accessibilityRole="button">
+      <GlassTicket id={e.id} colors={e.cover} uri={e.coverUrl} width={INVITE_W} height={ART_H + STUB_H} fold={ART_H}>
         <View style={styles.art}>
-          <Artwork id={e.id} colors={e.cover} uri={e.coverUrl} cacheKey={e.coverPath} />
           <View style={styles.inviteTop}>
             <View style={styles.soon}>
               <Text variant="caption" color="#fff">
@@ -209,10 +195,7 @@ export function EventInvite({ e }: { e: EventWithState }) {
         <View style={styles.perforation} accessible={false}>
           <View style={styles.dashes} />
         </View>
-      </View>
-      {/* Les deux encoches du billet : la couleur de la page. */}
-      <View style={[styles.notch, { left: -11, backgroundColor: c.bg }]} />
-      <View style={[styles.notch, { right: -11, backgroundColor: c.bg }]} />
+      </GlassTicket>
     </PressableScale>
   );
 }
@@ -247,20 +230,18 @@ export function EventRow({ e }: { e: EventWithState }) {
 }
 
 export const INVITE_W = 286;
-const ART_H = 196;
+const ART_H = 188;
+const STUB_H = 124;
 
-const useStyles = makeStyles(({ c, shadow }) => ({
+const useStyles = makeStyles(({ c }) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 14, minHeight: 72 },
   join: { height: 36, paddingHorizontal: 18, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   joinEdge: { borderRadius: 18, boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.6), inset 0px -3px 5px rgba(6,20,90,0.25)' },
   member: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#CFF5EA' },
-  poster: { borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
-  posterClip: { borderRadius: radius.xl, overflow: 'hidden', paddingBottom: 16 },
-  posterWords: { alignItems: 'center', paddingHorizontal: 12, marginTop: 6 },
+  poster: { flex: 1, paddingTop: 66, paddingHorizontal: 14 },
+  posterJoin: { position: 'absolute', start: 14, bottom: 14 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
-  invite: { width: INVITE_W, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.md },
-  inviteClip: { borderRadius: radius.xl, overflow: 'hidden' },
   art: { height: ART_H, padding: 16, justifyContent: 'space-between' },
   inviteTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   soon: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 11, height: 26, borderRadius: radius.pill, backgroundColor: 'rgba(6,14,48,0.5)' },
@@ -270,6 +251,5 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   perforation: { position: 'absolute', top: ART_H, left: 18, right: 18, height: 1, overflow: 'hidden' },
   // Un trait pointillé sur un seul bord ne s'affiche pas sur iOS : un cadre pointillé dont on ne garde que le haut.
   dashes: { height: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: c.lineStrong, borderRadius: 1 },
-  notch: { position: 'absolute', top: ART_H - 11, width: 22, height: 22, borderRadius: 11 },
   dateBox: { width: 52, height: 58, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 }));

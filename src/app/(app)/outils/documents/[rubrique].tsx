@@ -1,18 +1,18 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { Text } from '@/components/ui/Text';
 import { AddFlow, type AddPreset } from '@/features/documents/components/AddFlow';
+import { CategoryFolder } from '@/features/documents/components/CategoryFolder';
 import { DocumentRow, SuggestionRow } from '@/features/documents/components/DocumentRow';
-import { CATEGORY_LOOK, isCategory, SUGGESTIONS } from '@/features/documents/categories';
+import { isCategory, SUGGESTIONS } from '@/features/documents/categories';
 import { useByCategory, useReadiness, useVaultDocuments } from '@/features/documents/hooks';
 import type { VaultDoc } from '@/features/documents/store';
 import { useT } from '@/i18n';
@@ -27,6 +27,7 @@ export default function Rubrique() {
   const { rubrique } = useLocalSearchParams<{ rubrique: string }>();
   const { c, gradients } = useTheme();
   const t = useT();
+  const { width } = useWindowDimensions();
   const styles = useStyles();
   const { data, isPending } = useVaultDocuments();
   const byCategory = useByCategory(data);
@@ -35,7 +36,6 @@ export default function Rubrique() {
   const [preset, setPreset] = useState<AddPreset>({});
   if (!isCategory(rubrique)) return <Redirect href="/(app)/outils/documents" />;
 
-  const look = CATEGORY_LOOK[rubrique];
   const name = t(`vault.categories.${rubrique}`);
   const docs = byCategory[rubrique] ?? [];
   const suggestions = SUGGESTIONS.filter((s) => s.category === rubrique);
@@ -51,17 +51,9 @@ export default function Rubrique() {
       header={<AppHeader back />}
       footer={<Button label={t('vault.addIn', { category: name })} size="lg" full iconLeft={<Plus size={20} color={c.onAccent} />} onPress={() => addWith({ category: rubrique })} />}>
       <View style={styles.page}>
-        <Animated.View entering={rise()} style={styles.head}>
-          <IconTile icon={look.icon} tone={look.tone} size={52} />
-          <View style={{ flex: 1 }}>
-            <Text variant="hero" numberOfLines={2}>
-              {name}
-            </Text>
-            <Text variant="small" color={c.muted}>
-              {docs.length ? t('vault.count', { count: docs.length }) : t('vault.empty')}
-            </Text>
-          </View>
-        </Animated.View>
+        <View style={{ alignItems: 'center', marginBottom: 6 }}>
+          <CategoryFolder category={rubrique} papers={docs.map((d) => d.title)} width={Math.min(width - 72, 340)} height={236} big />
+        </View>
 
         {docs.length ? (
           <ListGroup>
@@ -108,6 +100,5 @@ export default function Rubrique() {
 
 const useStyles = makeStyles(({ c }) => ({
   page: { paddingHorizontal: 20, gap: 20, paddingBottom: 24 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   empty: { paddingVertical: 28, paddingHorizontal: 16, borderRadius: radius.xl, borderWidth: 1, borderStyle: 'dashed', borderColor: c.lineStrong },
 }));

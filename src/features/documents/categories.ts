@@ -19,6 +19,17 @@ export const CATEGORY_LOOK: Record<Category, { icon: LucideIcon; tone: Tone }> =
   other: { icon: Folder, tone: 'slate' },
 };
 
+/** La matière de chaque dossier : une famille de couleurs, pour le reconnaître de loin. */
+export const CATEGORY_MATTER: Record<Category, readonly [string, string]> = {
+  identity: ['#1F7FD6', '#0A2A5E'],
+  studies: ['#4B5BE0', '#1A1B5E'],
+  housing: ['#E0703A', '#3A1530'],
+  money: ['#12967C', '#073B3F'],
+  health: ['#D9486A', '#3B1040'],
+  work: ['#C98A1E', '#2B1B3C'],
+  other: ['#5A7196', '#141E3C'],
+};
+
 export type SuggestionKey = 'passport' | 'photos' | 'birth' | 'diplomas' | 'tcf' | 'admission' | 'cvec' | 'lease' | 'visale' | 'homeInsurance' | 'resources' | 'rib';
 type HintKey = 'passport' | 'photos' | 'birth';
 

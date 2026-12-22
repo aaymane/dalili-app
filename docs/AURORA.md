@@ -89,3 +89,10 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
 - **Fiche du mentor** : le portrait se range dans l'en-tête au défilement (sous le doigt, sans ressort).
 - **Affiches** (`features/community/components/Artwork.tsx`) : la photo du créateur, sinon une scène dessinée dans ses couleurs, toujours la même pour un groupe donné. Les emojis de la base deviennent des icônes gravées (`Emblem`) ; un emoji inconnu donne l'icône « groupe ».
 - **Billets** : l'événement est un billet à encoches (`EventInvite`) ; sa page et celle du groupe s'ouvrent sur l'affiche en plein écran (`Poster`), la fiche se lève dessus.
+
+## Vague 5 : le verre dépoli
+
+- **La matière** (`components/material/SoftGlass.tsx`) : une encre marbrée calculée dans les couleurs de l'objet, puis une plaque de verre qui floute vraiment ce qu'elle recouvre (`BackdropBlur` de Skia). Formes et couleurs dans `soft-glass-shapes.ts`, repli en dégradés sur le web.
+- **`GlassFolder`** : le dossier. Vide, sa matière dépasse derrière l'onglet ; rempli, ses papiers sortent en éventail et montent encore sous le doigt. Coffre à documents (`CategoryFolder`) et groupes (`GroupPoster`).
+- **`GlassTicket`** : le billet d'un événement, talon en verre, encoches vraiment découpées.
+- **Règles** : le voile s'épaissit en bas, là où on lit. « Réduire la transparence » : verre opaque. « Réduire les animations » : papiers déjà sortis. En arabe, l'onglet change de côté. La toile ne se redessine que si les papiers bougent.

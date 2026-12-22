@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { useLocalDb } from '@/data/local-db';
 import { useAuth } from '@/features/auth/store';
+import type { Category } from '@/features/documents/categories';
 import { VAULT_KEY } from '@/features/documents/hooks';
 import { unlockVault } from '@/features/documents/lock';
 import { useVaultDemo } from '@/features/documents/store';
@@ -122,9 +123,9 @@ export default function DevProfil() {
     if (langue) useLanguage.getState().setPreference(langue);
     if (coffre) {
       // Des fiches sans fichier (PDF) : assez pour voir la liste, les badges et la date d'expiration.
-      const doc = (id: string, title: string, days: number | null, kind: string | null) => ({
+      const doc = (id: string, title: string, days: number | null, kind: string | null, category: Category = 'identity') => ({
         id: `demo-${id}`,
-        category: 'identity' as const,
+        category,
         kind,
         title,
         type: 'application/pdf' as const,
@@ -133,7 +134,7 @@ export default function DevProfil() {
         path: `${id}.pdf`,
         expiresOn: days == null ? null : toISODate(addDays(new Date(), days)),
       });
-      useVaultDemo.setState({ docs: [doc('titre', 'Titre de séjour', 20, null), doc('passeport', 'Passeport', 730, 'passport'), doc('attestation', 'Attestation d’hébergement', null, null)] });
+      useVaultDemo.setState({ docs: [doc('titre', 'Titre de séjour', 20, null), doc('passeport', 'Passeport', 730, 'passport'), doc('attestation', 'Attestation d’hébergement', null, null), doc('admission', 'Lettre d’admission', null, 'admission', 'studies'), doc('diplome', 'Diplôme de licence', null, 'diplomas', 'studies'), doc('bail', 'Bail signé', null, 'lease', 'housing')] });
       unlockVault();
       void queryClient.invalidateQueries({ queryKey: VAULT_KEY });
     }

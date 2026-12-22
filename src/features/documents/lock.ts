@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -19,6 +20,8 @@ let mod: LocalAuth | null | undefined;
 async function localAuth(): Promise<LocalAuth | null> {
   if (mod !== undefined) return mod;
   if (Platform.OS === 'web') return (mod = null);
+  // Un build plus ancien n'a pas le module : on le sait avant de le charger.
+  if (!requireOptionalNativeModule('ExpoLocalAuthentication')) return (mod = null);
   try {
     mod = await import('expo-local-authentication');
   } catch {
