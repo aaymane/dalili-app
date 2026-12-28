@@ -96,7 +96,9 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
 - **`GlassFolder`** : le dossier. Vide, sa matière dépasse derrière l'onglet ; rempli, ses papiers sortent en éventail et montent encore sous le doigt. Réservé au coffre à documents (`CategoryFolder`).
 - **`GlassTicket`** : le billet d'un événement, talon en verre, encoches vraiment découpées.
 - **Règles** : le voile s'épaissit en bas, là où on lit. « Réduire la transparence » : verre opaque. « Réduire les animations » : papiers déjà sortis. En arabe, l'onglet change de côté. La toile ne se redessine que si les papiers bougent.
-- **`GlassCard`** : `arc` (mentors : le verre se lève en horizon, le visage s'y pose) ou `plate` (groupes : une plaque flotte dans la matière). Chaque objet a sa forme, la matière est commune.
+- **`GlassCard`** : `arc` (mentors : le verre se lève en horizon, le visage s'y pose) ou `plate` (groupes : une plaque flotte devant leur ville). Chaque objet a sa forme, la matière est commune.
+- **Les villes** (`features/community/city-scene.ts`) : groupes et événements montrent leur ville, jamais du marbre, réservé aux dossiers et aux billets.
+- **Le ciel** (`Screen sky="student"`) : il dit le rôle et l'avancée du parcours. Jamais une couleur choisie pour décorer un écran.
 - **`GlassIcon`** : les icônes des groupes, dessinées pour DALILI (`glass-icon-shapes.ts`) : une forme pleine, une forme de verre qui la floute. L'emoji choisi par le créateur donne l'icône ; inconnu, c'est « des gens ».
 - **La pile de mentors** : une seule sorte de carte (`DeckCard`), qui passe de derrière à devant sans être redessinée.
 - **Couleurs assorties** (`lib/usePhotoColors.ts`) : la matière prend la couleur de la photo de profil qui va avec (mentor, groupe ; pour un événement, le groupe qui l'organise). Sans photo, celle de l'avatar ou de l'icône. La teinte est lue sur le téléphone, une fois par photo.

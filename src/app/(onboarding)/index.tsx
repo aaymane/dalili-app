@@ -20,7 +20,7 @@ import { pop, rise } from '@/theme/motion';
 
 /** « Compte créé » — accueil personnalisé + photo de profil. */
 export default function Welcome() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
   const [sheet, setSheet] = useState(false);
@@ -28,7 +28,7 @@ export default function Welcome() {
   const name = profile.firstName || t('onboarding.welcome.you');
 
   return (
-    <Screen top={gradients.sky} bg={gradients.sky[2]} footer={<Button label={t('onboarding.welcome.cta')} icon={<ArrowRight size={18} color="#fff" />} onPress={() => router.push('/(onboarding)/situation')} />}>
+    <Screen sky="student" footer={<Button label={t('onboarding.welcome.cta')} icon={<ArrowRight size={18} color="#fff" />} onPress={() => router.push('/(onboarding)/situation')} />}>
       <View style={styles.wrap}>
         <Animated.View entering={pop()}>
           <PressableScale

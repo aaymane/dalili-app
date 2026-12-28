@@ -64,7 +64,7 @@ const formatBirth = (raw: string) => {
 
 /** Création de compte en 2 étapes (identifiants → identité), puis code OTP. */
 export default function Register() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const signUp = useAuth((s) => s.signUp);
   const update = useProfile((s) => s.update);
@@ -123,8 +123,7 @@ export default function Register() {
 
   return (
     <Screen
-      top={gradients.sky}
-      bg={gradients.sky[2]}
+      sky="student"
       keyboard
       padded={false}
       header={

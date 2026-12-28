@@ -28,7 +28,7 @@ const SPRINGS = ['springLiquid', 'spring', 'springFirm', 'springSoft', 'springLi
 export function DesignLab() {
   const styles = useStyles();
   const { c, scheme } = useTheme();
-  const { top } = useRoleTheme();
+  const { role } = useRoleTheme();
   const { width } = useWindowDimensions();
   const [state, setState] = useState<OrbState>('rest');
   const [signal, setSignal] = useState(0);
@@ -38,7 +38,7 @@ export function DesignLab() {
   const view = useGlobeView({ lon: 4, lat: 38 });
   return (
     <View style={{ flex: 1 }}>
-      <Screen top={top} header={<AppHeader back title="Design Lab" hideActions onBack={() => router.back()} />}>
+      <Screen sky={role} header={<AppHeader back title="Design Lab" hideActions onBack={() => router.back()} />}>
         <View style={{ gap: 30, paddingTop: 8 }}>
           <Section title="Aube" note="La lumière suit la progression du parcours.">
             <Segmented kind="track" options={['0', '0.35', '0.7', '1'].map((v) => ({ value: v, label: `${Number(v) * 100} %` }))} value={String(dawn)} onChange={(v) => setDawn(Number(v))} />

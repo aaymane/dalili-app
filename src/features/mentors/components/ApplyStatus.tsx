@@ -26,7 +26,7 @@ export function ApplyLocked() {
   const styles = useStyles();
   const update = useProfile((s) => s.update);
   return (
-    <Screen top={gradients.mint} padded={false} header={<AppHeader back hideActions />}>
+    <Screen sky="mentor" padded={false} header={<AppHeader back hideActions />}>
       <View style={styles.center}>
         <Animated.View entering={pop()}>
           <IconTile icon={PlaneLanding} tone="green" size={84} radius={28} />
@@ -60,7 +60,7 @@ function Breathing({ color }: { color: string }) {
 
 /** Candidature envoyée : où on en est, en trois temps. En démo, on peut simuler la validation. */
 export function ApplyPending() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const approve = useApproveDemo();
@@ -70,7 +70,7 @@ export function ApplyPending() {
     { label: t('mentorApply.pendingStep3'), state: 'idle' as const },
   ];
   return (
-    <Screen top={gradients.mint} padded={false} header={<AppHeader back hideActions />}>
+    <Screen sky="mentor" padded={false} header={<AppHeader back hideActions />}>
       <View style={{ paddingHorizontal: 20, gap: 20 }}>
         <Animated.View entering={enter(0)} style={{ gap: 8 }}>
           <Text variant="hero">{t('mentorApply.pendingTitle')}</Text>

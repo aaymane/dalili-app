@@ -22,7 +22,7 @@ const LEN = 6;
 
 /** Vérification de l'email par code à 6 chiffres. */
 export default function Verify() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const styles = useStyles();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
   const t = useT();
@@ -68,8 +68,7 @@ export default function Verify() {
 
   return (
     <Screen
-      top={gradients.sky}
-      bg={gradients.sky[2]}
+      sky="student"
       keyboard
       footer={<Button label={t('auth.verify.cta')} icon={<Check size={18} color="#fff" strokeWidth={3} />} loading={loading} disabled={code.length !== LEN} onPress={() => submit()} />}>
       <View style={styles.wrap}>

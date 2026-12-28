@@ -58,7 +58,7 @@ export default function GroupPage() {
     <Screen
       backdrop={
         <Poster>
-          <Artwork id={g.id} colors={g.cover} uri={g.coverUrl} cacheKey={g.coverPath} />
+          <Artwork city={g.city} uri={g.coverUrl} cacheKey={g.coverPath} />
         </Poster>
       }
       padded={false}

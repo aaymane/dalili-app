@@ -7,8 +7,11 @@ import { useColors } from '@/theme/scheme';
 /** Hauteur de la courbe en haut de la feuille. */
 export const ARC = 34;
 
-/** La feuille courbe : elle se lève sur la nuit comme un horizon, et porte tout ce qui se lit. */
-export function ArcSheet({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** Ce qu'une feuille longue déborde sous l'écran : la nuit ne réapparaît pas en bas de page. */
+const UNDER = 600;
+
+/** La feuille courbe : elle se lève sur la nuit comme un horizon, et porte tout ce qui se lit. `deep` : jusqu'en bas de page. */
+export function ArcSheet({ children, style, deep }: { children: ReactNode; style?: StyleProp<ViewStyle>; deep?: boolean }) {
   const c = useColors();
   const { width } = useWindowDimensions();
   return (
@@ -16,7 +19,7 @@ export function ArcSheet({ children, style }: { children: ReactNode; style?: Sty
       <Svg width={width} height={ARC + 1} style={{ marginBottom: -1 }}>
         <Path d={`M0 ${ARC + 1} V${ARC} Q${width / 2} ${-ARC} ${width} ${ARC} V${ARC + 1} Z`} fill={c.bg} />
       </Svg>
-      <View style={[{ backgroundColor: c.bg }, style]}>{children}</View>
+      <View style={[{ backgroundColor: c.bg }, style, deep && { paddingBottom: UNDER, marginBottom: -UNDER }]}>{children}</View>
     </View>
   );
 }

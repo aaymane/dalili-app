@@ -65,7 +65,7 @@ export function SlotsEditor({ mentorId, initial }: { mentorId: string; initial: 
 
   return (
     <Screen
-      top={gradients.roleTop.mentor}
+      sky="mentor"
       padded={false}
       header={<AppHeader back hideActions />}
       footer={<Button label={t('slots.save', { count: slots.length })} accent={gradients.mentor} icon={<Save size={17} color="#fff" />} loading={save.isPending} disabled={!changed} onPress={submit} />}>

@@ -58,7 +58,7 @@ export default function Profil() {
   const agenda = splitMentorAgenda(requests);
   const helped = new Set(requests.filter((r) => r.status === 'confirmed' || r.status === 'done').map((r) => r.student ?? r.id)).size;
   const calls = requests.filter((r) => r.status === 'done' || (r.status === 'confirmed' && new Date(r.startsAt).getTime() < since)).length;
-  const { top, accent } = useRoleTheme();
+  const { role, accent } = useRoleTheme();
   const go = (h: Href) => () => router.push(h);
 
   const confirm = (title: string, msg: string, action: () => void) => {
@@ -97,7 +97,7 @@ export default function Profil() {
       ];
 
   return (
-    <Screen top={top} tabBar padded={false} header={<AppHeader />}>
+    <Screen sky={role} tabBar padded={false} header={<AppHeader />}>
       <View style={{ paddingHorizontal: 20, gap: 26 }}>
         <Animated.View entering={rise()}>
           <IdentityCard

@@ -35,7 +35,7 @@ import { radius } from '@/theme/tokens';
  */
 export default function VaultDocument() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { c, gradients, tones } = useTheme();
+  const { c, tones } = useTheme();
   const t = useT();
   const styles = useStyles();
   const { doc, isPending } = useVaultDocument(id);
@@ -47,7 +47,7 @@ export default function VaultDocument() {
 
   if (!doc) {
     return (
-      <Screen top={gradients.peach} header={<AppHeader back />}>
+      <Screen sky="student" header={<AppHeader back />}>
         {isPending ? null : (
           <Text variant="body" color={c.muted} align="center" style={{ marginTop: 40 }}>
             {t('vault.notFound')}
@@ -76,7 +76,7 @@ export default function VaultDocument() {
   };
 
   return (
-    <Screen top={gradients.peach} padded={false} header={<AppHeader back />}>
+    <Screen sky="student" padded={false} header={<AppHeader back />}>
       <View style={styles.page}>
         <Animated.View entering={rise()}>
           {isPdf ? (

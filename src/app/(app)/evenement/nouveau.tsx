@@ -23,7 +23,7 @@ import { Cover } from '@/features/community/components/Cover';
 import { CoverPicker } from '@/features/community/cover';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { formatDayMonth } from '@/lib/date';
+import { formatDayMonth, toISODate } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
@@ -38,7 +38,7 @@ export default function NewEventRoute() {
 }
 
 function NewEvent() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
@@ -87,9 +87,9 @@ function NewEvent() {
   };
 
   return (
-    <Screen top={gradients.roleTop.student} keyboard padded={false} header={<AppHeader back pill={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
+    <Screen sky="student" keyboard padded={false} header={<AppHeader back pill={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        {photo ? null : <Cover colors={DEFAULT_COVER} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#1D5BFF" />}
+        {photo ? null : <Cover city={profile.destinationCity ?? profile.mentorCity ?? 'Paris'} at={`${toISODate(date)}T${hour}:00`} colors={DEFAULT_COVER} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#1D5BFF" />}
         <CoverPicker uri={photo} onChange={setPhoto} />
         <Input label={t('community.newEvent.name')} placeholder={t('community.newEvent.namePlaceholder')} value={title} onChangeText={setTitle} />
         <View style={styles.box}>

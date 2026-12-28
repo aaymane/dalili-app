@@ -9,6 +9,7 @@ import { ScrollContext } from '@/components/motion/scroll';
 import { haptics } from '@/lib/haptics';
 
 import { useColors } from '@/theme/scheme';
+import type { Sky } from '@/theme/tokens';
 
 import { devScroll, useBarFollowsScroll } from './chrome';
 
@@ -16,8 +17,10 @@ export const TAB_BAR_SPACE = 110;
 
 type Props = {
   children: ReactNode;
-  /** Couleurs du ciel (haut, milieu, bas) : l'horizon Aurora se lève dedans. */
-  top?: readonly string[];
+  /** Le ciel en haut de l'écran : celui du rôle, qui s'éclaircit avec le parcours. */
+  sky?: Sky;
+  /** Une autre avancée que celle du parcours (0 → 1). */
+  dawn?: number;
   /** Un décor à la place du ciel (fixe, derrière l'en-tête et le contenu). */
   backdrop?: ReactNode;
   scroll?: boolean;
@@ -36,7 +39,7 @@ type Props = {
 };
 
 /** Gabarit d'écran : dégradé haut, safe-area, scroll (tirer pour actualiser), footer collant. */
-export function Screen({ children, top, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true, goTo }: Props) {
+export function Screen({ children, sky, dawn, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true, goTo }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -86,7 +89,7 @@ export function Screen({ children, top, backdrop, scroll = true, header, footer,
   const body = (
     <ScrollContext value={scroll ? scrollY : null}>
       {backdrop}
-      {top ? <Horizon top={top} base={bg ?? c.bg} /> : null}
+      {sky ? <Horizon sky={sky} dawn={dawn} base={bg ?? c.bg} /> : null}
       <View style={{ flex: 1, paddingTop: insets.top }}>
         {header}
         {content}

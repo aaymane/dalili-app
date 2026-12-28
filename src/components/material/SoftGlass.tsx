@@ -65,7 +65,7 @@ half4 main(float2 p) {
 }`;
 const marble = Skia.RuntimeEffect.Make(MARBLE);
 
-type Look = { id: string; colors: readonly [string, string]; uri?: string | null };
+type Look = { id: string; colors: readonly [string, string]; /** Une photo (lien), ou une image de l'app. */ uri?: string | number | null };
 
 function useMarble({ id, colors }: Look, w: number, h: number) {
   const [a, b] = colors;
@@ -79,6 +79,8 @@ function useMarble({ id, colors }: Look, w: number, h: number) {
 function Matter({ look, w, h, photo }: { look: Look; w: number; h: number; photo: ReturnType<typeof useImage> }) {
   const uniforms = useMarble(look, w, h);
   if (photo) return <SkImage image={photo} x={0} y={0} width={w} height={h} fit="cover" />;
+  // Une image de l'app arrive en un instant : un bleu nuit l'attend, pas une autre matière qui clignoterait.
+  if (typeof look.uri === 'number') return <Fill color="#0B1E5C" />;
   return marble ? (
     <Fill>
       <Shader source={marble} uniforms={uniforms} />

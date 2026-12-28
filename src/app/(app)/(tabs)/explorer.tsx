@@ -50,8 +50,6 @@ import { specialtyLabel } from '@/features/mentors/specialties';
 
 /** La bibliothèque commence courte : 78 lignes d'un coup, c'est lourd à lire et à dessiner. */
 const FIRST_GUIDES = 10;
-/** Ce que la feuille des mentors déborde sous l'écran. */
-const UNDER = 600;
 
 type Tab = 'mentors' | 'guides' | 'schools' | 'hosts';
 
@@ -198,8 +196,7 @@ export default function Explorer() {
               <MentorTrio list={trio} topic={topic} />
             </SchemeContext>
           </Animated.View>
-          {/* La feuille descend plus bas que la liste : la nuit ne réapparaît pas dessous. */}
-          <ArcSheet style={{ gap: 26, minHeight: 420, paddingTop: 6, paddingBottom: UNDER, marginBottom: -UNDER }}>
+          <ArcSheet deep style={{ gap: 26, minHeight: 420, paddingTop: 6 }}>
             {keptMentors.length ? (
             <View style={{ gap: 12 }}>
               <Text variant="h2" style={{ paddingHorizontal: 20 }}>

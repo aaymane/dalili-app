@@ -25,7 +25,7 @@ import { motion, radius } from '@/theme/tokens';
 
 /** Le coffre « Mes documents » : les rubriques, l'ajout, la liste « À préparer » et ce qui protège les fichiers. */
 export default function Vault() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const { data: docs, isError } = useVaultDocuments();
@@ -51,7 +51,7 @@ export default function Vault() {
     : '';
 
   return (
-    <Screen top={gradients.peach} padded={false} header={<AppHeader back />}>
+    <Screen sky="student" padded={false} header={<AppHeader back />}>
       <View style={styles.page}>
         <Animated.View entering={rise()} style={{ gap: 6 }}>
           <Text variant="hero">{t('tools.documents.title')}</Text>

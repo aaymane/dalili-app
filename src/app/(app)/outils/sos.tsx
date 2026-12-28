@@ -32,12 +32,12 @@ const USEFUL: Line[] = [
 
 /** SOS : numéros d'urgence et d'écoute en France, appel en 1 tap. */
 export default function Sos() {
-  const { c, tones, gradients } = useTheme();
+  const { c, tones } = useTheme();
   const t = useT();
   const styles = useStyles();
   const call = (n: string) => Linking.openURL(`tel:${n}`).catch(() => {});
   return (
-    <Screen top={gradients.sosTop} padded={false} header={<AppHeader back />}>
+    <Screen sky="sos" padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <Text variant="hero">{t('tools.sos.title')}</Text>
         <Text variant="body" color={c.subtle}>

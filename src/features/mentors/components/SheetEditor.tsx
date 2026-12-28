@@ -72,7 +72,7 @@ export function SheetEditor({ mentor }: { mentor: MyMentor }) {
 
   return (
     <Screen
-      top={gradients.roleTop.mentor}
+      sky="mentor"
       padded={false}
       keyboard
       header={<AppHeader back hideActions />}

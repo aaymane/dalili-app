@@ -29,12 +29,10 @@ import { RoutePreview } from '@/features/profile/components/RoutePreview';
 const tile = (tone: Tone, icon: LucideIcon) => <IconTile icon={icon} tone={tone} size={42} radius={13} />;
 
 const QUESTIONS = 6;
-/** Le haut d'écran de chaque question (dégradé pastel du thème en cours). */
-const TOPS = ['peach', 'sky', 'mint', 'lilac', 'peach', 'sky', 'lilac'] as const;
 
 /** Questions d'onboarding Étudiant : chaque réponse personnalise le parcours, les mentors et l'IA. */
 export default function StudentQuestions() {
-  const { c: colors, gradients } = useTheme();
+  const { c: colors } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
   const update = useProfile((s) => s.update);
@@ -76,8 +74,9 @@ export default function StudentQuestions() {
 
   return (
     <Screen
-      top={gradients[TOPS[i]]}
-      bg={gradients[TOPS[i]][2]}
+      sky="student"
+      // Chaque réponse fait monter un peu le jour.
+      dawn={(i / QUESTIONS) * 0.5}
       padded={false}
       header={
         <StepHeader

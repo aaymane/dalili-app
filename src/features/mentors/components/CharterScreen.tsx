@@ -78,8 +78,7 @@ export function CharterScreen({ step, total, hasSheet, onNext, onBack, onDone }:
 
   return (
     <Screen
-      top={gradients.mint}
-      bg={gradients.mint[2]}
+      sky="mentor"
       padded={false}
       keyboard
       header={

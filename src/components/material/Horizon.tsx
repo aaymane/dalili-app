@@ -6,7 +6,8 @@ import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reani
 
 import { useScrollY } from '@/components/motion/scroll';
 import { useScheme } from '@/theme/scheme';
-import { aurora } from '@/theme/tokens';
+import { mix } from '@/lib/color';
+import { aurora, skies, type Sky } from '@/theme/tokens';
 
 import { rgb } from './color';
 import { useDawn } from './dawn';
@@ -64,10 +65,15 @@ export const HORIZON_HEIGHT = 460;
  * Le haut de chaque écran : ciel, bord lumineux, puis la couleur de fond. Dessiné une seule fois (aucune boucle) ;
  * au défilement, la couche entière glisse plus lentement que le contenu, et s'étire quand on tire vers le bas.
  */
-export function Horizon({ top, base }: { top: readonly string[]; base: string }) {
+export function Horizon({ sky, base, dawn: given }: { sky: Sky; base: string; /** Une autre avancée que celle du parcours (questions du début). */ dawn?: number }) {
   const { width } = useWindowDimensions();
-  const dark = useScheme() === 'dark';
-  const dawn = useDawn((s) => s.dawn);
+  const scheme = useScheme();
+  const dark = scheme === 'dark';
+  const shared = useDawn((s) => s.dawn);
+  const dawn = given ?? shared;
+  const { from, to } = skies[scheme][sky];
+  const high = mix(from[0], to[0], dawn);
+  const low = mix(from[1], to[1], dawn);
   const reduce = useReducedMotion();
   const scrollY = useScrollY();
   const uniforms = useMemo(
@@ -77,13 +83,13 @@ export function Horizon({ top, base }: { top: readonly string[]; base: string })
       curve: 1.7,
       sun: dawn,
       power: dark ? 0.62 + dawn * 0.3 : 0.7 + dawn * 0.3,
-      top: rgb(top[0]),
-      mid: rgb(top[1] ?? top[0]),
+      top: rgb(high),
+      mid: rgb(low),
       base: rgb(base),
       air: rgb(dark ? '#2E6BE8' : aurora.ice),
       warm: rgb(dark ? '#D98A62' : aurora.dawnSoft),
     }),
-    [width, dark, dawn, top, base],
+    [width, dark, dawn, high, low, base],
   );
   const follow = useAnimatedStyle(() => {
     const y = scrollY?.get() ?? 0;
@@ -94,7 +100,7 @@ export function Horizon({ top, base }: { top: readonly string[]; base: string })
   return (
     <Animated.View pointerEvents="none" style={[styles.layer, follow]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {/* Même ciel en dégradé dessous : rien ne clignote avant la première image du shader. */}
-      <LinearGradient colors={[top[0], top[1] ?? top[0], base]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[high, low, base]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
       <Canvas style={StyleSheet.absoluteFill}>
         <Fill>
           <Shader source={horizonEffect} uniforms={uniforms} />

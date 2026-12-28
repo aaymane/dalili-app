@@ -32,7 +32,7 @@ export function MessagesScreen({ tab }: { tab?: boolean }) {
   const list = (q.data ?? []).filter((c) => c.asRole === role);
 
   return (
-    <Screen top={theme.top} tabBar={tab} padded={false} header={tab ? <AppHeader /> : <AppHeader back hideActions />}>
+    <Screen sky={theme.role} tabBar={tab} padded={false} header={tab ? <AppHeader /> : <AppHeader back hideActions />}>
       <View style={{ paddingHorizontal: 20, gap: 14 }}>
         <Animated.View entering={rise()} style={{ gap: 4 }}>
           <Text variant="hero">{t('messages.title')}</Text>

@@ -17,7 +17,7 @@ import { reflow, rise } from '@/theme/motion';
 
 /** Lexique A→Z des démarches françaises, en mots simples. */
 export default function Lexique() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const styles = useStyles();
   const [q, setQ] = useState('');
   const glossary = useGlossary();
@@ -31,7 +31,7 @@ export default function Lexique() {
   }, [q, glossary]);
   const letters = [...new Set(list.map((g) => g.term[0].toUpperCase()))];
   return (
-    <Screen top={gradients.lilacTop} padded={false} header={<AppHeader back />}>
+    <Screen sky="student" padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 14 }}>
         <Text variant="hero">{t('glossary.title')}</Text>
         <Text variant="body" color={c.subtle}>

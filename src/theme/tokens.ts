@@ -300,8 +300,6 @@ export const depth = {
 } as const;
 
 export const gradients = {
-  /** Fond haut d'écran (bleu lavande → blanc), comme sur le prototype. */
-  screenTop: ['#BCD0FF', '#E4ECFF', '#F4F6FA'] as const,
   hero: ['#0D1C5E', '#060C2C'] as const,
   heroGlow: ['rgba(36,91,255,0.55)', 'rgba(36,91,255,0)'] as const,
   electric: ['#4A79FF', '#245BFF'] as const,
@@ -310,39 +308,11 @@ export const gradients = {
   night: ['#040817', '#081240', '#0B2A8C'] as const,
   /** Couleur de Dalili IA (électrique → glacier), utilisée pour le bouton central et le chat. */
   ai: ['#0B3FD9', '#1787DC'] as const,
-  /** Dégradés pastel des écrans de questions (un par étape). */
-  peach: ['#FFD7B5', '#FFF1E6', '#F4F6FA'] as const,
-  sky: ['#9DB6FF', '#E3EAFF', '#F4F6FA'] as const,
-  mint: ['#A5EBC8', '#E6F8EF', '#F4F6FA'] as const,
-  lilac: ['#B9CBFF', '#E6ECFF', '#F4F6FA'] as const,
-  /** Hauts d'écran thématiques : Dalili IA (lavande), lexique (lilas), urgences (rose). */
-  aiTop: ['#B4DBFA', '#DFF0FD', '#F4F6FA'] as const,
-  lilacTop: ['#B9CBFF', '#E6ECFF', '#F4F6FA'] as const,
-  sosTop: ['#FFC9D2', '#FFE9ED', '#F4F6FA'] as const,
-  /** Haut d'écran par rôle. */
-  roleTop: {
-    student: ['#BCD0FF', '#E4ECFF', '#F4F6FA'],
-    mentor: ['#8EDFC0', '#D5F3E7', '#F5F8F7'],
-    host: ['#FFC29E', '#FFE4D3', '#FBF7F5'],
-  } as const,
 };
 
 /** Dégradés en mode sombre : les hauts d'écran partent d'une teinte du rôle et se fondent dans le fond nuit. */
 export const darkGradients = {
   ...gradients,
-  screenTop: ['#15214F', '#0C1331', '#080F20'] as const,
-  peach: ['#3A2418', '#1A1410', '#080F20'] as const,
-  sky: ['#16224F', '#0D1431', '#080F20'] as const,
-  mint: ['#0F3326', '#0A1A16', '#080F20'] as const,
-  lilac: ['#16245C', '#0C1535', '#080F20'] as const,
-  aiTop: ['#0E3157', '#0A1A34', '#080F20'] as const,
-  lilacTop: ['#16245C', '#0C1535', '#080F20'] as const,
-  sosTop: ['#3B1622', '#1C0D14', '#080F20'] as const,
-  roleTop: {
-    student: ['#15214F', '#0C1331', '#080F20'],
-    mentor: ['#0F3326', '#0A1A16', '#080F20'],
-    host: ['#3A2014', '#1A110C', '#080F20'],
-  } as const,
 };
 
 /** Couleurs de chaque rôle dans un thème donné. */
@@ -388,3 +358,23 @@ export const studentNight = ['#060B22', '#0A1A4A', '#123C9C', '#2E78D6'] as cons
 export const mentorNight = ['#060B22', '#0A1F47', '#0E4A5C', '#127568'] as const;
 
 export const aurora = { glacier: '#A8C7FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#245BFF', abyss: '#040817' } as const;
+
+/**
+ * Le ciel en haut des écrans clairs. Il ne dit que deux choses : ton rôle, et où en est ton jour (`dawn`, 0 → 1, suit le
+ * parcours) : bleu profond au départ, puis de plus en plus clair et chaud. Seules les urgences ont le leur.
+ */
+export type Sky = Role | 'sos';
+export const skies: Record<'light' | 'dark', Record<Sky, { from: readonly [string, string]; to: readonly [string, string] }>> = {
+  light: {
+    student: { from: ['#93AEFF', '#D9E3FF'], to: ['#C3D8FF', '#FFEFE4'] },
+    mentor: { from: ['#8EDFC0', '#D5F3E7'], to: ['#8EDFC0', '#D5F3E7'] },
+    host: { from: ['#FFC29E', '#FFE4D3'], to: ['#FFC29E', '#FFE4D3'] },
+    sos: { from: ['#FFC9D2', '#FFE9ED'], to: ['#FFC9D2', '#FFE9ED'] },
+  },
+  dark: {
+    student: { from: ['#0B1437', '#0A1029'], to: ['#1B2B69', '#16183A'] },
+    mentor: { from: ['#0F3326', '#0A1A16'], to: ['#0F3326', '#0A1A16'] },
+    host: { from: ['#3A2014', '#1A110C'], to: ['#3A2014', '#1A110C'] },
+    sos: { from: ['#3B1622', '#1C0D14'], to: ['#3B1622', '#1C0D14'] },
+  },
+};

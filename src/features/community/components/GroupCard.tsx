@@ -18,6 +18,7 @@ import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { fonts, radius, tactile } from '@/theme/tokens';
 
+import { CITY_LOOK, cityScene } from '../city-scene';
 import { Artwork, Emblem } from './Artwork';
 
 const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
@@ -119,24 +120,22 @@ function JoinPill({ g }: { g: GroupWithState }) {
   );
 }
 
-/** Un groupe à découvrir : sa matière, son icône en verre, et une plaque qui flotte devant avec son nom. */
+/** Un groupe à découvrir : sa ville, et une plaque qui flotte devant avec son icône, son nom et « Rejoindre ». */
 export function GroupPoster({ g, width }: { g: GroupWithState; width: number }) {
-  const look = usePhotoColors(g.cover, g.coverUrl, g.coverPath);
+  const photo = usePhotoColors(CITY_LOOK, g.coverUrl, g.coverPath);
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   return (
-    <GlassCard kind="plate" from={PLATE} id={g.id} colors={look} uri={g.coverUrl} width={width} height={236}>
+    <GlassCard kind="plate" from={PLATE} id={g.id} colors={photo} uri={g.coverUrl ?? cityScene(g.city)} width={width} height={PLATE + 156}>
       <PressableScale scaleTo={0.98} onPress={() => openGroup(g.id)} style={styles.poster} accessibilityLabel={`${g.name}. ${t('community.group.membersCity', { count: g.members, city: g.city })}`}>
-        <View style={styles.posterIcon}>
-          <Emblem colors={g.cover} emoji={g.emoji} size={78} onMatter />
-        </View>
-        <View style={{ height: 46, justifyContent: 'center' }}>
-          <Text variant="h3" align="center" numberOfLines={2}>
+        <Emblem colors={g.cover} emoji={g.emoji} uri={g.coverUrl} cacheKey={g.coverPath} size={48} />
+        <View style={{ height: 46, justifyContent: 'center', marginTop: 4 }}>
+          <Text variant="h3" numberOfLines={2}>
             {g.name}
           </Text>
         </View>
-        <Text variant="caption" color={c.subtle} align="center" numberOfLines={1}>
+        <Text variant="caption" color={c.subtle} numberOfLines={1}>
           {t('community.group.membersCity', { count: g.members, city: g.city })}
         </Text>
       </PressableScale>
@@ -147,21 +146,20 @@ export function GroupPoster({ g, width }: { g: GroupWithState; width: number }) 
   );
 }
 /** Où commence la plaque de verre d'un groupe. */
-const PLATE = 100;
+const PLATE = 118;
 
 /**
  * Une invitation (rail « Prochains événements ») : un vrai billet. En haut l'affiche et la date en très grand ; sous la
  * perforation, le talon en verre dépoli : le titre, le lieu, l'heure et les places.
  */
 export function EventInvite({ e, width = INVITE_W }: { e: EventWithState; width?: number }) {
-  const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} accessibilityRole="button">
-      <GlassTicket id={e.id} colors={look} uri={e.coverUrl} width={width} height={ART_H + STUB_H} fold={ART_H}>
+      <GlassTicket id={e.id} colors={CITY_LOOK} uri={e.coverUrl ?? cityScene(e.city, e.startsAt)} width={width} height={ART_H + STUB_H} fold={ART_H}>
         <View style={styles.art}>
           <View style={styles.inviteTop}>
             <View style={styles.soon}>
@@ -211,14 +209,13 @@ export function EventInvite({ e, width = INVITE_W }: { e: EventWithState; width?
 
 /** Un événement dans une liste (ListGroup) : la date, le titre, le lieu et l'heure. `city` : la ville aussi. */
 export function EventRow({ e, city }: { e: EventWithState; city?: boolean }) {
-  const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const styles = useStyles();
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.985} onPress={() => openEvent(e.id)} style={styles.row}>
       <View style={styles.dateBox}>
-        <Artwork id={e.id} colors={look} uri={e.coverUrl} cacheKey={e.coverPath} />
+        <Artwork city={e.city} at={e.startsAt} uri={e.coverUrl} cacheKey={e.coverPath} />
         <Text variant="h2" color="#fff">
           {d.getDate()}
         </Text>
@@ -249,9 +246,8 @@ const useStyles = makeStyles(({ c }) => ({
   join: { height: 36, paddingHorizontal: 18, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   joinEdge: { borderRadius: 18, boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.6), inset 0px -3px 5px rgba(6,20,90,0.25)' },
   member: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#CFF5EA' },
-  poster: { flex: 1, paddingHorizontal: 16 },
-  posterIcon: { height: PLATE + 4, alignItems: 'center', justifyContent: 'center' },
-  posterJoin: { position: 'absolute', left: 0, right: 0, bottom: 19, alignItems: 'center' },
+  poster: { flex: 1, paddingHorizontal: 20, paddingTop: PLATE - 22 },
+  posterJoin: { position: 'absolute', start: 20, bottom: 20 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
   art: { height: ART_H, padding: 16, justifyContent: 'space-between' },

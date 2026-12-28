@@ -24,7 +24,7 @@ import { radius } from '@/theme/tokens';
 
 /** Mes rendez-vous : demandes en attente et appels confirmés à venir, puis l'historique. Lu depuis `bookings` (ou le téléphone en démo). */
 export default function RendezVous() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const bookings = useMyBookings();
@@ -57,7 +57,7 @@ export default function RendezVous() {
 
   return (
     <Screen
-      top={gradients.roleTop.student}
+      sky="student"
       padded={false}
       header={<AppHeader back />}
       scrollProps={{

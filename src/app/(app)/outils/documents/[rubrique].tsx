@@ -25,7 +25,7 @@ const openDoc = (d: VaultDoc) => router.push({ pathname: '/(app)/outils/document
 /** Une rubrique du coffre : ses documents, puis les papiers conseillés qui vont avec. */
 export default function Rubrique() {
   const { rubrique } = useLocalSearchParams<{ rubrique: string }>();
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const { width } = useWindowDimensions();
   const styles = useStyles();
@@ -46,7 +46,7 @@ export default function Rubrique() {
 
   return (
     <Screen
-      top={gradients.peach}
+      sky="student"
       padded={false}
       header={<AppHeader back />}
       footer={<Button label={t('vault.addIn', { category: name })} size="lg" full iconLeft={<Plus size={20} color={c.onAccent} />} onPress={() => addWith({ category: rubrique })} />}>

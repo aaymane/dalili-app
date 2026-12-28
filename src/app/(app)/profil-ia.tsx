@@ -9,6 +9,8 @@ import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
 import { Button } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/IconTile';
 import { OptionCard } from '@/components/ui/OptionCard';
@@ -32,7 +34,7 @@ import {
 import { useT } from '@/i18n';
 import { formatLong, relativeDays } from '@/lib/date';
 import { elide } from '@/lib/french';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
@@ -60,7 +62,7 @@ function Fact({ label, value, onEdit, delay }: { label: string; value: ReactNode
 
 /** Profil IA : transparence totale sur ce que Dalili utilise pour personnaliser — et tout est modifiable. */
 export default function ProfilIA() {
-  const { c: colors, gradients } = useTheme();
+  const { c: colors } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
   const update = useProfile((s) => s.update);
@@ -85,17 +87,24 @@ export default function ProfilIA() {
     .join(' ');
 
   return (
-    <Screen top={gradients.aiTop} padded={false} header={<AppHeader back />}>
-      <View style={{ paddingHorizontal: 20, gap: 14 }}>
-        <View style={{ alignItems: 'center' }}>
+    <Screen
+      backdrop={<NightSky part={0.6} />}
+      padded={false}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader back />
+        </SchemeContext>
+      }>
+      <View style={{ alignItems: 'center', paddingHorizontal: 20, gap: 6, paddingBottom: 16 }}>
           <LogoOrb size={84} />
-          <Text variant="hero" align="center">
+          <Text variant="hero" align="center" color="#fff">
             {t('aiProfile.title')}
           </Text>
-          <Text variant="small" color={colors.subtle} align="center" style={{ marginTop: 6, maxWidth: 320 }}>
+          <Text variant="small" color="rgba(255,255,255,0.84)" align="center" style={{ maxWidth: 320 }}>
             {t('aiProfile.text')}
           </Text>
-        </View>
+      </View>
+      <ArcSheet deep style={{ paddingHorizontal: 20, gap: 14, paddingTop: 6 }}>
 
         <Animated.View entering={rise()} style={styles.summary}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -142,7 +151,7 @@ export default function ProfilIA() {
           </Text>
         </View>
         <Button label={t('aiProfile.ask')} iconLeft={<Sparkles size={18} color="#fff" />} accent={['#1787DC', '#0B3FD9']} onPress={() => router.navigate('/(app)/(tabs)/ia')} />
-      </View>
+      </ArcSheet>
 
       <BottomSheet visible={!!field} onClose={() => setField(null)} scroll>
         <View style={{ gap: 10 }}>

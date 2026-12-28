@@ -65,9 +65,9 @@ mode sombre et de l'arabe.
 - [x] **Choisir un mentor** : croix rouge, coche verte, cartes à balayer : cela rappelle une app de rencontre. Et
       « 38 % en commun » pour le meilleur mentor décourage. Proposer 3 mentors avec la raison en clair (« Même pays »,
       « T'aide sur la CAF », « Libre mercredi »), et « Réserver » comme action principale. Plus de pourcentage.
-- [ ] **Matière marbrée** : présente sur les mentors, groupes, événements et dossiers, elle n'a plus de sens et les groupes
+- [x] **Matière marbrée** : présente sur les mentors, groupes, événements et dossiers, elle n'a plus de sens et les groupes
       se ressemblent. La garder pour les dossiers et les billets. Groupes : une image de leur ville.
-- [ ] **En-têtes pastel** bleu, vert, rose, orange : décor sans signification. Une seule aube, qui suit le parcours.
+- [x] **En-têtes pastel** bleu, vert, rose, orange : décor sans signification. Une seule aube, qui suit le parcours.
 - [x] **Interrupteur vert** pour « garder ce mentor » : on dirait un réglage. Un signet, comme pour les guides.
 
 ## 3. Finitions
@@ -94,6 +94,13 @@ mode sombre et de l'arabe.
 - [ ] Budget : « ≈ 595 € » puis « prévois plutôt ≈ 892 € », sans dire pourquoi.
 - [x] Explorer : la rangée d'onglets change de place d'un onglet à l'autre.
 - [ ] Arrivée : tampon « ARRIVÉE », statut « ARRIVÉ ».
+
+## Vague 4 : identité (28/12)
+- Une image par ville (`assets/villes`, dessinées par `scripts/villes.mjs`, aucune photo) : 15 villes et un village pour
+  les autres. À l'aube ; le soir pour un événement à partir de 17 h. La photo choisie par l'utilisateur passe avant.
+- Un seul ciel (`skies`, prop `sky` de `Screen`) : couleur du rôle, qui s'éclaircit avec le parcours. Rose : urgences seulement.
+- Parcours, guide et « Ce que Dalili sait de toi » : la nuit puis la feuille courbe. L'avancée reste en haut des trois vues.
+- « Guide introuvable » : un retour et « Voir tous les guides ».
 
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et

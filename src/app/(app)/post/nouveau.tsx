@@ -25,7 +25,7 @@ import { radius } from '@/theme/tokens';
 
 /** Publier dans un groupe : quelques mots, une photo, ou les deux (comme sur Instagram ou Facebook). */
 export default function NewPost() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const qc = useQueryClient();
@@ -73,7 +73,7 @@ export default function NewPost() {
 
   return (
     <Screen
-      top={gradients.roleTop.student}
+      sky="student"
       keyboard
       padded={false}
       header={<AppHeader back pill={t('community.newPost.title')} hideActions />}

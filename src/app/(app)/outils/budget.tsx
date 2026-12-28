@@ -46,7 +46,7 @@ const HOUSINGS: BudgetHousing[] = ['crous', 'coloc', 'studio', 'habitant'];
  * L'APL n'est comptée que si ta situation y ouvre droit (réforme du 1er juillet 2026).
  */
 export default function Budget() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
@@ -67,7 +67,7 @@ export default function Budget() {
   const resourcesValue = resources?.current.value ?? 0;
 
   return (
-    <Screen top={gradients.mint} padded={false} header={<AppHeader back />}>
+    <Screen sky="student" padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <Text variant="hero">{t('tools.budget.title')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>

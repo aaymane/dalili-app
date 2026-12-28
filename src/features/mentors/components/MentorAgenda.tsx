@@ -39,7 +39,7 @@ export function MentorAgenda() {
 
   return (
     <Screen
-      top={theme.top}
+      sky={theme.role}
       tabBar
       padded={false}
       header={<AppHeader />}

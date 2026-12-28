@@ -7,7 +7,7 @@ import { useTheme } from '@/theme/scheme';
 import { FOLDER_TOP, tint } from './soft-glass-shapes';
 
 /** Sur le web (sans Skia) : les mêmes objets, en dégradés. */
-type Look = { id: string; colors: readonly [string, string]; uri?: string | null };
+type Look = { id: string; colors: readonly [string, string]; uri?: string | number | null };
 
 export function Marble({ colors }: Look & { width: number; height: number }) {
   const k = tint(colors);

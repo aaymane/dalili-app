@@ -16,6 +16,7 @@ import { Text } from '@/components/ui/Text';
 import { DEFAULT_COVER } from '@/data/cover';
 import { remoteCreateGroup, uploadCover } from '@/data/api';
 import { useLocalDb } from '@/data/local-db';
+import { Emblem } from '@/features/community/components/Artwork';
 import { Cover } from '@/features/community/components/Cover';
 import { CoverPicker } from '@/features/community/cover';
 import { useProfile } from '@/features/profile/store';
@@ -41,7 +42,7 @@ export default function NewGroupRoute() {
 }
 
 function NewGroup() {
-  const { c: colors, gradients } = useTheme();
+  const { c: colors } = useTheme();
   const t = useT();
   const profile = useProfile((s) => s.profile);
   const addGroup = useLocalDb((s) => s.addGroup);
@@ -73,13 +74,13 @@ function NewGroup() {
   };
 
   return (
-    <Screen top={gradients.roleTop.student} keyboard padded={false} header={<AppHeader back pill={t('community.createGroup')} hideActions />} footer={<Button label={t('community.create')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={create} />}>
+    <Screen sky="student" keyboard padded={false} header={<AppHeader back pill={t('community.createGroup')} hideActions />} footer={<Button label={t('community.create')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={create} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        {photo ? null : <Cover colors={COVERS[cover].colors} emoji={COVERS[cover].emoji} height={150} label={t('community.groupBadge')} />}
+        {photo ? null : <Cover city={city} colors={COVERS[cover].colors} emoji={COVERS[cover].emoji} height={150} label={t('community.groupBadge')} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
           {COVERS.map((c, i) => (
-            <PressableScale key={i} haptic="select" onPress={() => setCover(i)} accessibilityLabel={t('community.newGroup.coverA11y', { n: i + 1 })} accessibilityState={{ selected: cover === i }} style={{ width: 40, height: 40, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: cover === i ? colors.electric : 'transparent' }}>
-              <Cover colors={c.colors} emoji={c.emoji} height={36} radius={10} />
+            <PressableScale key={i} haptic="select" onPress={() => setCover(i)} accessibilityLabel={t('community.newGroup.coverA11y', { n: i + 1 })} accessibilityState={{ selected: cover === i }} style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cover === i ? colors.electric : 'transparent' }}>
+              <Emblem colors={c.colors} emoji={c.emoji} size={36} />
             </PressableScale>
           ))}
         </View>

@@ -96,7 +96,7 @@ export function DocumentsScreen({ step, total, birthYear, onBack, onSent }: Prop
 
   return (
     <Screen
-      top={gradients.mint}
+      sky="mentor"
       padded={false}
       header={
         <StepHeader

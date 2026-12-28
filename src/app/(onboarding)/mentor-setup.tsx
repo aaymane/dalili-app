@@ -30,8 +30,7 @@ export default function MentorSetup() {
 
   return (
     <Screen
-      top={i === 0 ? gradients.mint : gradients.lilac}
-      bg={gradients.mint[2]}
+      sky="mentor"
       padded={false}
       header={
         <StepHeader

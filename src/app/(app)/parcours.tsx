@@ -1,12 +1,14 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, Sparkles, Trophy, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
 import { Calendar } from '@/components/ui/Calendar';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { ListGroup } from '@/components/ui/ListGroup';
@@ -25,7 +27,7 @@ import { useJourney, type JourneyItem } from '@/features/journey/store';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, isSameDay, monthShort } from '@/lib/date';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
@@ -65,7 +67,7 @@ function DeadlineRow({ item }: { item: JourneyItem }) {
 
 /** Parcours-quête : « Mes étapes » par phase, le « Chemin » illustré et le « Calendrier » des échéances. */
 export default function Parcours() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const styles = useStyles();
   const params = useLocalSearchParams<{ view?: string; replan?: string }>();
   // La vue vit dans l'URL : un lien « Calendrier » ou « Chemin » de l'accueil l'ouvre même si l'écran est déjà là.
@@ -81,13 +83,24 @@ export default function Parcours() {
   const j = useJourney();
   const t = useT();
 
+  const minHeight = useWindowDimensions().height - 330;
   const marked = useMemo(() => j.all.map((i) => i.date), [j.all]);
   const list = day ? j.all.filter((i) => isSameDay(i.date, day)) : j.all.filter((i) => daysFromToday(i.date) >= -1 || !i.done);
 
   return (
-    <Screen top={gradients.roleTop.student} padded={false} header={<AppHeader back />}>
-      <View style={{ paddingHorizontal: 20, gap: 18 }}>
-        <Segmented
+    <Screen
+      backdrop={<NightSky part={0.6} />}
+      padded={false}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader back />
+        </SchemeContext>
+      }>
+      {/* Où tu en es, le même en haut des trois vues : changer de vue ne fait rien bouger. */}
+      <SchemeContext value="dark">
+        <View style={{ paddingHorizontal: 20, gap: 18, paddingBottom: 14 }}>
+          <JourneySummary onEditArrival={() => setArrivalOpen(true)} onReplan={() => setReplanOpen(true)} />
+          <Segmented
           kind="track"
           value={view}
           onChange={setView}
@@ -97,10 +110,12 @@ export default function Parcours() {
             { value: 'calendar', label: t('journey.tabCalendar') },
           ]}
         />
+        </View>
+      </SchemeContext>
+      <ArcSheet deep style={{ paddingHorizontal: 20, gap: 18, paddingTop: 6, minHeight }}>
 
         {view === 'steps' ? (
           <Animated.View key="steps" entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ gap: 26 }}>
-            <JourneySummary onEditArrival={() => setArrivalOpen(true)} onReplan={() => setReplanOpen(true)} />
             {PHASES.map((p, pi) => {
               const meta = phaseMeta(p, profile);
               const items = j.byPhase[p];
@@ -158,7 +173,6 @@ export default function Parcours() {
         ) : (
           <Animated.View key="cal" entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ gap: 18 }}>
             <Calendar selected={day} onSelect={(d) => setDay(day && isSameDay(d, day) ? null : d)} marked={marked} highlight={j.arrival} initialMonth={j.upcoming[0]?.date ?? new Date()} />
-            <JourneySummary onEditArrival={() => setArrivalOpen(true)} onReplan={() => setReplanOpen(true)} />
             <View style={{ gap: 10 }}>
               <View style={styles.phaseHead}>
                 <Text variant="h2" style={{ flex: 1 }}>
@@ -186,7 +200,7 @@ export default function Parcours() {
             <AddStepCard key={day?.toISOString()} defaultDate={day ?? undefined} />
           </Animated.View>
         )}
-      </View>
+      </ArcSheet>
       <ReplanSheet visible={replanOpen} onClose={() => setReplanOpen(false)} />
       <ArrivalSheet visible={arrivalOpen} onClose={() => setArrivalOpen(false)} />
     </Screen>

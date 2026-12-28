@@ -145,7 +145,7 @@ export default function Thread() {
   if (missing) {
     return (
       <Screen
-        top={theme.top}
+        sky={theme.role}
         scroll={false}
         header={
           <View style={styles.header}>
@@ -201,7 +201,7 @@ export default function Thread() {
   );
 
   return (
-    <Screen top={theme.top} scroll={false} padded={false} keyboard header={header} footer={footer}>
+    <Screen sky={theme.role} scroll={false} padded={false} keyboard header={header} footer={footer}>
       <FlatList
         ref={list}
         data={messages}

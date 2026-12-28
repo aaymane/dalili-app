@@ -1,7 +1,6 @@
 import { ListRestart, Pencil } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { SpatialCard } from '@/components/material/SpatialCard';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Text } from '@/components/ui/Text';
@@ -11,17 +10,17 @@ import { aurora } from '@/theme/tokens';
 
 import { useJourney } from '../store';
 
-/** En tête du Parcours : où tu en es, combien d'étapes ont glissé, et ta date d'arrivée (modifiable). */
+/** En tête du Parcours : où tu en es, combien d'étapes ont glissé, et ta date d'arrivée (modifiable). Posé sur la nuit. */
 export function JourneySummary({ onEditArrival, onReplan }: { onEditArrival: () => void; onReplan: () => void }) {
   const t = useT();
   const j = useJourney();
   const late = j.all.filter((i) => i.kind === 'official' && !i.done && daysFromToday(i.date) < 0).length;
   return (
-    <SpatialCard dawn={j.progress} contentStyle={styles.card}>
+    <View style={styles.card}>
       <View style={styles.top}>
-      <ProgressRing progress={j.progress} size={64} stroke={5} color={aurora.glacier} colorTo={aurora.dawn} track="rgba(143,208,255,0.22)" textColor="#fff" />
+      <ProgressRing progress={j.progress} size={76} stroke={6} color={aurora.glacier} colorTo={aurora.dawn} track="rgba(143,208,255,0.22)" textColor="#fff" />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="h3" color="#fff">{t('journey.doneOf', { done: j.doneCount, total: j.total })}</Text>
+        <Text variant="title" color="#fff">{t('journey.doneOf', { done: j.doneCount, total: j.total })}</Text>
         {late ? (
           <Text variant="small" color={aurora.dawnSoft}>
             {t('journey.lateCount', { count: late })}
@@ -43,12 +42,12 @@ export function JourneySummary({ onEditArrival, onReplan }: { onEditArrival: () 
           </Text>
         </PressableScale>
       ) : null}
-    </SpatialCard>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 18, minHeight: 118, gap: 14, justifyContent: 'center' },
+  card: { gap: 14, paddingTop: 2 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   replan: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23, backgroundColor: 'rgba(143,208,255,0.20)' },
   edit: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(143,208,255,0.20)', alignItems: 'center', justifyContent: 'center' },
