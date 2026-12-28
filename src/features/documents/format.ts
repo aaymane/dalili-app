@@ -25,6 +25,9 @@ export function expiryLabel(d: VaultDoc) {
   const date = formatFullDate(d.expiresOn);
   if (e.status === 'expired') return t('vault.expiredOn', { date });
   if (e.days === 0) return t('vault.expiresToday', { date });
+  // Loin devant, un nombre de jours ne dit rien : « dans 8 mois », « dans 2 ans ».
+  if (e.days >= 700) return `${date} · ${t('dates.inYears', { count: Math.round(e.days / 365) })}`;
+  if (e.days >= 180) return `${date} · ${t('dates.inMonths', { count: Math.round(e.days / 30.4) })}`;
   return t('vault.expiresIn', { date, count: e.days });
 }
 

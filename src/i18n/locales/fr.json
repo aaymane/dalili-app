@@ -30,7 +30,9 @@
     "see": "Voir",
     "all": "Tous",
     "details": "Détails",
-    "minutes": "≈ {{n}} min"
+    "minutes": "≈ {{n}} min",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
   },
   "roles": {
     "student": "Étudiant·e",
@@ -59,7 +61,11 @@
     "inDaysShort": "Dans {{count}} j",
     "justNow": "à l’instant",
     "hoursAgo_one": "il y a {{count}} heure",
-    "hoursAgo_other": "il y a {{count}} heures"
+    "hoursAgo_other": "il y a {{count}} heures",
+    "inMonths_one": "dans {{count}} mois",
+    "inMonths_other": "dans {{count}} mois",
+    "inYears_one": "dans {{count}} an",
+    "inYears_other": "dans {{count}} ans"
   },
   "calendar": {
     "prev": "Mois précédent",
@@ -165,7 +171,6 @@
     "modeA11y": "Mode {{role}}",
     "mentorIn": "Mentor vérifié·e à {{city}}",
     "mentorRating": "note",
-    "studentsHelped": "étudiants aidés",
     "toHandle_one": "{{count}} demande à traiter",
     "toHandle_other": "{{count}} demandes à traiter",
     "upcomingCalls_one": "{{count}} appel à venir",
@@ -180,7 +185,9 @@
     "sectionMentor": "Mon activité de mentor",
     "sectionSettings": "Réglages",
     "sectionHelp": "Aide et sécurité",
-    "notificationsStudentSub": "Messages, rappels d’appel, cœurs, commentaires et échéances (visa, CAF…)"
+    "notificationsStudentSub": "Messages, rappels d’appel, cœurs, commentaires et échéances (visa, CAF…)",
+    "studentsHelped_one": "étudiant aidé",
+    "studentsHelped_other": "étudiants aidés"
   },
   "auth": {
     "welcomeA": "Ton arrivée en France",
@@ -195,7 +202,7 @@
     "noAccount": "Pas encore de compte ?",
     "signUp": "S’inscrire",
     "demoMode": "Mode démo — aucune clé Supabase configurée",
-    "welcomeBack": "Content de te revoir. Connecte-toi pour reprendre ton parcours.",
+    "welcomeBack": "Connecte-toi pour reprendre ton parcours là où tu l’as laissé.",
     "email": "Email",
     "emailPlaceholder": "toi@email.com",
     "password": "Mot de passe",
@@ -223,8 +230,6 @@
       "title": "On commence par\nte connaître.",
       "pwMin": "8 caractères minimum.",
       "pwPlaceholder": "8 caractères minimum",
-      "pwMismatch": "Les mots de passe ne correspondent pas.",
-      "confirmPw": "Confirmer le mot de passe",
       "strength": "FAIBLE,MOYEN,BON,FORT",
       "gender": "Genre",
       "male": "Homme",
@@ -268,7 +273,9 @@
       "community": "Les groupes et événements que tu as créés restent pour la communauté, sans ton nom.",
       "confirm": "Supprimer définitivement",
       "keep": "Garder mon compte"
-    }
+    },
+    "backTitle": "Te revoilà.",
+    "passwordPlaceholder": "Ton mot de passe"
   },
   "avatar": {
     "cameraPermission": "Autorise l’appareil photo dans les réglages.",
@@ -785,7 +792,7 @@
     "titleMentors": "Trouve un mentor",
     "titleGuides": "Guides pratiques",
     "titleSchools": "Nos écoles partenaires",
-    "titleHosts": "Trouve un hôte",
+    "titleHosts": "Tes premières nuits",
     "searchGuides": "Visa, CAF, logement…",
     "search": "Rechercher",
     "tabMentors": "Mentors",
@@ -807,9 +814,8 @@
     "checkNetwork": "Vérifie ton réseau et réessaie.",
     "schoolsSoonText": "On finalise nos premiers partenariats. Elles apparaîtront ici très bientôt.",
     "soon": "Bientôt",
-    "host": "Hôte",
-    "hostText": "Un point de chute chez un étudiant de confiance pour tes premières nuits en France. Cette fonctionnalité arrive bientôt.",
-    "hostCta": "Ouvre la porte aux prochains arrivants",
+    "host": "Dormir chez un étudiant",
+    "hostText": "Une chambre chez quelqu’un de confiance, le temps de te poser à {{city}}. On y travaille : rien à réserver pour l’instant.",
     "forStep": "Pour ton étape",
     "read": "Lire",
     "resume": "Reprendre",
@@ -818,7 +824,14 @@
     "allGuides": "Tous les guides",
     "moreGuides": "Voir les {{n}} autres guides",
     "noGuide": "Aucun guide trouvé",
-    "titleTrio": "Trois mentors pour toi"
+    "titleTrio": "Trois mentors pour toi",
+    "hostMeanwhile": "En attendant",
+    "hostGuide": "Trouver un logement avant de partir",
+    "hostGuideSub": "Le guide, étape par étape",
+    "hostMentor": "Demander à un mentor",
+    "hostMentorSub": "Où dormir les premiers soirs, il est passé par là",
+    "hostGroups": "Écrire aux étudiants de {{city}}",
+    "hostGroupsSub": "Les groupes de ta ville"
   },
   "ai": {
     "name": "Dalili IA",
@@ -885,7 +898,8 @@
     "signIn": "Me connecter",
     "greet": "Salut {{name}}",
     "ask": "Qu’est-ce qui te bloque aujourd’hui ?",
-    "promise": "Je réponds avec nos {{count}} guides vérifiés, source à l’appui, dans ta langue. Si je ne sais pas, je te le dis."
+    "promise": "Je réponds avec nos {{count}} guides vérifiés, source à l’appui, dans ta langue. Si je ne sais pas, je te le dis.",
+    "cityCost": "Combien coûte la vie à {{city}} ?"
   },
   "community": {
     "title": "Communautés",
@@ -1207,7 +1221,9 @@
           "body": "Si une situation m’inquiète (détresse, danger, arnaque), je le signale tout de suite."
         }
       }
-    }
+    },
+    "ideas": "Eux peuvent t’aider",
+    "ideasSub": "Choisis quelqu’un, propose-lui un moment"
   },
   "messages": {
     "title": "Messages",
@@ -1258,7 +1274,8 @@
     "attachReminder": "Ne partage jamais tes mots de passe ni tes codes bancaires. Les fichiers sont visibles par vous deux seulement, et supprimés après 30 jours.",
     "pdfUpdate": "Mets l’app à jour pour envoyer un PDF.",
     "tooBig": "Ce fichier dépasse 10 Mo. Envoie une version plus légère.",
-    "cameraDenied": "Autorise l’appareil photo dans Réglages › DALILI."
+    "cameraDenied": "Autorise l’appareil photo dans Réglages › DALILI.",
+    "openSlots": "Ouvrir mes créneaux"
   },
   "call": {
     "endedTitle": "Appel terminé",
@@ -1394,7 +1411,7 @@
       "apl": "APL (estimation)",
       "aplYes": "Ta situation peut t’ouvrir l’APL : environ {{min}} à {{max}} € par mois. Le montant réel se calcule sur caf.fr.",
       "aplNo": "Depuis le 1er juillet 2026, ta situation n’ouvre plus droit à l’APL. Ce budget n’en compte donc aucune.",
-      "visa": "Pour le visa, tu dois prouver <strong>{{amount}}</strong>. Ici, prévois plutôt <strong>≈ {{advice}} €</strong> pour vivre sereinement.",
+      "visa": "Pour le visa, tu dois prouver <strong>{{amount}}</strong> : c’est le minimum demandé, pas ton budget. À {{city}}, compte <strong>≈ {{gross}} €</strong> par mois au début, avant les aides et les réductions.",
       "source": "Source : {{label}}",
       "sameAsSite": "Même calcul que le simulateur de dalili.study. Frais d’inscription en plus : ≈ {{tuition}} € par an + CVEC ≈ {{cvec}} €."
     },
@@ -1990,7 +2007,6 @@
     "dayCalls": "appels à {{list}}",
     "dayEmpty": "rien de prévu",
     "dayNothing": "Rien de prévu ce jour-là.",
-    "toAnswer": "à répondre",
     "freeAt": "{{time}} libre",
     "editSlots": "Modifier mes créneaux",
     "addTask": "Ajouter une chose à faire",
@@ -2025,7 +2041,8 @@
       "papers": "Avant notre appel, prépare les papiers dont tu veux parler et note tes questions. On gagnera du temps.",
       "confirm": "C’est toujours bon pour notre appel ? Si tu as un empêchement, dis-le-moi, on trouve un autre moment.",
       "thanks": "Merci pour cet appel ! Écris-moi dès que tu as avancé, ou si quelque chose coince."
-    }
+    },
+    "asked": "{{time}} · demande"
   },
   "choose": {
     "city": "Vit à {{city}}, ta ville",

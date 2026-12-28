@@ -111,7 +111,9 @@ export function SlotsEditor({ mentorId, initial }: { mentorId: string; initial: 
                     </Text>
                   </Animated.View>
                 ) : (
-                  <View style={styles.badgeEmpty} />
+                  <View style={styles.badgeEmpty}>
+                    <View style={styles.none} />
+                  </View>
                 )}
               </PressableScale>
             );
@@ -120,7 +122,7 @@ export function SlotsEditor({ mentorId, initial }: { mentorId: string; initial: 
 
         <Animated.View key={day} entering={enter(3)} layout={reflow} style={styles.card}>
           <View style={styles.cardHead}>
-            <Text variant="h3">{weekdayName(day)}</Text>
+            <Text variant="h3">{weekdayName(day).replace(/^./, (x) => x.toUpperCase())}</Text>
             {slots.some((s) => s.weekday === day) ? (
               <PressableScale onPress={() => setSlots(slots.filter((s) => s.weekday !== day))} hitSlop={8} style={styles.clear} accessibilityLabel={t('slots.clearDay')}>
                 <Trash2 size={14} color={c.subtle} />
@@ -163,7 +165,9 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   day: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 10, borderRadius: radius.lg, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.surface, minHeight: 60 },
   badge: { minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  badgeEmpty: { height: 18 },
+  // Un jour sans créneau : un petit trait, pas une case qui a l'air cassée.
+  badgeEmpty: { height: 18, justifyContent: 'center' },
+  none: { width: 10, height: 2, borderRadius: 1, backgroundColor: c.lineStrong },
   card: { gap: 14, padding: 16, borderRadius: radius.xl, backgroundColor: c.surface, ...shadow.sm },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   clear: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookOpen, ChevronDown, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -9,12 +8,9 @@ import { ArcSheet } from '@/components/material/ArcSheet';
 import { NightSky } from '@/components/material/NightSky';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Skeleton } from '@/components/feedback/Skeleton';
-import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
-import { ArrowRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
 import { Input } from '@/components/ui/Input';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -30,6 +26,7 @@ import { NowReading } from '@/features/guides/components/NowReading';
 import { readsFor } from '@/features/guides/reading';
 import { countryOf } from '@/features/journey/steps';
 import { useJourney } from '@/features/journey/store';
+import { HostsSoon } from '@/features/hosts/HostsSoon';
 import { ToolsGrid } from '@/features/home/ToolsGrid';
 import { MentorRow } from '@/features/mentors/components/MentorCard';
 import { MentorTrio } from '@/features/mentors/components/MentorTrio';
@@ -344,34 +341,7 @@ export default function Explorer() {
 
       {tab === 'hosts' && (
         <ArcSheet style={[styles.sheet, { minHeight }]}>
-          <Animated.View entering={rise()} style={styles.hostShadow}>
-            <LinearGradient colors={['#FB923C', '#EA580C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hostCard}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <IconTile size={44} bg="rgba(255,255,255,0.2)" radius={14}>
-                  <House size={20} color="#fff" />
-                </IconTile>
-                <View style={styles.soon}>
-                  <Text variant="caption" color="#fff">
-                    {t('explorer.soon')}
-                  </Text>
-                </View>
-              </View>
-              <Text variant="h1" color="#fff" style={{ marginTop: 30 }}>
-                {t('explorer.host')}
-              </Text>
-              <Text variant="body" color="rgba(255,255,255,0.85)">
-                {t('explorer.hostText')}
-              </Text>
-              <PressableScale onPress={() => toast(t('onboarding.mentor.hostSoon'), 'info')} haptic="select" style={styles.hostCta}>
-                <Text variant="smallStrong" color="#fff" style={{ flex: 1 }}>
-                  {t('explorer.hostCta')}
-                </Text>
-                <View style={styles.hostArrow}>
-                  <ArrowRight size={16} color={colors.host} />
-                </View>
-              </PressableScale>
-            </LinearGradient>
-          </Animated.View>
+          <HostsSoon onMentors={() => setTab('mentors')} />
         </ArcSheet>
       )}
     </Screen>
@@ -384,9 +354,4 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   kept: { width: 92, alignItems: 'center', gap: 6, paddingVertical: 4 },
   tabIdle: { backgroundColor: c.card, ...shadow.sm },
   sheet: { paddingHorizontal: 20, paddingTop: 10, gap: 16 },
-  hostShadow: { borderRadius: radius.xxl, ...shadow.md, shadowColor: c.host },
-  hostCard: { borderRadius: radius.xxl, padding: 20, gap: 8, overflow: 'hidden' },
-  soon: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.22)' },
-  hostCta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
-  hostArrow: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
 }));

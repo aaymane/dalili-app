@@ -87,7 +87,7 @@ function NewEvent() {
   };
 
   return (
-    <Screen sky="student" keyboard padded={false} header={<AppHeader back pill={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
+    <Screen sky="student" keyboard padded={false} header={<AppHeader back title={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {photo ? null : <Cover city={profile.destinationCity ?? profile.mentorCity ?? 'Paris'} at={`${toISODate(date)}T${hour}:00`} colors={DEFAULT_COVER} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#1D5BFF" />}
         <CoverPicker uri={photo} onChange={setPhoto} />

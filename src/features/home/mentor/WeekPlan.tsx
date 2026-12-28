@@ -28,12 +28,16 @@ export function WeekPlan({ requests, slots }: { requests: MentorRequest[]; slots
   const calls = requests.filter((r) => ['pending', 'confirmed', 'live'].includes(appointmentState(r))).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const free = upcomingSlots(slots, 7, today).filter((d) => !calls.some((r) => new Date(r.startsAt).getTime() === d.getTime()));
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  // On ouvre sur le premier jour où il se passe quelque chose.
+  // On ouvre sur le premier jour où tu as un appel, sinon sur la première demande.
   const [picked, setPicked] = useState<number | null>(null);
-  const busy = days.findIndex((d) => calls.some((r) => isSameDay(r.startsAt, d)));
+  const first = (sure: boolean) => days.findIndex((d) => calls.some((r) => (r.status !== 'pending' || !sure) && isSameDay(r.startsAt, d)));
+  const busy = first(true) >= 0 ? first(true) : first(false);
   const at = picked ?? Math.max(0, busy);
   const day = days[at];
-  const dayCalls = calls.filter((r) => isSameDay(r.startsAt, day));
+  const dayAll = calls.filter((r) => isSameDay(r.startsAt, day));
+  const dayCalls = dayAll.filter((r) => r.status !== 'pending');
+  // Une demande n'est qu'une heure dans la semaine : la personne et la réponse sont en haut, sur la nuit.
+  const dayAsked = dayAll.filter((r) => r.status === 'pending');
   const dayFree = free.filter((d) => isSameDay(d, day));
 
   return (
@@ -72,7 +76,6 @@ export function WeekPlan({ requests, slots }: { requests: MentorRequest[]; slots
           {formatLong(day).replace(/^./, (x) => x.toUpperCase())}
         </Text>
         {dayCalls.map((r) => {
-          const pending = r.status === 'pending';
           const row = (
             <>
               <Text variant="h3" color={tones.green.ink} style={{ width: 58 }}>
@@ -84,7 +87,7 @@ export function WeekPlan({ requests, slots }: { requests: MentorRequest[]; slots
                   {r.student ?? t('mentorHome.aStudent')}
                 </Text>
                 <Text variant="small" color={c.subtle} numberOfLines={1}>
-                  {pending ? `${r.topic} · ${t('mentorDesk.toAnswer')}` : r.topic}
+                  {r.topic}
                 </Text>
               </View>
               <ChevronRight size={18} color={c.muted} />
@@ -95,13 +98,20 @@ export function WeekPlan({ requests, slots }: { requests: MentorRequest[]; slots
               key={r.id}
               scaleTo={0.985}
               style={styles.call}
-              onPress={() => (pending ? router.navigate('/(app)/(tabs)/agenda') : router.push({ pathname: '/(app)/etudiant/[key]', params: { key: keyOf(r) } }))}>
+              onPress={() => router.push({ pathname: '/(app)/etudiant/[key]', params: { key: keyOf(r) } })}>
               {row}
             </PressableScale>
           );
         })}
-        {dayFree.length ? (
+        {dayAsked.length || dayFree.length ? (
           <View style={styles.free}>
+            {dayAsked.map((r) => (
+              <View key={r.id} style={[styles.slot, styles.asked]}>
+                <Text variant="smallStrong" color={tones.green.ink}>
+                  {t('mentorDesk.asked', { time: formatTime(r.startsAt) })}
+                </Text>
+              </View>
+            ))}
             {dayFree.map((d) => (
               <View key={d.getTime()} style={styles.slot}>
                 <Text variant="smallStrong" color={c.subtle}>
@@ -111,7 +121,7 @@ export function WeekPlan({ requests, slots }: { requests: MentorRequest[]; slots
             ))}
           </View>
         ) : null}
-        {!dayCalls.length && !dayFree.length ? (
+        {!dayAll.length && !dayFree.length ? (
           <Text variant="body" color={c.subtle}>
             {t('mentorDesk.dayNothing')}
           </Text>
@@ -138,5 +148,6 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   call: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 },
   free: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: { paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
+  asked: { borderStyle: 'solid', borderColor: 'transparent', backgroundColor: c.mentorSoft },
   edit: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, alignSelf: 'flex-start' },
 }));

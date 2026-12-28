@@ -71,7 +71,6 @@ export default function Register() {
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
-  const [pw2, setPw2] = useState('');
   const [gender, setGender] = useState<Gender>('male');
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
@@ -87,7 +86,6 @@ export default function Register() {
     const e: Record<string, string> = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) e.email = t('auth.errors.invalidEmail');
     if (pw.length < 8) e.pw = t('auth.register.pwMin');
-    if (pw2 !== pw) e.pw2 = t('auth.register.pwMismatch');
     setErrors(e);
     if (Object.keys(e).length) return haptics.warning();
     setStep(1);
@@ -150,7 +148,6 @@ export default function Register() {
           <Animated.View key="s0" entering={rise()} exiting={leave} style={{ gap: 12 }}>
             <Input label={t('auth.email')} icon={<Mail size={16} color={c.electric} />} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder={t('auth.emailPlaceholder')} error={errors.email} />
             <Input label={t('auth.password')} icon={<Lock size={16} color={c.electric} />} value={pw} onChangeText={setPw} secureTextEntry placeholder={t('auth.register.pwPlaceholder')} autoComplete="new-password" error={errors.pw} />
-            <Input label={t('auth.register.confirmPw')} icon={<Lock size={16} color={c.electric} />} value={pw2} onChangeText={setPw2} secureTextEntry placeholder="••••••••" error={errors.pw2} />
             <StrengthBar value={pwStrength} />
           </Animated.View>
         ) : (

@@ -12,6 +12,7 @@ import { AuroraIcon, type AuroraIconName } from '@/components/icons';
 import { Glass, GlassLight } from '@/components/material/Glass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useUnreadCount } from '@/features/messages/hooks';
 import { useProfile } from '@/features/profile/store';
 import { useIsRTL, useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
@@ -35,7 +36,7 @@ const PAD = 6;
 const MARGIN = 14;
 
 /** Une rangée d'onglets. Dessinée deux fois : au repos, et « vue à travers la lentille » (couleur, pleine, agrandie). */
-function Row({ tabs, lens, color, width }: { tabs: readonly TabName[]; lens?: boolean; color: string; width: number }) {
+function Row({ tabs, lens, color, width, unread }: { unread: boolean; tabs: readonly TabName[]; lens?: boolean; color: string; width: number }) {
   const { c, scheme } = useTheme();
   const t = useT();
   return (
@@ -50,6 +51,7 @@ function Row({ tabs, lens, color, width }: { tabs: readonly TabName[]; lens?: bo
             ) : (
               <AuroraIcon name={ICONS[name]} size={24} color={color} active={lens} cut={c.card} />
             )}
+            {unread && name === 'conversations' ? <View style={[styles.unread, { backgroundColor: c.danger, borderColor: c.card }]} /> : null}
           </View>
           <Text variant="caption" color={color} style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {t(`tabs.${name}`)}
@@ -86,6 +88,8 @@ function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { accent } = useRoleTheme();
   const role = useProfile((s) => s.profile.activeRole);
   const tabs: readonly TabName[] = role === 'mentor' ? TABS.mentor : TABS.student;
+
+  const unread = useUnreadCount();
 
   const width = Math.min(screen.width - MARGIN * 2, 520);
   const inner = width - PAD * 2;
@@ -166,13 +170,13 @@ function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               </Animated.View>
             ) : null}
             <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Row tabs={tabs} color={c.subtle} width={inner} />
+              <Row tabs={tabs} unread={unread > 0} color={c.subtle} width={inner} />
             </View>
             {current >= 0 ? (
               <Animated.View pointerEvents="none" style={[lensStyle, styles.clip, { backgroundColor: 'transparent' }, clip]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={[StyleSheet.absoluteFill, themed.lensFill]} />
                 <Animated.View style={[{ width: inner, position: 'absolute', left: 0, top: 0 }, counter]}>
-                  <Row tabs={tabs} lens color={scheme === 'dark' && role !== 'mentor' ? aurora.glacier : accent} width={inner} />
+                  <Row tabs={tabs} unread={unread > 0} lens color={scheme === 'dark' && role !== 'mentor' ? aurora.glacier : accent} width={inner} />
                 </Animated.View>
               </Animated.View>
             ) : null}
@@ -188,7 +192,7 @@ function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                     style={{ flex: 1 }}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: focused }}
-                    accessibilityLabel={t(name === 'ia' ? 'tabs.ai' : `tabs.${name}`)}
+                    accessibilityLabel={name === 'conversations' && unread ? t('common.messagesUnread', { count: unread }) : t(name === 'ia' ? 'tabs.ai' : `tabs.${name}`)}
                   />
                 );
               })}
@@ -207,6 +211,7 @@ const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   icon: { height: 26, alignItems: 'center', justifyContent: 'center' },
+  unread: { position: 'absolute', top: 0, end: -4, width: 10, height: 10, borderRadius: 5, borderWidth: 1.5 },
   label: { fontSize: 10.5, lineHeight: 13, paddingHorizontal: 2 },
 });
 

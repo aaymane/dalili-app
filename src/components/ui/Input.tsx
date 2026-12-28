@@ -1,10 +1,13 @@
+import { Eye, EyeOff } from 'lucide-react-native';
 import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
+import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { fonts, radius } from '@/theme/tokens';
 
+import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 type Props = TextInputProps & {
@@ -17,11 +20,14 @@ type Props = TextInputProps & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
-/** Champ de saisie : label au-dessus de la valeur (style du prototype), bordure animée au focus. */
-export function Input({ label, icon, right, error, dark, multiline, style, onFocus, onBlur, ref, ...rest }: Props) {
+/** Champ de saisie : label au-dessus de la valeur (style du prototype), bordure animée au focus. Un mot de passe a son œil. */
+export function Input({ label, icon, right, error, dark, multiline, style, onFocus, onBlur, ref, secureTextEntry, ...rest }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
+  const t = useT();
   const [focused, setFocused] = useState(false);
+  const [shown, setShown] = useState(false);
+  const EyeIcon = shown ? EyeOff : Eye;
   const border = useAnimatedStyle(() => ({
     borderColor: withTiming(error ? c.danger : focused ? c.electric : dark ? 'transparent' : c.line, { duration: 180 }),
   }));
@@ -57,8 +63,14 @@ export function Input({ label, icon, right, error, dark, multiline, style, onFoc
             }}
             style={[styles.input, multiline && { textAlignVertical: 'top', minHeight: 70 }, style]}
             {...rest}
+            secureTextEntry={secureTextEntry && !shown}
           />
         </View>
+        {secureTextEntry ? (
+          <PressableScale haptic="select" onPress={() => setShown((v) => !v)} style={styles.eye} accessibilityLabel={t(shown ? 'common.hidePassword' : 'common.showPassword')}>
+            <EyeIcon size={19} color={c.muted} />
+          </PressableScale>
+        ) : null}
         {right}
       </Animated.View>
       {error ? (
@@ -84,5 +96,6 @@ const useStyles = makeStyles(({ c }) => ({
   },
   halo: { ...StyleSheet.absoluteFill, bottom: undefined, height: 58, borderRadius: radius.lg },
   icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: c.electricSoft, alignItems: 'center', justifyContent: 'center' },
+  eye: { width: 44, height: 44, marginEnd: -8, marginVertical: -6, alignItems: 'center', justifyContent: 'center' },
   input: { fontFamily: fonts.body, fontSize: 15, color: c.navy, paddingVertical: 2, outlineStyle: 'none' } as any,
 }));

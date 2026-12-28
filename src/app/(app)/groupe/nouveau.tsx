@@ -74,7 +74,7 @@ function NewGroup() {
   };
 
   return (
-    <Screen sky="student" keyboard padded={false} header={<AppHeader back pill={t('community.createGroup')} hideActions />} footer={<Button label={t('community.create')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={create} />}>
+    <Screen sky="student" keyboard padded={false} header={<AppHeader back title={t('community.createGroup')} hideActions />} footer={<Button label={t('community.create')} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={create} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         {photo ? null : <Cover city={city} colors={COVERS[cover].colors} emoji={COVERS[cover].emoji} height={150} label={t('community.groupBadge')} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>

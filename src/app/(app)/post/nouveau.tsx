@@ -76,7 +76,7 @@ export default function NewPost() {
       sky="student"
       keyboard
       padded={false}
-      header={<AppHeader back pill={t('community.newPost.title')} hideActions />}
+      header={<AppHeader back title={t('community.newPost.title')} hideActions />}
       footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color={c.white} />} loading={sending} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

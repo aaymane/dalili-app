@@ -78,7 +78,7 @@ export function StudentHome() {
         </SchemeContext>
       }>
       <SchemeContext value="dark">
-        <HomeStatement days={days} countdown={!ticket.onHome} />
+        <HomeStatement days={days} />
       </SchemeContext>
       <ArcSheet>
       <View style={{ paddingHorizontal: 20, paddingTop: 4, gap: 22 }}>

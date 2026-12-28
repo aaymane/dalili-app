@@ -32,11 +32,11 @@ export function TodoCard({ requests, slots, open }: { requests: MentorRequest[];
   const t = useT();
   const styles = useStyles();
   const notes = useNotebook((s) => s.notes);
-  const nudges = nudgesOf(requests, notes, slots, open).slice(0, 4);
+  // Les demandes se traitent en haut, sur la nuit : on ne les répète pas ici.
+  const nudges = nudgesOf(requests, notes, slots, open).filter((n) => n.kind !== 'answer').slice(0, 4);
   const names = new Map(requests.filter((r) => r.student).map((r) => [keyOf(r), r.student as string]));
   const go = (n: Nudge) => {
-    if (n.kind === 'answer') router.navigate('/(app)/(tabs)/agenda');
-    else if (n.kind === 'slots') router.push('/(app)/creneaux');
+    if (n.kind === 'slots') router.push('/(app)/creneaux');
     else if (n.request) router.push({ pathname: '/(app)/etudiant/[key]', params: { key: keyOf(n.request) } });
   };
   return (

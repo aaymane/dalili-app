@@ -81,7 +81,7 @@ export default function Profil() {
           icon: <Star size={14} color={c.mentorGlow} fill={mentor && mentor.sessions > 0 ? c.mentorGlow : 'transparent'} />,
         },
         { value: String(calls), label: t('mentorHome.calls') },
-        { value: String(helped), label: t('profile.studentsHelped') },
+        { value: String(helped), label: t('profile.studentsHelped', { count: helped }) },
       ]
     : [
         { value: `${j.doneCount}/${j.total}`, label: t('profile.stepsDone') },

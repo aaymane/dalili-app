@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -6,8 +7,10 @@ import { MessagesIcon } from '@/components/icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { MentorIdeas } from '@/features/mentors/components/MentorIdeas';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { useRoleTheme } from '@/theme';
@@ -52,7 +55,12 @@ export function MessagesScreen({ tab }: { tab?: boolean }) {
             </PressableScale>
           </Animated.View>
         ) : !q.isPending && !list.length ? (
-          <EmptyState icon={MessagesIcon} tone={role === 'mentor' ? 'green' : 'blue'} title={t('messages.emptyTitle')} text={role === 'mentor' ? t('messages.emptyMentor') : t('messages.emptyStudent')} />
+          <>
+            <EmptyState icon={MessagesIcon} tone={role === 'mentor' ? 'green' : 'blue'} title={t('messages.emptyTitle')} text={role === 'mentor' ? t('messages.emptyMentor') : t('messages.emptyStudent')}>
+              {role === 'mentor' ? <Button label={t('messages.openSlots')} size="md" variant="secondary" onPress={() => router.push('/(app)/creneaux')} /> : null}
+            </EmptyState>
+            {role === 'mentor' ? null : <MentorIdeas />}
+          </>
         ) : !list.length ? null : (
           <>
             <View style={styles.card}>

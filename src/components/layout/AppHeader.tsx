@@ -19,13 +19,12 @@ import { materials } from '@/theme/tokens';
 type Props = {
   back?: boolean;
   title?: string;
-  pill?: string;
   onBack?: () => void;
   hideActions?: boolean;
 };
 
 /** En-tête commun : logo (ou retour) à gauche, messages, notifications et avatar à droite. */
-export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
+export function AppHeader({ back, title, onBack, hideActions }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
@@ -47,13 +46,7 @@ export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
             <LogoMark size={30} />
           </PressableScale>
         )}
-        {pill ? (
-          <View style={styles.pill}>
-            <Text variant="smallStrong" color={c.electric}>
-              {pill}
-            </Text>
-          </View>
-        ) : title ? (
+        {title ? (
           <Text variant="h3" numberOfLines={1}>
             {title}
           </Text>
@@ -61,7 +54,8 @@ export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
       </View>
       {!hideActions && (
         <View style={styles.actions}>
-          <MessagesButton />
+          {/* Le mentor a déjà Messages dans sa barre du bas, avec ses non lus. */}
+          {profile.activeRole === 'mentor' ? null : <MessagesButton />}
           <PressableScale onPress={() => router.push('/(app)/notifications')} style={styles.round} accessibilityLabel={unseen ? t('notifications.unseenA11y') : t('common.notifications')}>
             <Bell size={21} color={c.navy} />
             {unseen ? <View style={styles.badge} /> : null}
@@ -106,5 +100,4 @@ const useStyles = makeStyles(({ c, scheme }) => ({
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: materials[scheme].frosted, borderWidth: 1, borderColor: materials[scheme].edge, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', top: -3, right: -3, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
   badge: { position: 'absolute', top: 10, right: 11, width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.card },
-  pill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5, borderColor: 'rgba(36,91,255,0.35)', backgroundColor: scheme === 'dark' ? 'rgba(20,27,49,0.7)' : 'rgba(255,255,255,0.6)' },
 }));

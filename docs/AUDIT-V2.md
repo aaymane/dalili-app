@@ -71,27 +71,27 @@ mode sombre et de l'arabe.
 - [x] **Interrupteur vert** pour « garder ce mentor » : on dirait un réglage. Un signet, comme pour les guides.
 
 ## 3. Finitions
-- [ ] Accueil : le billet et le compte à rebours sont sous la ligne de flottaison ; les monter près de la Terre.
-- [ ] Dalili : les trois questions proposées parlent toutes de la CVEC ; varier (étape, inquiétude, ville).
-- [ ] Inscription : retirer « Confirmer le mot de passe » (un œil suffit) ; des points gris font croire que le champ est rempli.
-- [ ] Bienvenue : carré vert après « Compte créé » ; prénom en capitales.
-- [ ] Connexion : « Ton arrivée commence ici » pour quelqu'un qui revient.
-- [ ] Créer un groupe, un événement, un post : le titre ressemble à un bouton.
+- [x] Accueil : le billet et le compte à rebours sont sous la ligne de flottaison ; les monter près de la Terre.
+- [x] Dalili : les trois questions proposées parlent toutes de la CVEC ; varier (étape, inquiétude, ville).
+- [x] Inscription : retirer « Confirmer le mot de passe » (un œil suffit) ; des points gris font croire que le champ est rempli.
+- [x] Bienvenue : carré vert après « Compte créé » ; prénom en capitales.
+- [x] Connexion : « Ton arrivée commence ici » pour quelqu'un qui revient.
+- [x] Créer un groupe, un événement, un post : le titre ressemble à un bouton.
 - [x] Fiche mentor : « Visa étudiant » et « Le visa » en double.
-- [ ] Mentor : Messages est à la fois dans la barre du bas et en haut.
-- [ ] Mentor : cases des jours vides dans « Mes créneaux » ; « 1 étudiants aidés ».
+- [x] Mentor : Messages est à la fois dans la barre du bas et en haut.
+- [x] Mentor : cases des jours vides dans « Mes créneaux » ; « 1 étudiants aidés ».
 - [ ] Étape déjà faite : « Site officiel » reste le bouton principal.
-- [ ] Coffre : « dans 730 jours » → « dans 2 ans ».
+- [x] Coffre : « dans 730 jours » → « dans 2 ans ».
 - [ ] Guide CVEC : « 105 » et « € » séparés en fin de ligne (à corriger sur le site).
-- [ ] Budget : « Chez l'habitant » touche le bord du sélecteur.
+- [x] Budget : « Chez l'habitant » touche le bord du sélecteur.
 - [ ] Arabe : titres et textes des étapes encore en français.
-- [ ] Messages et Rendez-vous : grands vides ; proposer la suite.
+- [x] Messages et Rendez-vous : grands vides ; proposer la suite.
 
 ### Ajouts de la seconde lecture
 - [x] Explorer : le premier guide proposé ne correspond pas à l'étape (dates Campus France alors que le visa est obtenu).
-- [ ] Hôtes : onglet vide, barre de progression inexpliquée, vouvoiement (« Devenez un point d'ancrage »).
-- [ ] Accueil mentor : la même demande apparaît trois fois.
-- [ ] Budget : « ≈ 595 € » puis « prévois plutôt ≈ 892 € », sans dire pourquoi.
+- [x] Hôtes : onglet vide, barre de progression inexpliquée, vouvoiement (« Devenez un point d'ancrage »).
+- [x] Accueil mentor : la même demande apparaît trois fois.
+- [x] Budget : « ≈ 595 € » puis « prévois plutôt ≈ 892 € », sans dire pourquoi.
 - [x] Explorer : la rangée d'onglets change de place d'un onglet à l'autre.
 - [ ] Arrivée : tampon « ARRIVÉE », statut « ARRIVÉ ».
 
@@ -101,6 +101,20 @@ mode sombre et de l'arabe.
 - Un seul ciel (`skies`, prop `sky` de `Screen`) : couleur du rôle, qui s'éclaircit avec le parcours. Rose : urgences seulement.
 - Parcours, guide et « Ce que Dalili sait de toi » : la nuit puis la feuille courbe. L'avancée reste en haut des trois vues.
 - « Guide introuvable » : un retour et « Voir tous les guides ».
+
+## Vague 5 : finitions (28/12)
+- Accueil mentor : une demande se traite en haut, sur la nuit. La semaine n'en garde que l'heure ; « À faire » ne la répète plus.
+- Messages du mentor : dans la barre du bas seulement, avec un point rouge quand il y a du non lu.
+- Hôtes : « Tes premières nuits » (`features/hosts/HostsSoon.tsx`), la ville le soir et trois aides qui existent déjà.
+- Dalili : trois questions, trois sujets (l'étape, l'inquiétude, la ville).
+- Mot de passe : un œil dans le champ, plus de confirmation.
+- Messages et rendez-vous vides : trois mentors avec leur prochain moment libre (`MentorIdeas`).
+
+### Restent ouverts
+- Étape déjà faite : « Site officiel » en premier (fiche protégée, à décider avec Aymane).
+- Étapes en arabe : leur texte vient du site, qui est en français. À traduire sur le site.
+- « 105 € » coupé en fin de ligne : à corriger sur le site.
+- « ARRIVÉ » et « ARRIVÉE » : tableau du jour J protégé.
 
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et

@@ -30,7 +30,9 @@
     "see": "See",
     "all": "All",
     "details": "Details",
-    "minutes": "≈ {{n}} min"
+    "minutes": "≈ {{n}} min",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "roles": {
     "student": "Student",
@@ -59,7 +61,11 @@
     "inDaysShort": "In {{count}} d",
     "justNow": "just now",
     "hoursAgo_one": "{{count}} hour ago",
-    "hoursAgo_other": "{{count}} hours ago"
+    "hoursAgo_other": "{{count}} hours ago",
+    "inMonths_one": "in {{count}} month",
+    "inMonths_other": "in {{count}} months",
+    "inYears_one": "in {{count}} year",
+    "inYears_other": "in {{count}} years"
   },
   "calendar": {
     "prev": "Previous month",
@@ -165,7 +171,6 @@
     "modeA11y": "{{role}} mode",
     "mentorIn": "Verified mentor in {{city}}",
     "mentorRating": "rating",
-    "studentsHelped": "students helped",
     "toHandle_one": "{{count}} request to answer",
     "toHandle_other": "{{count}} requests to answer",
     "upcomingCalls_one": "{{count}} upcoming call",
@@ -180,7 +185,9 @@
     "sectionMentor": "My mentoring",
     "sectionSettings": "Settings",
     "sectionHelp": "Help and safety",
-    "notificationsStudentSub": "Messages, call reminders, likes, comments and deadlines (visa, CAF…)"
+    "notificationsStudentSub": "Messages, call reminders, likes, comments and deadlines (visa, CAF…)",
+    "studentsHelped_one": "student helped",
+    "studentsHelped_other": "students helped"
   },
   "auth": {
     "welcomeA": "Your arrival in France",
@@ -195,7 +202,7 @@
     "noAccount": "No account yet?",
     "signUp": "Sign up",
     "demoMode": "Demo mode — no Supabase key configured",
-    "welcomeBack": "Good to see you again. Sign in to pick up your journey.",
+    "welcomeBack": "Sign in to pick up your journey where you left it.",
     "email": "Email",
     "emailPlaceholder": "you@email.com",
     "password": "Password",
@@ -223,8 +230,6 @@
       "title": "Let’s start by\ngetting to know you.",
       "pwMin": "8 characters minimum.",
       "pwPlaceholder": "8 characters minimum",
-      "pwMismatch": "Passwords don’t match.",
-      "confirmPw": "Confirm password",
       "strength": "WEAK,FAIR,GOOD,STRONG",
       "gender": "Gender",
       "male": "Man",
@@ -268,7 +273,9 @@
       "community": "Groups and events you created stay for the community, without your name.",
       "confirm": "Delete for good",
       "keep": "Keep my account"
-    }
+    },
+    "backTitle": "Welcome back.",
+    "passwordPlaceholder": "Your password"
   },
   "avatar": {
     "cameraPermission": "Allow the camera in Settings.",
@@ -785,7 +792,7 @@
     "titleMentors": "Find a mentor",
     "titleGuides": "Practical guides",
     "titleSchools": "Our partner schools",
-    "titleHosts": "Find a host",
+    "titleHosts": "Your first nights",
     "searchGuides": "Visa, CAF, housing…",
     "search": "Search",
     "tabMentors": "Mentors",
@@ -807,9 +814,8 @@
     "checkNetwork": "Check your network and try again.",
     "schoolsSoonText": "We’re finalising our first partnerships. They’ll show up here very soon.",
     "soon": "Soon",
-    "host": "Host",
-    "hostText": "A place to stay with a trusted student for your first nights in France. This feature is coming soon.",
-    "hostCta": "Open your door to the next arrivals",
+    "host": "Stay with a student",
+    "hostText": "A room with someone you can trust while you settle in {{city}}. We’re working on it: nothing to book yet.",
     "forStep": "For your step",
     "read": "Read",
     "resume": "Resume",
@@ -818,7 +824,14 @@
     "allGuides": "All guides",
     "moreGuides": "See the {{n}} other guides",
     "noGuide": "No guide found",
-    "titleTrio": "Three mentors for you"
+    "titleTrio": "Three mentors for you",
+    "hostMeanwhile": "In the meantime",
+    "hostGuide": "Find housing before you leave",
+    "hostGuideSub": "The guide, step by step",
+    "hostMentor": "Ask a mentor",
+    "hostMentorSub": "Where to sleep the first nights: they’ve been there",
+    "hostGroups": "Write to students in {{city}}",
+    "hostGroupsSub": "The groups in your city"
   },
   "ai": {
     "name": "Dalili AI",
@@ -885,7 +898,8 @@
     "signIn": "Sign in",
     "greet": "Hi {{name}}",
     "ask": "What’s holding you up today?",
-    "promise": "I answer from our {{count}} verified guides, with the source, in your language. If I don’t know, I tell you."
+    "promise": "I answer from our {{count}} verified guides, with the source, in your language. If I don’t know, I tell you.",
+    "cityCost": "How much does it cost to live in {{city}}?"
   },
   "community": {
     "title": "Communities",
@@ -1207,7 +1221,9 @@
           "body": "If a situation worries me (distress, danger, scam), I report it right away."
         }
       }
-    }
+    },
+    "ideas": "They can help you",
+    "ideasSub": "Pick someone and suggest a time"
   },
   "messages": {
     "title": "Messages",
@@ -1258,7 +1274,8 @@
     "attachReminder": "Never share your passwords or bank codes. Files are visible to the two of you only, and deleted after 30 days.",
     "pdfUpdate": "Update the app to send a PDF.",
     "tooBig": "This file is over 10 MB. Send a lighter version.",
-    "cameraDenied": "Allow the camera in Settings › DALILI."
+    "cameraDenied": "Allow the camera in Settings › DALILI.",
+    "openSlots": "Open my slots"
   },
   "call": {
     "endedTitle": "Call ended",
@@ -1394,7 +1411,7 @@
       "apl": "APL (estimate)",
       "aplYes": "Your situation may give you APL: about {{min}} to {{max}} € per month. The exact amount is calculated on caf.fr.",
       "aplNo": "Since 1 July 2026, your situation no longer gives you APL. So this budget doesn’t include any.",
-      "visa": "For the visa, you must prove <strong>{{amount}}</strong>. Here, plan rather <strong>≈ {{advice}} €</strong> to live comfortably.",
+      "visa": "For the visa, you must prove <strong>{{amount}}</strong>: that is the minimum required, not your budget. In {{city}}, plan <strong>≈ {{gross}} €</strong> a month at first, before aid and discounts.",
       "source": "Source: {{label}}",
       "sameAsSite": "Same calculation as the dalili.study simulator. Tuition fees on top: ≈ {{tuition}} € per year + CVEC ≈ {{cvec}} €."
     },
@@ -1990,7 +2007,6 @@
     "dayCalls": "calls at {{list}}",
     "dayEmpty": "nothing planned",
     "dayNothing": "Nothing planned that day.",
-    "toAnswer": "needs an answer",
     "freeAt": "{{time}} free",
     "editSlots": "Edit my time slots",
     "addTask": "Add something to do",
@@ -2025,7 +2041,8 @@
       "papers": "Before our call, get the papers you want to discuss ready and write down your questions. We’ll save time.",
       "confirm": "Still good for our call? If something came up, tell me and we’ll find another time.",
       "thanks": "Thanks for the call! Write to me once you’ve made progress, or if something gets stuck."
-    }
+    },
+    "asked": "{{time}} · request"
   },
   "choose": {
     "city": "Lives in {{city}}, your city",

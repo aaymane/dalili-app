@@ -42,6 +42,8 @@ describe('libellés', () => {
   it('la ligne de la fiche', () => {
     expect(expiryLabel(doc('a', null))).toBe('Ajoute-la pour être prévenu·e avant');
     expect(expiryLabel(doc('a', '2027-03-12'))).toBe('12 mars 2027 · dans 101 jours');
+    expect(expiryLabel(doc('a', '2027-08-01'))).toBe('1er août 2027 · dans 8 mois');
+    expect(expiryLabel(doc('a', '2028-12-01'))).toBe('1er décembre 2028 · dans 2 ans');
     expect(expiryLabel(doc('a', '2026-12-02'))).toBe('2 décembre 2026 · dans 1 jour');
     expect(expiryLabel(doc('a', '2026-11-01'))).toBe('Expiré le 1er novembre 2026');
   });

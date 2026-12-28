@@ -7,7 +7,6 @@ import Animated from 'react-native-reanimated';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
-import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Text } from '@/components/ui/Text';
@@ -15,6 +14,7 @@ import { useMentors, useMyBookings } from '@/data/hooks';
 import type { Booking } from '@/data/types';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { AppointmentRow } from '@/features/mentors/components/AppointmentRow';
+import { MentorIdeas } from '@/features/mentors/components/MentorIdeas';
 import { ReviewSheet } from '@/features/mentors/components/ReviewSheet';
 import { useMyReviewedBookings } from '@/features/mentors/hooks';
 import { useT } from '@/i18n';
@@ -85,9 +85,10 @@ export default function RendezVous() {
             </PressableScale>
           </Animated.View>
         ) : empty ? (
-          <EmptyState icon={CalendarCheck2} tone="green" text={t('appointments.empty')}>
-            <Button label={t('appointments.findMentor')} onPress={() => router.navigate('/(app)/(tabs)/explorer')} />
-          </EmptyState>
+          <>
+            <EmptyState icon={CalendarCheck2} tone="green" text={t('appointments.empty')} />
+            <MentorIdeas />
+          </>
         ) : (
           <>
             <Animated.View entering={enter(1)}>

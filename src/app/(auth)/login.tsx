@@ -62,11 +62,7 @@ export default function Login() {
           <Animated.View entering={rise()} style={styles.hero}>
             <CrystalLogo size={132} />
             <Text variant="hero" color="#fff" align="center">
-              {t('auth.welcomeA')}
-              {'\n'}
-              <Text variant="hero" color={aurora.glacier}>
-                {t('auth.welcomeB')}
-              </Text>
+              {t('auth.backTitle')}
             </Text>
             <Text variant="small" color="rgba(255,255,255,0.78)" align="center">
               {t('auth.welcomeBack')}
@@ -91,7 +87,7 @@ export default function Login() {
               icon={<Lock size={16} color={c.electric} />}
               value={password}
               onChangeText={setPassword}
-              placeholder="••••••••"
+              placeholder={t('auth.passwordPlaceholder')}
               secureTextEntry
               autoComplete="password"
               textContentType="password"

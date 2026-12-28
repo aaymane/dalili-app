@@ -64,7 +64,6 @@ export default function Budget() {
   const cityName = cfg.cities.find((c) => c.slug === city)?.name ?? '';
   const max = Math.max(b.housing, b.food, 100);
   const savings = b.gross - b.net;
-  const resourcesValue = resources?.current.value ?? 0;
 
   return (
     <Screen sky="student" padded={false} header={<AppHeader back />}>
@@ -128,7 +127,7 @@ export default function Budget() {
             <Text variant="small" style={{ flex: 1 }}>
               <Trans
                 i18nKey="tools.budget.visa"
-                values={{ amount: resources.display, advice: Math.max(Math.round(resourcesValue), b.gross) }}
+                values={{ amount: resources.display, gross: b.gross, city: cityName }}
                 components={{ strong: <Text variant="smallStrong" /> }}
               />{' '}
               <Text variant="caption" color={c.electric} onPress={() => openLink(resources.current.source)} accessibilityRole="link">

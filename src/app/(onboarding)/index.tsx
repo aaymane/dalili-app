@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pencil, Plus } from 'lucide-react-native';
+import { Check, Pencil, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Trans } from 'react-i18next';
 import { View } from 'react-native';
@@ -43,16 +43,16 @@ export default function Welcome() {
         </Animated.View>
         <Animated.View entering={rise(150)} style={{ alignItems: 'center', gap: 6 }}>
           <View style={styles.created}>
-            <Text variant="smallStrong" color={c.mentor}>
+            <Check size={15} color={c.success} strokeWidth={3} />
+            <Text variant="smallStrong" color={c.success}>
               {t('onboarding.welcome.created')}
             </Text>
-            <View style={styles.square} />
           </View>
           <Text variant="hero" align="center" style={{ fontSize: 32, lineHeight: 38 }}>
             {t('onboarding.welcome.hello')}
             {'\n'}
             <Text variant="hero" color={c.electric} style={{ fontSize: 32, lineHeight: 38 }}>
-              {name.toUpperCase()}.
+              {name}.
             </Text>
           </Text>
           <Text variant="body" color={c.subtle} align="center" style={{ maxWidth: 300 }}>
@@ -86,5 +86,4 @@ const useStyles = makeStyles(({ c, shadow }) => ({
     ...shadow.md,
   },
   created: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  square: { width: 10, height: 10, borderRadius: 2, backgroundColor: c.mentor },
 }));

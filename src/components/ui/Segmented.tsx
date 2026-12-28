@@ -72,7 +72,7 @@ export function Segmented<T extends string>({ options, value, onChange, accent, 
             onChange(o.value);
           }}
           style={styles.trackItem}>
-          <Text variant="smallStrong" color={o.value === value ? c.navy : c.subtle}>
+          <Text variant="smallStrong" color={o.value === value ? c.navy : c.subtle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {o.label}
           </Text>
         </PressableScale>
@@ -87,5 +87,5 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   pillIdle: { backgroundColor: c.card, ...shadow.sm },
   track: { flexDirection: 'row', backgroundColor: c.fill, borderRadius: 26, height: 52, alignItems: 'center' },
   thumb: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: 22, backgroundColor: scheme === 'dark' ? c.lineStrong : c.card, ...shadow.sm },
-  trackItem: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  trackItem: { flex: 1, paddingHorizontal: 3, height: '100%', alignItems: 'center', justifyContent: 'center' },
 }));

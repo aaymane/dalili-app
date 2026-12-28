@@ -16,10 +16,9 @@ import { useEarthWindow } from './StudentSky';
 
 /**
  * Les trois premières secondes : un seul énoncé, en grand (« Salma, une seule chose à faire. »), la Terre dessous
- * (voir StudentSky), et ta route au bas de la fenêtre. Le compte à rebours s'efface quand le billet est sur
- * l'accueil : il porte déjà le sien.
+ * (voir StudentSky), et ta route au bas de la fenêtre, avec les jours qui restent : on les voit sans défiler.
  */
-export function HomeStatement({ days, countdown = true }: { days: number; countdown?: boolean }) {
+export function HomeStatement({ days }: { days: number }) {
   const t = useT();
   const ticket = useTicket();
   const j = useJourney();
@@ -46,7 +45,7 @@ export function HomeStatement({ days, countdown = true }: { days: number; countd
         <Text variant="smallStrong" color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
           {to}
         </Text>
-        {countdown && dateKnown && days > 0 ? (
+        {dateKnown && days > 0 ? (
           <>
             <View style={styles.dot} />
             <Text variant="smallStrong" color={aurora.glacier}>
