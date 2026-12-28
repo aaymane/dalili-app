@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Flag, Lock, MessageCircle, Video } from 'lucide-react-native';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -34,6 +34,8 @@ export function StudentPage({ studentKey }: { studentKey: string }) {
   const { c, tones } = useTheme();
   const t = useT();
   const styles = useStyles();
+  // Aussi haute que l'écran : la nuit ne réapparaît jamais sous la feuille.
+  const { height } = useWindowDimensions();
   useNotebookSync();
   const requests = useMentorRequests();
   const student = studentsOf(requests.data ?? []).find((s) => s.key === studentKey);
@@ -50,7 +52,7 @@ export function StudentPage({ studentKey }: { studentKey: string }) {
   if (!student)
     return (
       <Screen backdrop={<MentorNight />} padded={false} header={header}>
-        <ArcSheet style={{ padding: 20, minHeight: 500 }}>{requests.isPending ? null : <EmptyState icon={Lock} tone="green" title={t('mentorDesk.goneTitle')} text={t('mentorDesk.goneText')} />}</ArcSheet>
+        <ArcSheet style={{ padding: 20, minHeight: height }}>{requests.isPending ? null : <EmptyState icon={Lock} tone="green" title={t('mentorDesk.goneTitle')} text={t('mentorDesk.goneText')} />}</ArcSheet>
       </Screen>
     );
 
@@ -87,7 +89,7 @@ export function StudentPage({ studentKey }: { studentKey: string }) {
           {live ? <Knob icon={Video} tone="turquoise" onPress={() => router.push({ pathname: '/(app)/appel/[id]', params: { id: live.id } })} accessibilityLabel={t('mentorHome.startA11y', { name })} label={t('mentorHome.start')} labelColor="#fff" /> : null}
         </Animated.View>
       </View>
-      <ArcSheet style={styles.sheet}>
+      <ArcSheet style={[styles.sheet, { minHeight: height }]}>
         <Animated.View entering={enter(3)} style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text variant="h2" style={{ flex: 1 }}>

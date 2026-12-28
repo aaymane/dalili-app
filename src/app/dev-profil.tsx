@@ -33,6 +33,7 @@ import { useAppearance, type Preference } from '@/theme/scheme';
  * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
  * /dev-profil?sortie=1 → déconnecte (écran de bienvenue). `theme=light|dark|system` → apparence, avec n'importe quel profil.
+ * /dev-profil?p=salma&depuis=30 → même profil, parcours commencé il y a 30 jours (pour voir une étape en retard).
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
  */
 // `__DEV__` vaut false dans le build de production : le minifieur retire ces profils de test.
@@ -76,7 +77,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -90,6 +91,7 @@ export default function DevProfil() {
     nom?: string;
     theme?: Preference;
     sortie?: string;
+    depuis?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -108,6 +110,7 @@ export default function DevProfil() {
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
     useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(nom ? { firstName: nom } : {}) }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();
+    useJourneyStore.setState({ startedAt: addDays(new Date(), -Number(depuis ?? 0)).toISOString() });
     const all = faites === 'tout' ? snapshotSteps(useProfile.getState().profile).map((s) => s.id) : [];
     const done = [...new Set([...preset.done, ...all, ...(faites && faites !== 'tout' ? faites.split(',') : [])])];
     done.forEach((id) => useJourneyStore.getState().toggle(id, true));
@@ -141,7 +144,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

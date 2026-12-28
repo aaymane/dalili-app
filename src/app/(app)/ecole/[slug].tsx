@@ -31,6 +31,7 @@ import { CountUp } from '@/features/schools/components/Motion';
 import { InterestSheet, PartnerBadge, SchoolCover } from '@/features/schools/components/SchoolParts';
 import { useMyInterest, useSchool, useWithdrawInterest } from '@/features/schools/hooks';
 import { useStoryCta } from '@/features/schools/story';
+import { SchoolGate } from '@/features/schools/components/SchoolGate';
 import { useT } from '@/i18n';
 import { formatFullDate, formatLong } from '@/lib/date';
 import { enter } from '@/theme/motion';
@@ -74,7 +75,7 @@ export default function SchoolScreen() {
   const styles = useStyles();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const insets = useSafeAreaInsets();
-  const { data: school } = useSchool(slug);
+  const { data: school, isPending } = useSchool(slug);
   const { data: interest } = useMyInterest(school?.id);
   const withdraw = useWithdrawInterest();
   const [sheet, setSheet] = useState<{ program: string | null } | null>(null);
@@ -120,7 +121,7 @@ export default function SchoolScreen() {
     if (schoolSlug) track('school_viewed', { school: schoolSlug });
   }, [schoolSlug]);
 
-  if (!school) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (!school) return <SchoolGate loading={isPending} />;
 
   const openMaps = () => {
     if (!school.address) return;

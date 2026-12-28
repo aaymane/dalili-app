@@ -598,6 +598,7 @@
       "campus": "Ton dossier Campus France",
       "visa": "Ton visa",
       "logement": "Ton logement",
+      "inscription": "Ton inscription",
       "arrivee": "Arrivée à {{city}}",
       "arriveeAnon": "Arrivée à destination",
       "vie": "Ta nouvelle vie",
@@ -1285,6 +1286,10 @@
     "mentorOpens": "{{name}} ouvre le salon. Reste ici : l’appel démarre tout seul, et tu reçois une notification si tu quittes l’écran."
   },
   "schools": {
+    "missingTitle": "Fiche introuvable",
+    "missingText": "Cette école n’est plus présentée, ou la connexion a coupé.",
+    "seeAll": "Voir les écoles",
+    "opening": "Ouverture de la fiche",
     "partner": "École partenaire DALILI",
     "cardA11y": "{{name}}, {{city}}. École partenaire. Ouvrir la fiche",
     "programs_one": "{{count}} formation",

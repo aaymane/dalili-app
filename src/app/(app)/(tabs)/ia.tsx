@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, ArrowUpLeft, SquarePen, UserRoundCog } from 'lucide-react-native';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -108,9 +108,13 @@ function Assistant() {
   const list = useRef<ComponentRef<typeof FlatList<ChatMessage>>>(null);
   const lastQ = useRef<string | undefined>(undefined);
 
+  // Si tu remontes pour relire, la conversation ne te ramène pas en bas de force.
+  const follow = useRef(true);
+
   const send = (q: string) => {
     if (busy || !q.trim()) return;
     setText('');
+    follow.current = true;
     void ask(q);
   };
 
@@ -125,9 +129,16 @@ function Assistant() {
 
   // On suit la fin de la conversation pendant que les mots arrivent.
   const lastContent = messages[messages.length - 1]?.content.length ?? 0;
+  // Les guides cités et les actions arrivent après le dernier mot : on les suit aussi, sinon ils restent sous le champ.
+  const lastStatus = messages[messages.length - 1]?.status;
   useEffect(() => {
-    setTimeout(() => list.current?.scrollToEnd({ animated: true }), 60);
-  }, [lastContent, messages.length]);
+    if (!follow.current) return;
+    const id = setTimeout(() => list.current?.scrollToEnd({ animated: true }), lastStatus === 'done' ? 260 : 60);
+    return () => clearTimeout(id);
+  }, [lastContent, lastStatus, messages.length]);
+  const onRest = ({ nativeEvent: e }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    follow.current = e.contentSize.height - e.contentOffset.y - e.layoutMeasurement.height < 80;
+  };
 
   const empty = messages.length === 0;
   // L'orbe tient sa place sans pousser les questions hors de l'écran (petits téléphones).
@@ -180,6 +191,11 @@ function Assistant() {
           contentContainerStyle={{ paddingHorizontal: 20, gap: 16, paddingBottom: 20, flexGrow: 1, justifyContent: empty ? 'space-between' : 'flex-start' }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          onScrollBeginDrag={() => {
+            follow.current = false;
+          }}
+          onScrollEndDrag={onRest}
+          onMomentumScrollEnd={onRest}
           ListHeaderComponent={
             empty ? (
               <Animated.View entering={rise()} style={styles.hello}>
@@ -216,7 +232,10 @@ function Assistant() {
         />
 
         <View style={[styles.inputBar, { marginBottom: TAB_BAR_SPACE - 14 }]}>
-          <LinearGradient pointerEvents="none" colors={['rgba(10,40,130,0.72)', 'rgba(30,92,226,0.62)', 'rgba(150,198,255,0.55)']} locations={[0, 0.6, 1]} style={[StyleSheet.absoluteFill, { borderRadius: 30 }]} />
+          {/* La lumière est coupée par une gélule à elle : les ombres du champ, elles, doivent pouvoir dépasser. */}
+          <View pointerEvents="none" style={styles.inputLight}>
+            <LinearGradient colors={['rgba(10,40,130,0.72)', 'rgba(30,92,226,0.62)', 'rgba(150,198,255,0.55)']} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
+          </View>
           <TextInput
             value={text}
             onChangeText={(v) => {
@@ -258,6 +277,7 @@ const useStyles = makeStyles(({ c }) => ({
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 18, minHeight: 50, borderRadius: 25, ...GLASS, boxShadow: 'inset 0px 1px 0px rgba(200,222,255,0.22)' },
   // Le champ : une gélule de verre posée sur la lumière qui monte.
   inputBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, paddingStart: 22, paddingEnd: 7, minHeight: 60, borderRadius: 30, borderWidth: 1, borderColor: 'rgba(190,215,255,0.55)', boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.35), 0px 12px 34px rgba(6,24,96,0.45)' },
+  inputLight: { ...StyleSheet.absoluteFill, borderRadius: 29, overflow: 'hidden' },
   input: { flex: 1, fontFamily: fonts.body, fontSize: 16, color: c.white, maxHeight: 110, paddingVertical: 12, outlineStyle: 'none' } as any,
   send: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', boxShadow: '0px 4px 12px rgba(4,16,70,0.35), inset 0px -3px 5px rgba(120,160,240,0.45)' },
 }));

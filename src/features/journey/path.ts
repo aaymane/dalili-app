@@ -1,5 +1,6 @@
 import type { Profile } from '@/features/profile/types';
 import { t } from '@/i18n';
+import { elide } from '@/lib/french';
 
 import type { StepIcon } from './steps';
 import type { JourneyItem } from './store';
@@ -18,7 +19,8 @@ const DEFS: MilestoneDef[] = [
   { id: 'projet', icon: 'graduation', title: () => t('journey.milestone.projet'), steps: ['bourses', 'tcf', 'ecole'] },
   { id: 'campus', icon: 'file', title: () => t('journey.milestone.campus'), steps: ['documents', 'campus-france'] },
   { id: 'visa', icon: 'passport', title: () => t('journey.milestone.visa'), steps: ['ressources', 'visa'] },
-  { id: 'logement', icon: 'home', title: () => t('journey.milestone.logement'), steps: ['logement', 'garant', 'cvec'] },
+  { id: 'logement', icon: 'home', title: () => t('journey.milestone.logement'), steps: ['logement', 'garant'] },
+  { id: 'inscription', icon: 'receipt', title: () => t('journey.milestone.inscription'), steps: ['cvec'] },
   { id: 'arrivee', icon: 'plane', title: (p) => (p.destinationCity ? t('journey.milestone.arrivee', { city: p.destinationCity }) : t('journey.milestone.arriveeAnon')), steps: ['arrivee', 'assurance', 'sim', 'transport', 'banque', 'validation-visa'] },
   { id: 'vie', icon: 'heart', title: () => t('journey.milestone.vie'), steps: ['secu', 'caf', 'mutuelle', 'medecin', 'vitale', 'travail'] },
 ];
@@ -47,7 +49,7 @@ export function buildMilestones(profile: Profile, items: JourneyItem[]): Milesto
   const start: Milestone = {
     id: 'depart',
     icon: 'start',
-    title: profile.originCity ? t('journey.milestone.start', { city: profile.originCity }) : t('journey.milestone.startAnon'),
+    title: profile.originCity ? elide(t('journey.milestone.start', { city: profile.originCity })) : t('journey.milestone.startAnon'),
     detail: t('journey.milestone.startDetail'),
     status: 'done',
     progress: 1,
@@ -64,7 +66,8 @@ export function buildMilestones(profile: Profile, items: JourneyItem[]): Milesto
       id: def.id,
       icon: def.icon,
       title: def.title(profile),
-      detail: status === 'done' ? t('journey.milestone.done') : done ? t('journey.milestone.partial', { done, total: steps.length }) : t('journey.milestone.steps', { count: steps.length }),
+      // « Tu es ici » dit quoi faire : la même étape que l'accueil.
+      detail: current && status === 'current' ? current.step.title : status === 'done' ? t('journey.milestone.done') : done ? t('journey.milestone.partial', { done, total: steps.length }) : t('journey.milestone.steps', { count: steps.length }),
       status,
       progress: done / steps.length,
       stepId: (current ?? steps.find((s) => !s.done) ?? steps[0]).step.id,

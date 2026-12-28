@@ -15,6 +15,7 @@ import { Text } from '@/components/ui/Text';
 import { CountUp, KenBurns } from '@/features/schools/components/Motion';
 import { useSchool } from '@/features/schools/hooks';
 import { slidesOf, useStoryCta } from '@/features/schools/story';
+import { SchoolGate } from '@/features/schools/components/SchoolGate';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { pop, rise } from '@/theme/motion';
@@ -46,7 +47,7 @@ export default function Discover() {
   const styles = useStyles();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const insets = useSafeAreaInsets();
-  const { data: school } = useSchool(slug);
+  const { data: school, isPending } = useSchool(slug);
   const requestCta = useStoryCta((s) => s.request);
   const slides = school ? slidesOf(school) : [];
   const [index, setIndex] = useState(0);
@@ -87,7 +88,7 @@ export default function Discover() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, slides.length]);
 
-  if (!school || !slides.length) return <View style={styles.root} />;
+  if (!school || !slides.length) return <SchoolGate loading={isPending} />;
   const slide = slides[index];
 
   const pause = () => cancelAnimation(progress);

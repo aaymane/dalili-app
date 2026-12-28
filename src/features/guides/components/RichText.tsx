@@ -9,9 +9,8 @@ import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/scheme';
 import { fonts, type TypeVariant } from '@/theme/tokens';
 
+import { parseRich } from '../rich';
 import { openTerm } from './GlossarySheet';
-
-const TOKEN = /(\[\[[^\]]+\]\]|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g;
 
 /** Un lien vers un guide du site s'ouvre dans l'app ; les autres dans le navigateur intégré. */
 export function openLink(url: string) {
@@ -30,44 +29,42 @@ export function RichText({ text, variant = 'body', color }: { text: string; vari
   const { c } = useTheme();
   const t = useT();
   color ??= c.navy;
-  const parts = text.split(TOKEN);
+  const parts = parseRich(text);
   return (
     <Text variant={variant} color={color}>
       {parts.map((p, i) => {
-        const term = p.match(/^\[\[([^\]]+)\]\]$/);
+        const { term, url } = p;
         if (term)
           return (
             <RNText
               key={i}
               onPress={() => {
                 haptics.select();
-                openTerm(term[1]);
+                openTerm(term);
               }}
               accessibilityRole="link"
               accessibilityHint={t('glossary.openHint')}
-              style={{ color: c.electric, textDecorationLine: 'underline', textDecorationStyle: 'dotted', fontFamily: fonts.bodySemi }}>
-              {term[1]}
+              style={{ color: c.electric, textDecorationLine: 'underline', textDecorationStyle: 'dotted', fontFamily: p.bold ? fonts.bodyBold : fonts.bodySemi }}>
+              {p.text}
             </RNText>
           );
-        const bold = p.match(/^\*\*([^*]+)\*\*$/);
-        if (bold)
-          return (
-            <RNText key={i} style={{ fontFamily: fonts.bodyBold }}>
-              {bold[1]}
-            </RNText>
-          );
-        const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
-        if (link)
+        if (url)
           return (
             <RNText
               key={i}
-              onPress={() => openLink(link[2])}
+              onPress={() => openLink(url)}
               accessibilityRole="link"
-              style={{ color: c.electric, textDecorationLine: 'underline', fontFamily: fonts.bodySemi }}>
-              {link[1]}
+              style={{ color: c.electric, textDecorationLine: 'underline', fontFamily: p.bold ? fonts.bodyBold : fonts.bodySemi }}>
+              {p.text}
             </RNText>
           );
-        return <Fragment key={i}>{p}</Fragment>;
+        if (p.bold)
+          return (
+            <RNText key={i} style={{ fontFamily: fonts.bodyBold }}>
+              {p.text}
+            </RNText>
+          );
+        return <Fragment key={i}>{p.text}</Fragment>;
       })}
     </Text>
   );

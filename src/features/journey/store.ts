@@ -10,6 +10,7 @@ import { persistStorage } from '@/lib/storage';
 import { track } from '@/lib/analytics';
 
 import { syncCustomStep, syncStep } from './api';
+import { planDates } from './schedule';
 import { useSteps, type Phase, type Step } from './steps';
 
 export type CustomStep = { id: string; title: string; date: string; done: boolean };
@@ -27,6 +28,10 @@ function stampDate(doneAt: Record<string, string>, id: string, done: boolean) {
 const notSaved = () => toast(t('journey.notSaved'), 'info');
 
 type JourneyState = {
+  /** Le jour où l'étudiant a commencé son parcours (ISO) : aucune étape n'est datée d'avant (`schedule.ts`). */
+  startedAt: string | null;
+  /** Retient ce jour, une seule fois. */
+  begin: () => void;
   /** Statut forcé par l'utilisateur (prioritaire sur `autoDone`). */
   overrides: Record<string, boolean>;
   /** Quand chaque étape (officielle ou perso) a été cochée, en ISO : la date de son tampon dans le passeport. */
@@ -56,6 +61,8 @@ type JourneyState = {
 export const useJourneyStore = create<JourneyState>()(
   persist(
     (set) => ({
+      startedAt: null,
+      begin: () => set((s) => (s.startedAt ? s : { startedAt: new Date().toISOString() })),
       overrides: {},
       doneAt: {},
       custom: [],
@@ -97,7 +104,7 @@ export const useJourneyStore = create<JourneyState>()(
         }),
       markCelebrated: (phase) => set((s) => ({ celebrated: [...new Set([...s.celebrated, phase])] })),
       markTicketSeen: () => set({ ticketPending: false, ticketSeen: true }),
-      reset: () => set({ overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null, arrivalSeen: null }),
+      reset: () => set({ startedAt: null, overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null, arrivalSeen: null }),
     }),
     { name: 'dalili.journey', storage: persistStorage, version: 1 },
   ),
@@ -114,14 +121,16 @@ export function useJourney() {
   const profile = useProfile((s) => s.profile);
   const overrides = useJourneyStore((s) => s.overrides);
   const custom = useJourneyStore((s) => s.custom);
+  const startedAt = useJourneyStore((s) => s.startedAt);
   const steps = useSteps();
 
   return useMemo(() => {
     const arrival = effectiveArrival(profile);
     const applicable = steps.filter((s) => (s.appliesTo ? s.appliesTo(profile) : true));
+    const dates = planDates(applicable, arrival, startedAt ? new Date(startedAt) : new Date());
     const official = applicable.map((step) => {
       const done = overrides[step.id] ?? (step.autoDone ? step.autoDone(profile) : false);
-      return { kind: 'official' as const, step, date: addDays(arrival, step.offsetDays), done, current: false };
+      return { kind: 'official' as const, step, date: dates.get(step.id) ?? addDays(arrival, step.offsetDays), done, current: false };
     });
     // L'étape du jour = la plus proche échéance non faite, pas la première de la liste du site.
     const firstTodo = [...official].sort((a, b) => a.step.offsetDays - b.step.offsetDays).find((o) => !o.done);
@@ -170,5 +179,5 @@ export function useJourney() {
         return { done: items.filter((i) => i.done).length, total: items.length };
       },
     };
-  }, [profile, overrides, custom, steps]);
+  }, [profile, overrides, custom, startedAt, steps]);
 }

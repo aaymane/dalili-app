@@ -132,8 +132,17 @@ function useVaultReminders() {
   usePlanned(enabled ? (data ? planVaultReminders(data) : undefined) : null, syncVaultReminders, cancelVaultReminders);
 }
 
+/** Le plan part du jour où l'étudiant commence (aussi après une déconnexion, qui efface l'ancien départ). */
+function useJourneyStart() {
+  const startedAt = useJourneyStore((s) => s.startedAt);
+  useEffect(() => {
+    if (!startedAt) useJourneyStore.getState().begin();
+  }, [startedAt]);
+}
+
 export default function AppLayout() {
   const { c } = useTheme();
+  useJourneyStart();
   useTicketUnlock();
   useArrivalMoment();
   usePushNotifications();

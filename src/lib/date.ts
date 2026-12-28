@@ -37,14 +37,17 @@ export function daysFromToday(d: Date | string) {
   return Math.round((target - startOfDay(new Date()).getTime()) / DAY_MS);
 }
 
+/** Le français écrit « 1er septembre », puis « 2 septembre ». */
+const dayNumber = (x: Date) => (x.getDate() === 1 && currentLanguage() === 'fr' ? '1er' : String(x.getDate()));
+
 export function formatDayMonth(d: Date | string) {
   const x = new Date(d);
-  return `${x.getDate()} ${months()[x.getMonth()]}`;
+  return `${dayNumber(x)} ${months()[x.getMonth()]}`;
 }
 
 export function formatLong(d: Date | string) {
   const x = new Date(d);
-  return `${DAYS[currentLanguage()][x.getDay()]} ${x.getDate()} ${months()[x.getMonth()]}`;
+  return `${DAYS[currentLanguage()][x.getDay()]} ${dayNumber(x)} ${months()[x.getMonth()]}`;
 }
 
 /** Le nom du jour (0 = dimanche), en entier ou court (« lun. ») ; l'arabe garde le mot entier. */

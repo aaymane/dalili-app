@@ -31,6 +31,7 @@ import {
 } from '@/features/profile/types';
 import { useT } from '@/i18n';
 import { formatLong, relativeDays } from '@/lib/date';
+import { elide } from '@/lib/french';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
@@ -69,12 +70,14 @@ export default function ProfilIA() {
   const t = useT();
 
   const summary = [
-    t('aiProfile.summary', {
-      who: t(`aiProfile.who.${profile.studyLevel ?? 'default'}`),
-      from: profile.originCity || t('aiProfile.fromHome'),
-      to: profile.destinationCity ?? t('aiProfile.toUnknown'),
-      when: relativeDays(j.arrival),
-    }),
+    elide(
+      t('aiProfile.summary', {
+        who: t(`aiProfile.who.${profile.studyLevel ?? 'default'}`),
+        from: profile.originCity || t('aiProfile.fromHome'),
+        to: profile.destinationCity ?? t('aiProfile.toUnknown'),
+        when: relativeDays(j.arrival),
+      }),
+    ),
     j.current ? t('aiProfile.priority', { step: j.current.step.title }) : t('aiProfile.allDone'),
     profile.concerns.length ? t('aiProfile.worries', { list: profile.concerns.map((c) => concernLabel(c).toLowerCase()).join(t('common.listSep')) }) : '',
   ]

@@ -19,10 +19,21 @@ mode sombre et de l'arabe.
 
 - **Heure et batterie illisibles** (blanc sur clair) sur les écrans ouverts par-dessus une page école.
 
+## Vague 1, « Confiance » (faite le 28/12)
+- [x] Guides : les liens placés dans un passage en gras s'affichaient en code (`[MesServices](https://…)`).
+- [x] Un nouvel inscrit commençait avec des étapes en retard. Une étape dont la date idéale était déjà passée le jour de
+  l'inscription est replacée juste après (`journey/schedule.ts`) ; elle ne devient en retard que si on la laisse filer.
+  Limite : le jour de départ est gardé sur le téléphone, une réinstallation le remet à zéro.
+- [x] « Tu es ici » (chemin) montrait une autre étape que l'accueil : la CVEC a maintenant son jalon, « Ton inscription ».
+- [x] Dalili : bande bleue derrière le champ ; guides cités cachés sous le champ ; remonter pour relire n'est plus annulé.
+- [x] Page école introuvable : place réservée pendant le chargement, puis une issue.
+- [x] Bande de nuit sous la feuille d'un étudiant suivi indisponible.
+- [x] « Départ d'Alger », « 1er septembre ».
+
 ## 1. À régler d'abord
 - [ ] **Communauté** : une étudiante qui part à Lyon voit d'abord Nantes et Paris ; le groupe de Lyon est dernier.
       Sa ville d'abord, puis son pays, puis le reste (événements et groupes).
-- [ ] **Page école** : écran vide sans bouton retour tant que la fiche n'est pas trouvée (`ecole/[slug].tsx`).
+- [x] **Page école** : écran vide sans bouton retour tant que la fiche n'est pas trouvée (`ecole/[slug].tsx`).
 - [ ] **Notifications** : c'est la liste des étapes recopiée, le point rouge ne veut donc plus rien dire. Garder ce qui
       est nouveau ou en retard, et permettre d'agir sur place.
 - [ ] **Une étape en retard, trois tons** : « dès que possible » (accueil), « on s'y met ? » (parcours), « En retard de
@@ -53,6 +64,14 @@ mode sombre et de l'arabe.
 - [ ] Budget : « Chez l'habitant » touche le bord du sélecteur.
 - [ ] Arabe : titres et textes des étapes encore en français.
 - [ ] Messages et Rendez-vous : grands vides ; proposer la suite.
+
+### Ajouts de la seconde lecture
+- [ ] Explorer : le premier guide proposé ne correspond pas à l'étape (dates Campus France alors que le visa est obtenu).
+- [ ] Hôtes : onglet vide, barre de progression inexpliquée, vouvoiement (« Devenez un point d'ancrage »).
+- [ ] Accueil mentor : la même demande apparaît trois fois.
+- [ ] Budget : « ≈ 595 € » puis « prévois plutôt ≈ 892 € », sans dire pourquoi.
+- [ ] Explorer : la rangée d'onglets change de place d'un onglet à l'autre.
+- [ ] Arrivée : tampon « ARRIVÉE », statut « ARRIVÉ ».
 
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et

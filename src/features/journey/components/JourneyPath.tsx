@@ -211,7 +211,7 @@ function Node({
               m.icon === 'start' && { backgroundColor: c.navy },
             ]}>
             {m.icon === 'start' ? (
-              <MapPin size={18} color="#fff" />
+              <MapPin size={18} color={c.card} />
             ) : done ? (
               <Check size={18} color="#fff" strokeWidth={3} />
             ) : (

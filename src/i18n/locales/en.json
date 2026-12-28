@@ -598,6 +598,7 @@
       "campus": "Your Campus France application",
       "visa": "Your visa",
       "logement": "Your housing",
+      "inscription": "Your enrolment",
       "arrivee": "Arriving in {{city}}",
       "arriveeAnon": "Arriving at your destination",
       "vie": "Your new life",
@@ -1285,6 +1286,10 @@
     "mentorOpens": "{{name}} opens the room. Stay here: the call starts on its own, and you get a notification if you leave this screen."
   },
   "schools": {
+    "missingTitle": "School not found",
+    "missingText": "This school is no longer listed, or the connection dropped.",
+    "seeAll": "See the schools",
+    "opening": "Opening the school page",
     "partner": "DALILI partner school",
     "cardA11y": "{{name}}, {{city}}. Partner school. Open",
     "programs_one": "{{count}} programme",
