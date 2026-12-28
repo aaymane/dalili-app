@@ -187,7 +187,11 @@
     "sectionHelp": "Aide et sécurité",
     "notificationsStudentSub": "Messages, rappels d’appel, cœurs, commentaires et échéances (visa, CAF…)",
     "studentsHelped_one": "étudiant aidé",
-    "studentsHelped_other": "étudiants aidés"
+    "studentsHelped_other": "étudiants aidés",
+    "dockCalls": "Rendez-vous",
+    "dockDocs": "Documents",
+    "dockGuides": "Guides gardés",
+    "dockAi": "Profil IA"
   },
   "auth": {
     "welcomeA": "Ton arrivée en France",
@@ -1979,17 +1983,26 @@
     "done": "FAIT"
   },
   "passport": {
-    "open": "Passeport",
-    "close": "Ma carte",
     "title": "Passeport DALILI",
     "count_one": "{{count}} tampon",
     "count_other": "{{count}} tampons",
     "none": "Aucun tampon",
-    "emptyStamp": "Ton 1er tampon",
-    "empty": "Coche une étape de ton parcours : son tampon se posera ici.",
-    "openA11y": "Retourner ta carte et voir ton passeport",
-    "closeA11y": "Retourner pour revoir ta carte",
-    "a11yStamps": "Tes tampons : {{list}}"
+    "cover": "Passeport étudiant",
+    "name": "Nom",
+    "from": "Départ",
+    "to": "Destination",
+    "level": "Études",
+    "arrival": "Arrivée",
+    "editA11y": "Modifier : {{field}}",
+    "next": "Prochain",
+    "page": "Page {{n}} sur {{total}}",
+    "slotTodo": "{{label}}, pas encore fait",
+    "slotNext": "{{label}}, ton prochain tampon",
+    "share": "Partager mon passeport",
+    "shareText_one": "{{from}} → {{to}} : déjà {{count}} tampon dans mon passeport Dalili. Et toi ?",
+    "shareText_other": "{{from}} → {{to}} : déjà {{count}} tampons dans mon passeport Dalili. Et toi ?",
+    "shareFailed": "Impossible de partager pour le moment.",
+    "turnA11y": "Glisse pour tourner la page"
   },
   "mentorDesk": {
     "week": "Ta semaine",
@@ -2076,5 +2089,22 @@
     "title": "Dans 2 heures : {{title}}",
     "body": "{{place}}. Bonne sortie !",
     "channel": "Rappels d’événements"
+  },
+  "voyage": {
+    "explore": "Étape {{n}} sur {{total}}",
+    "back": "Revenir à maintenant",
+    "rulerA11y": "Ton voyage, étape par étape. Glisse pour regarder plus loin.",
+    "at": "{{n}} sur {{total}} : {{title}}",
+    "doneOn": "Fait le {{date}}",
+    "done": "C’est fait",
+    "mine": "Ta tâche",
+    "end": "{{to}} · J-{{n}}",
+    "help": "{{name}} peut t’aider",
+    "others": "Voir les autres mentors",
+    "waits": "{{city}} t’attend",
+    "youAre": "Tu es à {{city}}",
+    "localTime": "Là-bas, il est {{time}}",
+    "chooseCity": "Choisis ta ville",
+    "sameTime": "Même heure que chez toi : {{time}}"
   }
 }

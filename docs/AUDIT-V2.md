@@ -110,6 +110,19 @@ mode sombre et de l'arabe.
 - Mot de passe : un œil dans le champ, plus de confirmation.
 - Messages et rendez-vous vides : trois mentors avec leur prochain moment libre (`MentorIdeas`).
 
+## Vague 6 : l'accueil et le profil refaits (28/12)
+- Accueil étudiant, « la descente » (`features/home/student/`) : un seul ciel de la Terre à la ville. L'avion est à sa
+  vraie place (étapes d'avant le départ), le soleil suit le parcours. La réglette (`VoyageRuler`) et la carte
+  (`VoyageDeck`) partagent une seule valeur, `pos`, que lit aussi la Terre : on parcourt toutes les étapes sans quitter
+  l'accueil. Un seul mentor, choisi pour l'étape regardée (`Guide`). En bas, la ville à sa vraie heure (`Landing`).
+- Étape validée : la coche s'envole jusqu'à son trait, puis l'avion avance. Remplace le fil (`JourneyThread`).
+- Profil étudiant, « ton passeport » (`PassportBook`) : identité en haut, une case par étape en bas (tampon ou pointillés),
+  page à tourner, livret qui se referme au défilement, partage de l'image. Remplace le dos de la carte (`PassportPage`).
+- Profil mentor : même écran qu'avant, dans son propre fichier (`MentorProfile`). Réglages communs : `Settings`.
+- Partage : « Enregistrer l'image » est retiré, l'app installée n'a pas l'autorisation `NSPhotoLibraryAddUsageDescription`.
+  À ajouter au prochain build, puis retirer `excludedActivityTypes`. Android : texte seul (pas d'image).
+- Captures : `/?pas=14` montre une étape, `/profil?page=2` tourne la page, `/profil?partage=1` ouvre le partage.
+
 ### Restent ouverts
 - Étape déjà faite : « Site officiel » en premier (fiche protégée, à décider avec Aymane).
 - Étapes en arabe : leur texte vient du site, qui est en français. À traduire sur le site.

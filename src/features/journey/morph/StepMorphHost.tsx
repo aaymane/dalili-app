@@ -78,7 +78,8 @@ function MorphSheet({ origin }: { origin: MorphOrigin }) {
   // Des valeurs partagées plutôt que des refs : la fermeture est aussi appelée depuis le geste (thread UI).
   const validated = useSharedValue(false);
   const closing = useSharedValue(false);
-  const night = origin.upcomingIndex === undefined;
+  const night = origin.upcomingIndex === undefined || !!origin.tint;
+  const tint = origin.tint ?? NIGHT;
   const sheetTop = insets.top + SHEET_GAP;
   const headingWidth = Math.min(origin.title.width, W - 2 * SHEET_PAD);
   const titleTo = { x: rtl ? W - SHEET_PAD - headingWidth : SHEET_PAD, y: sheetTop + SHEET_TITLE_TOP };
@@ -204,7 +205,7 @@ function MorphSheet({ origin }: { origin: MorphOrigin }) {
       height: lerp(card.height, H - sheetTop + SHEET_RADIUS),
       borderRadius: lerp(origin.radius, SHEET_RADIUS),
       // La carte principale est une nuit de verre : la feuille en sort et s'éclaircit en grandissant.
-      backgroundColor: night ? interpolateColor(k, [0.08, 0.45], [NIGHT, c.card]) : c.card,
+      backgroundColor: night ? interpolateColor(k, [0.08, 0.45], [tint, c.card]) : c.card,
       // Il apparaît en grandissant : à l'instant du toucher, c'est encore la carte qu'on voit.
       opacity: reduce ? 1 : interpolate(k, [0, 0.1], [0, 1], Extrapolation.CLAMP),
     };

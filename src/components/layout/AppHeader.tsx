@@ -21,10 +21,12 @@ type Props = {
   title?: string;
   onBack?: () => void;
   hideActions?: boolean;
+  /** Le liseré qui apparaît au défilement (oui par défaut ; non si l'écran s'éteint lui-même sous l'en-tête). */
+  line?: boolean;
 };
 
 /** En-tête commun : logo (ou retour) à gauche, messages, notifications et avatar à droite. */
-export function AppHeader({ back, title, onBack, hideActions }: Props) {
+export function AppHeader({ back, title, onBack, hideActions, line = true }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
@@ -35,7 +37,7 @@ export function AppHeader({ back, title, onBack, hideActions }: Props) {
   const edge = useAnimatedStyle(() => ({ opacity: interpolate(scrollY?.get() ?? 0, [0, 24], [0, 1], Extrapolation.CLAMP) }));
   return (
     <View style={styles.row}>
-      <Animated.View pointerEvents="none" style={[styles.edge, edge]} />
+      {line ? <Animated.View pointerEvents="none" style={[styles.edge, edge]} /> : null}
       <View style={styles.left}>
         {back ? (
           <PressableScale onPress={onBack ?? (() => router.back())} style={styles.round} accessibilityLabel={t('common.back')}>

@@ -13,7 +13,7 @@ function measureView(view: ViewInstance) {
   });
 }
 
-export function useStepMorphSource(step: Step, radius: number, upcomingIndex?: number) {
+export function useStepMorphSource(step: Step, radius: number, upcomingIndex?: number, tint?: string) {
   const cardRef = useRef<ViewInstance>(null);
   const titleRef = useRef<ViewInstance>(null);
   const opening = useRef(false);
@@ -38,7 +38,7 @@ export function useStepMorphSource(step: Step, radius: number, upcomingIndex?: n
         router.push({ pathname: '/(app)/etape/[id]', params: { id: step.id } });
         return;
       }
-      useMorph.getState().start({ ...origin, id: step.id, step, radius, upcomingIndex, measure });
+      useMorph.getState().start({ ...origin, id: step.id, step, radius, upcomingIndex, tint, measure });
     } finally {
       opening.current = false;
     }

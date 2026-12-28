@@ -1,133 +1,180 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { MapPin, Plane } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
-import { ArcSheet } from '@/components/material/ArcSheet';
-import { Reveal } from '@/components/motion/Reveal';
 import { Screen } from '@/components/layout/Screen';
+import { useSyncDawn } from '@/components/material/dawn';
+import { Reveal } from '@/components/motion/Reveal';
+import { useScrollY } from '@/components/motion/scroll';
+import { ChevronRight } from '@/components/ui/DirIcons';
+import { ListGroup } from '@/components/ui/ListGroup';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { useGroups, useMentors, useMyBookings } from '@/data/hooks';
+import { Text } from '@/components/ui/Text';
+import { useEvents, useGroups, useMentors, useMyBookings } from '@/data/hooks';
+import { EventRow, GroupRow } from '@/features/community/components/GroupCard';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { Ticket } from '@/features/journey/components/Ticket';
 import { useMorph } from '@/features/journey/morph/state';
+import { useJourney, useJourneyStore } from '@/features/journey/store';
 import { useMorningCountdown, useTicket } from '@/features/journey/ticket';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
-import { ListGroup } from '@/components/ui/ListGroup';
-import { GroupRow } from '@/features/community/components/GroupCard';
-import { MentorRow } from '@/features/mentors/components/MentorCard';
-import { useMoments } from '@/features/mentors/hooks';
-import { wantedForStep, pickThree } from '@/features/mentors/match';
-import { MentorsSoon } from '@/features/mentors/components/MentorsSoon';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { rise } from '@/theme/motion';
-import { SchemeContext } from '@/theme/scheme';
+import { makeStyles, SchemeContext } from '@/theme/scheme';
+import { aurora, radius } from '@/theme/tokens';
 
 import { AskField } from './AskField';
+import { Guide } from './student/Guide';
 import { HomeStatement } from './student/HomeStatement';
-import { useSyncDawn } from '@/components/material/dawn';
-import { useJourney } from '@/features/journey/store';
-
-import { JourneyThread } from './student/JourneyThread';
-import { StudentSky } from './student/StudentSky';
-import { ToolsGrid } from './ToolsGrid';
+import { CITY_SKY, Landing } from './student/Landing';
+import { StudentSky, useEarthWindow } from './student/StudentSky';
+import { ToolDock } from './student/ToolDock';
+import { voyageOf } from './student/voyage';
+import { VoyageDeck } from './student/VoyageDeck';
 
 /**
- * Accueil Étudiant, composé autour d'un seul point focal. En haut, la route et un énoncé en grand ; dessous, le
- * fil du parcours qui descend jusqu'à « Ta prochaine démarche » (la carte qui s'ouvre en fiche), puis continue
- * vers l'arrivée — la ville, ou le billet une fois débloqué. Ensuite seulement : demander à Dalili, ton appel,
- * les mentors, les outils et les communautés.
+ * Accueil Étudiant : la descente. Une seule page, un seul voyage : en haut l'espace, la Terre et ton avion à sa
+ * vraie place ; la réglette de tes étapes, qu'on glisse pour avancer dans le temps ; la carte de l'étape regardée ;
+ * puis qui peut t'aider, et tout en bas ta ville, où t'attendent ton billet, les gens et les rendez-vous.
  */
 export function StudentHome() {
+  // Tout l'accueil est de nuit, quel que soit le thème du téléphone : c'est un seul ciel, du départ à l'arrivée.
+  return (
+    <SchemeContext value="dark">
+      <Home />
+    </SchemeContext>
+  );
+}
+
+function Home() {
+  const t = useT();
+  const styles = useStyles();
   const profile = useProfile((s) => s.profile);
   const { data: mentors = [] } = useMentors();
   const { data: groups } = useGroups();
+  const { data: events } = useEvents();
   const { data: allBookings } = useMyBookings();
-  // Prochaine demande en attente ou prochain appel (le plus proche d'abord) ; un appel terminé disparaît d'ici.
-  const bookings = splitAppointments(allBookings).upcoming;
+  const gap = useEarthWindow();
   const morphOpen = useMorph((s) => s.open !== null);
+  const moving = useMorph((s) => s.open !== null || s.advance !== null);
+  const doneAt = useJourneyStore((s) => s.doneAt);
   const [arrivalOpen, setArrivalOpen] = useState(false);
+  const [openedAt] = useState(() => new Date().toISOString());
   const ticket = useTicket();
+  const j = useJourney();
   // Le jour se lève avec le parcours : la même lumière sur tous les écrans.
-  const { progress, current } = useJourney();
-  useSyncDawn(progress);
+  useSyncDawn(j.progress);
   // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
-  // Il est en haut de l'accueil dès que la date d'arrivée est connue, billet débloqué ou non.
   const days = useMorningCountdown(ticket.data.days, ticket.data.dateKnown && ticket.data.days > 0);
-  const t = useT();
+  const arrived = ticket.data.dateKnown && ticket.data.days <= 0;
+
+  // Tant qu'une fiche est ouverte ou qu'une coche s'envole, le voyage ne se range pas : la fiche doit retomber sur
+  // sa carte, et l'avion n'avance qu'après.
+  const live = voyageOf(j.all, j.current?.step.id ?? null, doneAt, arrived);
+  const [held, setHeld] = useState(live);
+  const sign = (v: typeof live) => v.items.map((i) => `${i.kind === 'official' ? i.step.id : i.custom.id}${i.done ? '+' : ''}${i.date.getTime()}`).join() + v.flight.join();
+  if (!moving && held !== live && sign(held) !== sign(live)) setHeld(live);
+  const pos = useSharedValue(held.here);
+  const [rest, setRest] = useState(held.here);
+  const seen = held.items[Math.min(rest, held.items.length - 1)];
 
   const city = profile.destinationCity;
-  const suggested = pickThree(mentors, profile, wantedForStep(current?.step.id));
-  const moments = useMoments(suggested.map((x) => x.m.id));
-  const cityGroups = groups.filter((g) => !city || g.city === city).slice(0, 3);
-  const booking = bookings[0];
+  // Prochaine demande en attente ou prochain appel (le plus proche d'abord) ; un appel terminé disparaît d'ici.
+  const booking = splitAppointments(allBookings).upcoming[0];
   const bookingMentor = booking ? mentors.find((m) => m.id === booking.mentorId) : null;
+  const cityGroups = groups.filter((g) => !city || g.city === city).slice(0, 2);
+  const nextEvent = events.find((e) => (!city || e.city === city) && e.startsAt > openedAt);
+  const to = ticket.data.dateKnown && days > 0 ? t('voyage.end', { to: ticket.data.to, n: days }) : ticket.data.to;
 
   return (
     <Screen
-      backdrop={<StudentSky country={profile.country} from={ticket.data.from} to={city} progress={progress} />}
+      backdrop={<StudentSky country={profile.country} from={ticket.data.from} to={city} pos={pos} flight={held.flight} light={held.light} />}
       tabBar
       padded={false}
+      bg={aurora.abyss}
       scrollProps={{ scrollEnabled: !morphOpen }}
       header={
-        <SchemeContext value="dark">
-          <AppHeader />
-        </SchemeContext>
+        <View style={{ zIndex: 1 }}>
+          <HeaderFade />
+          <AppHeader line={false} />
+        </View>
       }>
-      <SchemeContext value="dark">
-        <HomeStatement days={days} />
-      </SchemeContext>
-      <ArcSheet>
-      <View style={{ paddingHorizontal: 20, paddingTop: 4, gap: 22 }}>
-        <JourneyThread
-          onArrival={() => setArrivalOpen(true)}
-          destination={ticket.onHome ? <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} /> : undefined}
-        />
-        <Animated.View entering={rise(240)}>
-          <AskField />
-        </Animated.View>
+      <HomeStatement />
+      <View>
+        {/* La Terre plonge dans la nuit sous la réglette ; ensuite le ciel s'éclaircit jusqu'à la ville. */}
+        <LinearGradient colors={[`${aurora.abyss}00`, `${aurora.abyss}D9`, aurora.abyss]} locations={[0, 0.5, 1]} style={[styles.dusk, { top: -Math.min(74, gap * 0.36) }]} />
+        <LinearGradient colors={[aurora.abyss, aurora.abyss, '#0B2470', CITY_SKY]} locations={[0, 0.3, 0.72, 1]} style={[StyleSheet.absoluteFill, { top: 56 }]} />
+        <View style={{ paddingHorizontal: 20, paddingBottom: 44 }}>
+          <VoyageDeck v={held} pos={pos} from={ticket.data.from} to={to} onRest={setRest} />
+          <View style={{ gap: 40, marginTop: 32 }}>
+            {booking && bookingMentor ? <BookingCard booking={booking} mentor={bookingMentor} /> : null}
+            <Reveal>
+              <Guide stepId={seen?.kind === 'official' ? seen.step.id : undefined} />
+            </Reveal>
+            <Reveal>
+              <AskField />
+            </Reveal>
+            <Reveal>
+              <ToolDock />
+            </Reveal>
+          </View>
+        </View>
       </View>
 
-      <View style={{ paddingHorizontal: 20, gap: 28, marginTop: 28 }}>
-        {booking && bookingMentor ? <BookingCard booking={booking} mentor={bookingMentor} /> : null}
-
-        <Reveal>
-          <SectionHeader
-            title={t('home.mentors')}
-            subtitle={t('home.mentorsAny')}
-            action={suggested.length ? t('common.all') : undefined}
-            onAction={() => router.navigate('/(app)/(tabs)/explorer')}
-          />
-          {suggested.length ? (
+      <Landing city={city ?? null} arrived={arrived}>
+        {ticket.onHome ? (
+          <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} />
+        ) : (
+          <PressableScale onPress={() => (city ? setArrivalOpen(true) : router.push('/(app)/(tabs)/profil'))} scaleTo={0.98} style={styles.arrival} accessibilityLabel={t('ticket.hint')}>
+            {city ? <Plane size={18} color={aurora.dawn} /> : <MapPin size={18} color={aurora.dawn} />}
+            <Text variant="bodyStrong" color="#fff" style={{ flex: 1 }}>
+              {!city ? t('voyage.chooseCity') : ticket.data.dateKnown ? t('thread.arrival', { date: ticket.data.date }) : t('thread.arrivalUnknown')}
+            </Text>
+            <ChevronRight size={18} color={aurora.glacier} />
+          </PressableScale>
+        )}
+        {nextEvent || cityGroups.length ? (
+          <View>
+            <SectionHeader title={city ? t('home.communitiesCity', { city }) : t('home.communities')} subtitle={t('home.communitiesSub')} action={t('common.see')} onAction={() => router.navigate('/(app)/(tabs)/communaute')} />
             <ListGroup>
-              {suggested.map(({ m, why }) => (
-                <MentorRow key={m.id} m={m} why={why} next={moments[m.id]?.[0]} />
+              {nextEvent ? <EventRow e={nextEvent} /> : null}
+              {cityGroups.map((g) => (
+                <GroupRow key={g.id} g={g} />
               ))}
             </ListGroup>
-          ) : (
-            <MentorsSoon />
-          )}
-        </Reveal>
-
-        <Reveal>
-          <SectionHeader title={t('home.tools')} subtitle={t('home.toolsSub')} />
-          <ToolsGrid />
-        </Reveal>
-
-        <Reveal>
-          <SectionHeader title={city ? t('home.communitiesCity', { city }) : t('home.communities')} subtitle={t('home.communitiesSub')} action={t('common.see')} onAction={() => router.navigate('/(app)/(tabs)/communaute')} />
-          <ListGroup>
-            {cityGroups.map((g) => (
-              <GroupRow key={g.id} g={g} />
-            ))}
-          </ListGroup>
-        </Reveal>
-      </View>
-      </ArcSheet>
-      <ArrivalSheet visible={arrivalOpen} onClose={() => setArrivalOpen(false)} />
+          </View>
+        ) : null}
+      </Landing>
+      {/* La feuille de date, elle, suit le thème choisi. */}
+      <SchemeContext value={null}>
+        <ArrivalSheet visible={arrivalOpen} onClose={() => setArrivalOpen(false)} />
+      </SchemeContext>
     </Screen>
   );
 }
+
+/** Ce qui passe sous l'en-tête s'y éteint en douceur, au lieu d'être coupé net. */
+function HeaderFade() {
+  const scrollY = useScrollY();
+  const styles = useStyles();
+  const shown = useAnimatedStyle(() => ({ opacity: interpolate(scrollY?.get() ?? 0, [0, 40], [0, 1], 'clamp') }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.fade, shown]}>
+      <View style={{ flex: 1, backgroundColor: aurora.abyss }} />
+      <LinearGradient colors={[aurora.abyss, `${aurora.abyss}00`]} style={{ height: 40 }} />
+    </Animated.View>
+  );
+}
+
+const useStyles = makeStyles(() => ({
+  dusk: { position: 'absolute', left: 0, right: 0, height: 131 },
+  // Il couvre aussi la barre d'état, au-dessus.
+  fade: { position: 'absolute', left: 0, right: 0, top: -80, bottom: -36 },
+  arrival: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 18, borderRadius: radius.xl, backgroundColor: 'rgba(12,22,57,0.86)', borderWidth: 1, borderColor: 'rgba(168,199,255,0.26)' },
+}));

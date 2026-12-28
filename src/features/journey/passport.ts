@@ -4,9 +4,9 @@ import { effectiveArrival, useProfile } from '@/features/profile/store';
 import type { Profile } from '@/features/profile/types';
 import { useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, monthShort } from '@/lib/date';
-import { stampInks } from '@/theme/tokens';
+import { passportPaper } from '@/theme/tokens';
 
-import { useJourney, useJourneyStore } from './store';
+import { useJourney, useJourneyStore, type JourneyItem } from './store';
 
 /** « 2 DÉC » : le jour du tampon, en capitales comme à la douane. */
 const stampDay = (d: Date) => `${d.getDate()} ${monthShort(d)}`;
@@ -40,7 +40,7 @@ export type PassportStamp = {
 };
 
 /**
- * Les tampons du passeport, au dos de la carte du Profil : un par étape faite, avec son sigle (« VISA »,
+ * Les tampons du passeport, sur l'écran Profil : un par étape faite, avec son sigle (« VISA »,
  * « CAF »), la date à laquelle elle a été cochée et la ville où l'étudiant était. Les plus anciens d'abord :
  * le dernier tampon se pose par-dessus les autres. Sans date connue (étape déduite de l'onboarding,
  * cochée avant cette version), le tampon garde seulement la ville. Le jour J venu, le tampon d'entrée en France
@@ -70,7 +70,7 @@ export function usePassport(): PassportStamp[] {
             label,
             line: at ? stampLine(profile, at) : city,
             a11y: at ? `${label}, ${formatDayMonth(at)}` : label,
-            ink: stampInks[h % stampInks.length],
+            ink: passportPaper.inks[h % passportPaper.inks.length],
             round: h % 4 === 0,
             rotate: ((h >> 3) % 21) - 10,
             jitter: [((h >> 6) % 9) - 4, ((h >> 10) % 7) - 3] as [number, number],
@@ -81,11 +81,39 @@ export function usePassport(): PassportStamp[] {
       const label = t('arrival.stamp').toLocaleUpperCase();
       stamps.push({
         at: arrival.getTime(),
-        stamp: { key: 'arrival', label, line: stampLine(profile, arrival), a11y: `${label}, ${formatDayMonth(arrival)}`, ink: stampInks[0], round: true, rotate: -6, jitter: [0, 0] },
+        stamp: { key: 'arrival', label, line: stampLine(profile, arrival), a11y: `${label}, ${formatDayMonth(arrival)}`, ink: passportPaper.inks[0], round: true, rotate: -6, jitter: [0, 0] },
       });
     }
     // Sans date d'abord (dans l'ordre du parcours), puis du plus ancien au plus récent.
     stamps.sort((a, b) => (a.at === b.at ? 0 : a.at === null ? -1 : b.at === null ? 1 : a.at - b.at));
     return stamps.map((s) => s.stamp);
   }, [j.all, doneAt, profile, t]);
+}
+
+export type PassportSlot = {
+  key: string;
+  /** L'étape à ouvrir quand on touche la case ; absente pour une tâche perso ou le tampon d'arrivée. */
+  stepId?: string;
+  label: string;
+  stamp: PassportStamp | null;
+  /** Le prochain tampon à gagner. */
+  next: boolean;
+};
+
+/** Toutes les cases du passeport : chaque étape a la sienne dès le premier jour, tamponnée ou en pointillés. */
+export function usePassportSlots(): PassportSlot[] {
+  const { all, current } = useJourney();
+  const stamps = usePassport();
+  const next = current?.step.id ?? null;
+  return useMemo(() => slotsOf(all, stamps, next), [all, stamps, next]);
+}
+
+export function slotsOf(all: JourneyItem[], stamps: PassportStamp[], currentId: string | null): PassportSlot[] {
+  const by = new Map(stamps.map((s) => [s.key, s]));
+  const steps = all.flatMap((it) =>
+    it.kind === 'official' ? [{ key: it.step.id, stepId: it.step.id, label: (it.step.tags[0] ?? it.step.title).toLocaleUpperCase(), stamp: by.get(it.step.id) ?? null, next: it.step.id === currentId }] : [],
+  );
+  // Tes tâches perso faites et l'arrivée viennent après : elles n'ont pas de case réservée.
+  const known = new Set(steps.map((s) => s.key));
+  return [...steps, ...stamps.filter((s) => !known.has(s.key)).map((s) => ({ key: s.key, label: s.label, stamp: s, next: false }))];
 }

@@ -74,7 +74,7 @@ Filmer les ouvertures : une capture fixe ne montre ni les éclairs ni les trous.
 - **Nouvelle charte** (choix du porteur du projet) : Manrope (titres) et Geist (texte) remplacent Montserrat et Open
   Sans ; bleu `#245BFF`, nuit `#080F20`, brume `#F4F6FA`, glacier `#A8C7FF`. Tout est dans `src/theme/tokens.ts`.
   Le symbole du logo, l'icône de l'app et l'écran de lancement gardent l'ancien bleu (ils demandent un nouveau build).
-- **Accueil étudiant** (`features/home/student/StudentSky.tsx`) : la vraie Terre se lève derrière la feuille courbe, avec
+- **Accueil étudiant** (refait le 28/12, voir `AUDIT-V2.md`, vague 6 ; à l'époque) : la vraie Terre se lève derrière la feuille courbe, avec
   le trajet de l'étudiant. Elle s'éclaire quand le parcours avance et tourne un peu au défilement. Aucune boucle au repos.
 - **Verre électrique** (`Glass`, matière `electric`) : la prochaine action, une seule par écran. Une couleur pleine est
   posée sous le verre peint : le texte blanc se lit même avant la première image.

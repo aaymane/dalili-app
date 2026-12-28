@@ -258,6 +258,8 @@ export const darkShadow: ShadowSet = {
  * le vert du « fait », un bleu ciel et un blanc cassé, comme les encres variées d'une douane.
  */
 export const stampInks = ['#7DE3B9', '#A9C1FF', '#EEF1FF'] as const;
+/** Le passeport du profil : un objet de papier, le même en clair et en sombre. Papier, encres, cuir de la couverture. */
+export const passportPaper = { paper: '#EDF2FC', ink: '#0F1B45', soft: '#50608A', line: '#B9C7E6', cover: '#16307F', coverLow: '#0B1A4C', accent: '#1D47D2', foil: '#FFDCC4', dash: '#8FA0C8', inks: ['#0B7F5E', '#1D47D2', '#A8481F'] } as const;
 
 /** Mouvement — springs & durées partagés pour une sensation cohérente. */
 export const motion = {

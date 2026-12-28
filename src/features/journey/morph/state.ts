@@ -21,6 +21,8 @@ export type MorphOrigin = {
   title: Rect;
   radius: number;
   upcomingIndex?: number;
+  /** Couleur d'une carte sombre d'où sort la fiche (son titre est blanc) ; sans elle, la carte suivante est claire. */
+  tint?: string;
   measure: () => Promise<{ card: Rect; title: Rect } | null>;
 };
 

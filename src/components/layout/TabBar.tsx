@@ -68,8 +68,10 @@ function Row({ tabs, lens, color, width, unread }: { unread: boolean; tabs: read
  * Elle se tasse quand on lit vers le bas (`barCompact`).
  */
 export function TabBar(props: BottomTabBarProps) {
-  // Dalili IA est toujours nuit : la barre s'accorde à l'écran.
-  const night = props.state.routes[props.state.index]?.name === 'ia';
+  // Dalili IA et l'accueil étudiant sont toujours nuit : la barre s'accorde à l'écran.
+  const mentor = useProfile((s) => s.profile.activeRole === 'mentor');
+  const name = props.state.routes[props.state.index]?.name;
+  const night = name === 'ia' || (name === 'index' && !mentor);
   return (
     <SchemeContext value={night ? 'dark' : null}>
       <Bar {...props} />

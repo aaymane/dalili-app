@@ -109,6 +109,8 @@ const FROM: Record<string, string> = { MA: 'Casablanca', DZ: 'Alger', TN: 'Tunis
 export const startOf = (country: string | null | undefined, city?: string | null) => placeFor(city, FROM[country ?? 'MA'] ?? 'Casablanca');
 const RAD = Math.PI / 180;
 const unit = (p: Place) => [Math.cos(p.lat * RAD) * Math.sin(p.lon * RAD), Math.sin(p.lat * RAD), Math.cos(p.lat * RAD) * Math.cos(p.lon * RAD)];
+/** L'avion vu de dessus, le nez vers la droite. */
+const PLANE = 'M12 0C12 1 10.6 1.6 9 1.6L3.6 1.6 -1.6 10 -4 10 -1.4 1.6 -6.2 1.6 -8.2 4.4 -10 4.4 -8.8 0 -10 -4.4 -8.2 -4.4 -6.2 -1.6 -1.4 -1.6 -4 -10 -1.6 -10 3.6 -1.6 9 -1.6C10.6 -1.6 12 -1 12 0Z';
 const STEPS = 36;
 /** Points d'un grand cercle, soulevés au milieu du trajet (la courbe d'un vol). */
 function greatCircle(a: Place, b: Place) {
@@ -132,9 +134,9 @@ export function useGlobeView(start: { lon: number; lat: number; zoom?: number; d
   return { lon: useSharedValue(start.lon), lat: useSharedValue(start.lat), zoom: useSharedValue(start.zoom ?? 1), draw: useSharedValue(start.draw ?? 1), sun: useSharedValue(start.sun ?? 58) };
 }
 
-type Props = { width: number; height: number; radius: number; cy?: number; view: GlobeView; routes?: Route[]; interactive?: boolean; /** Degrés par seconde au repos. */ drift?: number; /** Vue vers laquelle le globe revient après un geste (le trajet n'est jamais perdu). */ home?: Place };
+type Props = { width: number; height: number; radius: number; cy?: number; view: GlobeView; routes?: Route[]; interactive?: boolean; /** Degrés par seconde au repos. */ drift?: number; /** Vue vers laquelle le globe revient après un geste (le trajet n'est jamais perdu). */ home?: Place; /** Où est l'avion sur le premier trajet (0 → 1) : derrière lui le trait est plein, devant il est pâle. */ plane?: SharedValue<number> };
 
-export function Globe({ width, height, radius, cy = height / 2, view, routes = [], interactive = true, drift = 0, home }: Props) {
+export function Globe({ width, height, radius, cy = height / 2, view, routes = [], interactive = true, drift = 0, home, plane }: Props) {
   const day = useImage(require('@/assets/aurora/earth-day.webp'));
   const maps = useImage(require('@/assets/aurora/earth-maps.webp'));
   const reduce = useReducedMotion();
@@ -205,15 +207,18 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
   });
 
   const arcs = routes.map((r) => greatCircle(r.from, r.to));
+  const none = useSharedValue(1);
+  const at = plane ?? none;
   // Lu directement ici par chaque dessin : Reanimated ne voit pas une valeur lue seulement dans une fonction appelée,
   // et les trajets resteraient figés pendant que la Terre tourne.
   const cam = useDerivedValue(() => ({ a: lon.get() * RAD, b: lat.get() * RAD, R: radius * zoom.get(), x: width / 2, y: cy }));
+  const flown = useDerivedValue(() => Math.min(draw.get(), at.get()));
   const trail = useDerivedValue<SkPath>(() => {
     const b = Skia.PathBuilder.Make();
     const view3d = cam.get();
     for (const arc of arcs) {
       let pen = false;
-      const end = Math.max(0, Math.min(1, draw.get())) * STEPS;
+      const end = Math.max(0, Math.min(1, flown.get())) * STEPS;
       for (let i = 0; i <= Math.floor(end); i++) {
         const q = project(arc[i], view3d);
         if (q.on) {
@@ -234,6 +239,35 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
     return b.build();
   });
 
+  // Devant l'avion : la route entière, en pâle.
+  const ahead = useDerivedValue<SkPath>(() => {
+    const b = Skia.PathBuilder.Make();
+    if (!plane || !arcs[0]) return b.build();
+    const view3d = cam.get();
+    const end = Math.round(Math.max(0, Math.min(1, draw.get())) * STEPS);
+    let pen = false;
+    for (let i = 0; i <= end; i++) {
+      const q = project(arcs[0][i], view3d);
+      if (q.on) {
+        if (pen) b.lineTo(q.x, q.y);
+        else b.moveTo(q.x, q.y);
+      }
+      pen = q.on;
+    }
+    return b.build();
+  });
+  // L'avion, tourné dans le sens de la route.
+  const craft = useDerivedValue(() => {
+    const arc = arcs[0];
+    if (!arc) return [];
+    const k = Math.max(0, Math.min(1, flown.get())) * STEPS;
+    const i = Math.min(STEPS - 1, Math.floor(k));
+    const u = project(arc[i], cam.get());
+    const v = project(arc[i + 1], cam.get());
+    const f = k - i;
+    return [{ translateX: u.x + (v.x - u.x) * f }, { translateY: u.y + (v.y - u.y) * f }, { rotate: Math.atan2(v.y - u.y, v.x - u.x) }];
+  });
+
   if (!globeEffect) return <View style={{ width, height }} />;
   return (
     <GestureDetector gesture={pan}>
@@ -248,6 +282,7 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
             </Fill>
           ) : null}
           <Group>
+            {plane ? <Path path={ahead} style="stroke" strokeWidth={1.6} strokeCap="round" strokeJoin="round" color="#CFE6FF" opacity={0.42} /> : null}
             <Path path={trail} style="stroke" strokeWidth={6} strokeCap="round" strokeJoin="round" color="#3D8BFF" opacity={0.75}>
               <BlurMask blur={7} style="normal" />
             </Path>
@@ -259,6 +294,14 @@ export function Globe({ width, height, radius, cy = height / 2, view, routes = [
               <Stop p={unit(r.to)} cam={cam} color="#FFD9BF" big />
             </Group>
           ))}
+          {plane ? (
+            <Group transform={craft}>
+              <Circle cx={0} cy={0} r={17} color="#3D8BFF" opacity={0.55}>
+                <BlurMask blur={9} style="normal" />
+              </Circle>
+              <Path path={PLANE} color="#FFFFFF" />
+            </Group>
+          ) : null}
         </Canvas>
       </View>
     </GestureDetector>

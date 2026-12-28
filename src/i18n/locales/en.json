@@ -187,7 +187,11 @@
     "sectionHelp": "Help and safety",
     "notificationsStudentSub": "Messages, call reminders, likes, comments and deadlines (visa, CAF…)",
     "studentsHelped_one": "student helped",
-    "studentsHelped_other": "students helped"
+    "studentsHelped_other": "students helped",
+    "dockCalls": "Calls",
+    "dockDocs": "Documents",
+    "dockGuides": "Saved guides",
+    "dockAi": "AI profile"
   },
   "auth": {
     "welcomeA": "Your arrival in France",
@@ -1979,17 +1983,26 @@
     "done": "DONE"
   },
   "passport": {
-    "open": "Passport",
-    "close": "My card",
     "title": "DALILI passport",
     "count_one": "{{count}} stamp",
     "count_other": "{{count}} stamps",
     "none": "No stamps yet",
-    "emptyStamp": "Your 1st stamp",
-    "empty": "Tick off a step of your journey: its stamp will land here.",
-    "openA11y": "Turn your card over to see your passport",
-    "closeA11y": "Turn back to your card",
-    "a11yStamps": "Your stamps: {{list}}"
+    "cover": "Student passport",
+    "name": "Name",
+    "from": "From",
+    "to": "To",
+    "level": "Studies",
+    "arrival": "Arrival",
+    "editA11y": "Edit: {{field}}",
+    "next": "Next",
+    "page": "Page {{n}} of {{total}}",
+    "slotTodo": "{{label}}, not done yet",
+    "slotNext": "{{label}}, your next stamp",
+    "share": "Share my passport",
+    "shareText_one": "{{from}} → {{to}}: {{count}} stamp in my Dalili passport so far. How about you?",
+    "shareText_other": "{{from}} → {{to}}: {{count}} stamps in my Dalili passport so far. How about you?",
+    "shareFailed": "Can’t share right now.",
+    "turnA11y": "Swipe to turn the page"
   },
   "mentorDesk": {
     "week": "Your week",
@@ -2076,5 +2089,22 @@
     "title": "In 2 hours: {{title}}",
     "body": "{{place}}. Have fun!",
     "channel": "Event reminders"
+  },
+  "voyage": {
+    "explore": "Step {{n}} of {{total}}",
+    "back": "Back to now",
+    "rulerA11y": "Your journey, step by step. Swipe to look further.",
+    "at": "{{n}} of {{total}}: {{title}}",
+    "doneOn": "Done on {{date}}",
+    "done": "Done",
+    "mine": "Your task",
+    "end": "{{to}} · D-{{n}}",
+    "help": "{{name}} can help you",
+    "others": "See the other mentors",
+    "waits": "{{city}} is waiting for you",
+    "youAre": "You’re in {{city}}",
+    "localTime": "Over there, it’s {{time}}",
+    "chooseCity": "Choose your city",
+    "sameTime": "Same time as home: {{time}}"
   }
 }

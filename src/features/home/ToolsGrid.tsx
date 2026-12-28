@@ -14,7 +14,7 @@ import { radius, type Tone } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 // Libellés dans src/i18n/locales : home.tool<Id> et home.tool<Id>Sub.
-const TOOLS: { id: 'Guides' | 'Lexicon' | 'Budget' | 'Documents' | 'Sos'; href: Href; icon: LucideIcon; tone: Tone }[] = [
+export const TOOLS: { id: 'Guides' | 'Lexicon' | 'Budget' | 'Documents' | 'Sos'; href: Href; icon: LucideIcon; tone: Tone }[] = [
   { id: 'Guides', href: '/(app)/(tabs)/explorer?tab=guides', icon: GuidesIcon, tone: 'blue' },
   { id: 'Lexicon', href: '/(app)/lexique', icon: LexiconIcon, tone: 'violet' },
   { id: 'Budget', href: '/(app)/outils/budget', icon: BudgetIcon, tone: 'green' },
