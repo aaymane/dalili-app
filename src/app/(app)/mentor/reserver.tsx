@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck2, Clock } from 'lucide-react-native';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
 import { Button } from '@/components/ui/Button';
 import { Calendar } from '@/components/ui/Calendar';
 import { Input } from '@/components/ui/Input';
@@ -21,13 +23,14 @@ import { askNotifications, notifyServer } from '@/features/notifications/push';
 import { useLocalDb } from '@/data/local-db';
 import { useT } from '@/i18n';
 import { formatLong, formatTime } from '@/lib/date';
-import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
+import { aurora, radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 import { track } from '@/lib/analytics';
 import { activeBooking } from '@/features/mentors/appointments';
 import { SlotPicker } from '@/features/mentors/components/SlotPicker';
 import { useBusyTimes, useMentorSlots } from '@/features/mentors/hooks';
+import { uniqueSpecialties } from '@/features/mentors/match';
 import { specialtyLabel } from '@/features/mentors/specialties';
 import { avatarTone } from '@/features/mentors/tone';
 
@@ -49,11 +52,11 @@ const at = (day: Date, time: string) => {
  * proposés). Le mentor accepte ou décline toujours.
  */
 export default function Reserve() {
-  const { c, gradients } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
-  // `topic` : le sujet touché sur la fiche du mentor arrive déjà rempli.
-  const params = useLocalSearchParams<{ id: string; topic?: string }>();
+  // `topic` et `at` : le sujet et le moment touchés avant d'arriver ici sont déjà remplis.
+  const params = useLocalSearchParams<{ id: string; topic?: string; at?: string }>();
   const id = params.id;
   const { data: m } = useMentor(id);
   const qc = useQueryClient();
@@ -61,7 +64,11 @@ export default function Reserve() {
   const [topic, setTopic] = useState(params.topic ?? '');
   const [day, setDay] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
-  const [slotAt, setSlotAt] = useState<Date | null>(null);
+
+  const [slotAt, setSlotAt] = useState<Date | null>(() => {
+    const d = params.at ? new Date(params.at) : null;
+    return d && d.getTime() > Date.now() + 3_600_000 ? d : null;
+  });
   const slots = useMentorSlots(id);
   const busy = useBusyTimes(id);
   const bySlots = (slots.data?.length ?? 0) > 0;
@@ -91,6 +98,8 @@ export default function Reserve() {
         void askNotifications();
       }
       else addBooking({ id: `b-${Date.now()}`, mentorId: m.id, startsAt, topic: topicText, status: 'pending' });
+      // Cette heure n'est plus libre : les moments affichés ailleurs se mettent à jour.
+      void qc.invalidateQueries({ queryKey: ['mentor', 'busy', m.id] });
       track('mentor_request_sent');
       setDone(true);
     } catch (e) {
@@ -111,14 +120,19 @@ export default function Reserve() {
     }
   };
 
+  const minHeight = useWindowDimensions().height - 300;
   if (!m) return null;
   const paused = !m.availableThisWeek;
   const blocked = !!active && !done;
   return (
     <Screen
-      top={gradients.roleTop.student}
+      backdrop={<NightSky part={0.5} />}
       padded={false}
-      header={<AppHeader back />}
+      header={
+        <SchemeContext value="dark">
+          <AppHeader back hideActions />
+        </SchemeContext>
+      }
       footer={
         paused || blocked ? undefined : (
           // Ce qui part, juste au-dessus du bouton : le créneau choisi, et ce qui se passe ensuite.
@@ -135,21 +149,20 @@ export default function Reserve() {
           </View>
         )
       }>
-      <View style={{ paddingHorizontal: 20, gap: 18 }}>
         <Animated.View entering={rise()} style={styles.who}>
-          <RingPortrait name={`${m.firstName} ${m.lastName}`} color={avatarTone(`${m.firstName} ${m.lastName}`.trim())} uri={m.avatarUrl} cacheKey={m.avatarPath} size={72} on="day" />
+          <RingPortrait name={`${m.firstName} ${m.lastName}`} color={avatarTone(`${m.firstName} ${m.lastName}`.trim())} uri={m.avatarUrl} cacheKey={m.avatarPath} size={72} />
           <View style={{ flex: 1 }}>
-            <Text variant="smallStrong" color={c.electric}>
+            <Text variant="smallStrong" color={aurora.glacier}>
               {t('mentors.book.freeCall')}
             </Text>
-            <Text variant="h2">{t('mentors.book.with', { name: m.firstName })}</Text>
-            <Text variant="small" color={c.muted}>
+            <Text variant="title" color="#fff">{t('mentors.book.with', { name: m.firstName })}</Text>
+            <Text variant="small" color="rgba(255,255,255,0.84)">
               {m.headline ? `${m.headline} · ` : ''}
               {m.city}
             </Text>
           </View>
         </Animated.View>
-
+      <ArcSheet style={{ paddingHorizontal: 20, paddingTop: 10, gap: 22, minHeight }}>
         {blocked && active ? (
           <Animated.View entering={rise(60)} style={[styles.note, styles.active]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -192,7 +205,7 @@ export default function Reserve() {
               <Text variant="h3">{t('mentors.book.topic')}</Text>
               <Input placeholder={t('mentors.book.topicPlaceholder')} value={topic} onChangeText={setTopic} maxLength={80} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {m.specialties.map((sp) => (
+                {uniqueSpecialties(m.specialties).map((sp) => (
                   <PressableScale key={sp} haptic="select" onPress={() => setTopic(specialtyLabel(sp))} style={[styles.suggest, topic === specialtyLabel(sp) && { backgroundColor: c.electric }]}>
                     <Text variant="smallStrong" color={topic === specialtyLabel(sp) ? c.white : c.electric}>
                       {specialtyLabel(sp)}
@@ -246,7 +259,7 @@ export default function Reserve() {
             )}
           </>
         )}
-      </View>
+      </ArcSheet>
 
       <SuccessModal
         visible={done}
@@ -263,7 +276,7 @@ export default function Reserve() {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
-  who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: c.surface, ...shadow.sm },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 },
   note: { gap: 10, padding: 14, borderRadius: radius.lg, backgroundColor: c.surface },
   active: { padding: 18, borderWidth: 1.5, borderColor: c.electricSoft },
   suggest: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: c.electricSoft },

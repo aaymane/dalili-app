@@ -198,10 +198,21 @@ export function useSkyUniforms(size: SharedValue<{ width: number; height: number
 export function StarField(props: Props) {
   const size = useSharedValue({ width: 0, height: 0 });
   const uniforms = useSkyUniforms(size, props);
+  const focused = useIsFocused();
+  // Un ciel immobile n'est dessiné qu'une fois : s'il l'est pendant l'ouverture de l'écran, avant que sa surface soit
+  // prête, il restait vide. On lui redonne sa taille une fois l'écran posé, et il se redessine (une image, pas une boucle).
+  useEffect(() => {
+    if (!focused) return;
+    const again = setTimeout(() => {
+      const { width, height } = size.get();
+      if (width > 0) size.set({ width, height });
+    }, 380);
+    return () => clearTimeout(again);
+  }, [focused, size]);
 
   if (!skyEffect) return null;
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View pointerEvents="none" onLayout={(e) => size.set({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Canvas style={StyleSheet.absoluteFill} onSize={size}>
         <Fill>
           <Shader source={skyEffect} uniforms={uniforms} />

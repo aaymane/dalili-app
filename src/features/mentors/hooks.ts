@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { celebrate } from '@/components/feedback/Confetti';
 import { toast } from '@/components/feedback/Toast';
@@ -31,6 +31,7 @@ import {
   type MentorSheetPatch,
   type MyMentor,
 } from './api';
+import { nextMoments } from './moments';
 
 const MINE = ['mentor', 'mine'] as const;
 const REQUESTS = ['mentor', 'requests'] as const;
@@ -123,6 +124,19 @@ export function useMentorSlots(mentorId?: string) {
 
 export function useBusyTimes(mentorId?: string) {
   return useQuery({ queryKey: ['mentor', 'busy', mentorId], queryFn: () => fetchBusyTimes(mentorId!), enabled: !!mentorId });
+}
+
+/** Les prochains moments libres de quelques mentors. Un mentor absent du résultat n'a pas (encore) donné de créneaux. */
+export function useMoments(ids: string[]): Record<string, Date[]> {
+  const [now] = useState(() => new Date());
+  const slots = useQueries({ queries: ids.map((id) => ({ queryKey: ['mentor', 'slots', id], queryFn: () => fetchMentorSlots(id) })) });
+  const busy = useQueries({ queries: ids.map((id) => ({ queryKey: ['mentor', 'busy', id], queryFn: () => fetchBusyTimes(id) })) });
+  const out: Record<string, Date[]> = {};
+  ids.forEach((id, i) => {
+    // Tant qu'on ne sait pas ce qui est pris, on n'annonce rien.
+    if (slots[i].data && busy[i].data) out[id] = nextMoments(slots[i].data, busy[i].data, now);
+  });
+  return out;
 }
 
 export function useSaveMySlots(mentorId?: string) {

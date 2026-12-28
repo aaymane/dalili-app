@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, ChevronDown, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -32,8 +32,10 @@ import { countryOf } from '@/features/journey/steps';
 import { useJourney } from '@/features/journey/store';
 import { ToolsGrid } from '@/features/home/ToolsGrid';
 import { MentorRow } from '@/features/mentors/components/MentorCard';
-import { MentorDeck } from '@/features/mentors/components/MentorDeck';
-import { rankMentors } from '@/features/mentors/match';
+import { MentorTrio } from '@/features/mentors/components/MentorTrio';
+import { NeedSheet, type Need } from '@/features/mentors/components/NeedSheet';
+import { helpersFor, pickThree, rankMentors, wantedForStep } from '@/features/mentors/match';
+import { concernLabel } from '@/features/profile/types';
 import { useShortlist } from '@/features/mentors/shortlist';
 import { avatarTone } from '@/features/mentors/tone';
 import { MentorsSoon } from '@/features/mentors/components/MentorsSoon';
@@ -48,6 +50,8 @@ import { specialtyLabel } from '@/features/mentors/specialties';
 
 /** La bibliothèque commence courte : 78 lignes d'un coup, c'est lourd à lire et à dessiner. */
 const FIRST_GUIDES = 10;
+/** Ce que la feuille des mentors déborde sous l'écran. */
+const UNDER = 600;
 
 type Tab = 'mentors' | 'guides' | 'schools' | 'hosts';
 
@@ -89,10 +93,19 @@ export default function Explorer() {
   const t = useT();
 
   const kept = useShortlist((s) => s.kept);
-  const keep = useShortlist((s) => s.keep);
-  const drop = useShortlist((s) => s.drop);
-  // Les plus proches de toi d'abord, dans la pile comme dans la liste.
-  const ranked = useMemo(() => rankMentors(mentors, profile), [mentors, profile]);
+  const j = useJourney();
+  // Pour quoi tu cherches quelqu'un : ton étape du jour, tant que tu ne choisis pas autre chose.
+  const [need, setNeed] = useState<Need>('step');
+  const [asking, setAsking] = useState(false);
+  const stepWanted = wantedForStep(j.current?.step.id);
+  const wanted = useMemo(() => (need === 'step' ? stepWanted : { need }), [need, stepWanted]);
+  const trio = useMemo(() => pickThree(mentors, profile, wanted), [mentors, profile, wanted]);
+  // L'étape ne se lit dans la question que si quelqu'un sait vraiment y aider.
+  const stepHelped = !!stepWanted && helpersFor(mentors, stepWanted).length > 0;
+  const needLabel = need === 'step' ? (stepHelped && j.current ? j.current.step.title : t('choose.needAll')) : concernLabel(need);
+  const topic = need === 'step' ? (stepHelped ? j.current?.step.title : undefined) : concernLabel(need);
+  // Les plus proches de toi d'abord.
+  const ranked = useMemo(() => rankMentors(mentors, profile, wanted), [mentors, profile, wanted]);
   const mentorList = ranked.filter(({ m }) => (!city || m.city === city) && mentorMatches(m, q));
   // Peu de mentors dans ta ville : les appels se font en vidéo, ceux d'ailleurs peuvent aider aussi (sinon l'écran restait vide).
   const elsewhere = city ? ranked.filter(({ m }) => m.city !== city && mentorMatches(m, q)) : [];
@@ -117,7 +130,6 @@ export default function Explorer() {
   }, [mentors]);
 
   // Les guides rangés selon ton étape ; une recherche ou une catégorie cherche dans tous.
-  const j = useJourney();
   const reads = useMemo(() => readsFor(j.all, read), [j.all, read]);
   const browsing = !!q.trim() || !!cat;
   const bySlug = (slugs: string[]) => slugs.flatMap((s) => manifest.guides.filter((g) => g.slug === s));
@@ -130,11 +142,10 @@ export default function Explorer() {
   const visible = allGuides || browsing ? library : library.slice(0, FIRST_GUIDES);
   const minHeight = useWindowDimensions().height - 260;
 
-  const title = t(tab === 'mentors' ? 'explorer.titleMentors' : tab === 'guides' ? 'explorer.titleGuides' : tab === 'schools' ? 'explorer.titleSchools' : 'explorer.titleHosts');
+  const title = t(tab === 'mentors' ? (trio.length === 3 ? 'explorer.titleTrio' : 'explorer.titleMentors') : tab === 'guides' ? 'explorer.titleGuides' : tab === 'schools' ? 'explorer.titleSchools' : 'explorer.titleHosts');
 
   const deck = tab === 'mentors' && mentors.length > 0;
   const keptMentors = ranked.filter((x) => kept.includes(x.m.id));
-  const pick = (id: string) => ({ on: kept.includes(id), onChange: (on: boolean) => (on ? keep(id) : drop(id)) });
   const search = <Input icon={<Search size={16} color={colors.electric} />} placeholder={tab === 'guides' ? t('explorer.searchGuides') : t('explorer.search')} value={q} onChangeText={setQ} />;
   const top = (
     <>
@@ -173,20 +184,32 @@ export default function Explorer() {
 
       {deck ? (
         <>
-          <Animated.View entering={rise(60)} style={{ marginTop: 18, marginBottom: 20 }}>
-            <MentorDeck list={ranked} />
+          <Animated.View entering={rise(60)} style={{ marginTop: 14, marginBottom: 20, gap: 6 }}>
+            <PressableScale onPress={() => setAsking(true)} haptic="select" style={styles.need} accessibilityLabel={`${t('choose.needFor')} ${needLabel}. ${t('choose.needChange')}`}>
+              <Text variant="small" color="rgba(255,255,255,0.84)">
+                {t('choose.needFor')}
+              </Text>
+              <Text variant="smallStrong" color="#fff" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {needLabel}
+              </Text>
+              <ChevronDown size={16} color="#fff" />
+            </PressableScale>
+            <SchemeContext value="dark">
+              <MentorTrio list={trio} topic={topic} />
+            </SchemeContext>
           </Animated.View>
-          <ArcSheet style={{ gap: 26, minHeight: 420, paddingTop: 6 }}>
+          {/* La feuille descend plus bas que la liste : la nuit ne réapparaît pas dessous. */}
+          <ArcSheet style={{ gap: 26, minHeight: 420, paddingTop: 6, paddingBottom: UNDER, marginBottom: -UNDER }}>
+            {keptMentors.length ? (
             <View style={{ gap: 12 }}>
               <Text variant="h2" style={{ paddingHorizontal: 20 }}>
                 {t('choose.selection')}
               </Text>
-              {keptMentors.length ? (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
-                  {keptMentors.map(({ m, match }) => (
+                              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
+                  {keptMentors.map(({ m }) => (
                     <Animated.View key={m.id} entering={rise()} exiting={leave} layout={reflow}>
                       <PressableScale onPress={() => router.push({ pathname: '/(app)/mentor/[id]', params: { id: m.id } })} style={styles.kept} accessibilityLabel={`${m.firstName} ${m.lastName}`}>
-                        <RingPortrait name={`${m.firstName} ${m.lastName}`} uri={m.avatarUrl} cacheKey={m.avatarPath} size={76} color={avatarTone(`${m.firstName} ${m.lastName}`.trim())} progress={(match.percent ?? 0) / 100} on="day" />
+                        <RingPortrait name={`${m.firstName} ${m.lastName}`} uri={m.avatarUrl} cacheKey={m.avatarPath} size={76} color={avatarTone(`${m.firstName} ${m.lastName}`.trim())} on="day" />
                         <Text variant="smallStrong" numberOfLines={1}>
                           {m.firstName}
                         </Text>
@@ -194,12 +217,8 @@ export default function Explorer() {
                     </Animated.View>
                   ))}
                 </ScrollView>
-              ) : (
-                <Text variant="small" color={colors.muted} style={{ paddingHorizontal: 20 }}>
-                  {t('choose.selectionEmpty')}
-                </Text>
-              )}
             </View>
+            ) : null}
             <View style={{ gap: 14 }}>
               <View style={{ paddingHorizontal: 20, gap: 12 }}>
                 <View style={{ gap: 2 }}>
@@ -227,7 +246,7 @@ export default function Explorer() {
                   <ListGroup>
                     {mentorList.map(({ m, match }, i) => (
                       <Animated.View key={m.id} entering={rise(Math.min(i, 6) * 50)} layout={reflow}>
-                        <MentorRow m={m} match={match} pick={pick(m.id)} />
+                        <MentorRow m={m} match={match} keep />
                       </Animated.View>
                     ))}
                   </ListGroup>
@@ -245,7 +264,7 @@ export default function Explorer() {
                     <ListGroup>
                       {elsewhere.map(({ m, match }, i) => (
                         <Animated.View key={m.id} entering={rise(160 + Math.min(i, 6) * 50)}>
-                          <MentorRow m={m} match={match} pick={pick(m.id)} />
+                          <MentorRow m={m} match={match} keep />
                         </Animated.View>
                       ))}
                     </ListGroup>
@@ -256,6 +275,8 @@ export default function Explorer() {
           </ArcSheet>
         </>
       ) : null}
+
+      <NeedSheet visible={asking} value={need} step={stepHelped ? j.current?.step.title : undefined} mentors={mentors} onPick={setNeed} onClose={() => setAsking(false)} />
 
       {tab === 'guides' && (
         <ArcSheet style={[styles.sheet, { gap: 26, minHeight }]}>
@@ -361,6 +382,7 @@ export default function Explorer() {
 }
 
 const useStyles = makeStyles(({ c, shadow }) => ({
+  need: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, minHeight: 44, maxWidth: '90%', paddingHorizontal: 14 },
   tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 44, borderRadius: radius.pill },
   kept: { width: 92, alignItems: 'center', gap: 6, paddingVertical: 4 },
   tabIdle: { backgroundColor: c.card, ...shadow.sm },

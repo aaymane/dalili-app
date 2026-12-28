@@ -184,12 +184,15 @@ const DEMO_SLOTS: WeeklySlot[] = [
   { weekday: 6, startTime: '11:00' },
 ];
 
+/** Démo : chacun a ses jours, décalés d'après son identifiant. */
+const demoSlotsOf = (id: string) => DEMO_SLOTS.map((s) => ({ ...s, weekday: (s.weekday + (id.length % 3)) % 7 }));
+
 const sameSlot = (a: WeeklySlot, b: WeeklySlot) => a.weekday === b.weekday && a.startTime === b.startTime;
 
 /** Les créneaux d'un mentor (heure de Paris). Vide : l'étudiant propose une heure, comme avant. */
 export async function fetchMentorSlots(mentorId: string): Promise<WeeklySlot[]> {
   const user = await sessionUser();
-  if (!supabase || !user) return mentorId === 'm-moi' ? useLocalDb.getState().mentorSlots : DEMO_SLOTS;
+  if (!supabase || !user) return mentorId === 'm-moi' ? useLocalDb.getState().mentorSlots : demoSlotsOf(mentorId);
   const { data, error } = await supabase.from('mentor_slots').select('weekday, start_time').eq('mentor_id', mentorId);
   if (error) throw error;
   return (data ?? []).map((r) => ({ weekday: r.weekday, startTime: String(r.start_time).slice(0, 5) }));

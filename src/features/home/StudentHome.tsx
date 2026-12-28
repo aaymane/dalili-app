@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
@@ -17,8 +17,9 @@ import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { GroupRow } from '@/features/community/components/GroupCard';
-import { MentorTile } from '@/features/mentors/components/MentorCard';
-import { rankMentors } from '@/features/mentors/match';
+import { MentorRow } from '@/features/mentors/components/MentorCard';
+import { useMoments } from '@/features/mentors/hooks';
+import { wantedForStep, pickThree } from '@/features/mentors/match';
 import { MentorsSoon } from '@/features/mentors/components/MentorsSoon';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
@@ -51,7 +52,7 @@ export function StudentHome() {
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const ticket = useTicket();
   // Le jour se lève avec le parcours : la même lumière sur tous les écrans.
-  const { progress } = useJourney();
+  const { progress, current } = useJourney();
   useSyncDawn(progress);
   // Les volets du matin : le compte à rebours d'hier, puis le volet tombe sur celui d'aujourd'hui (une fois par jour).
   // Il est en haut de l'accueil dès que la date d'arrivée est connue, billet débloqué ou non.
@@ -59,7 +60,8 @@ export function StudentHome() {
   const t = useT();
 
   const city = profile.destinationCity;
-  const suggested = rankMentors(mentors, profile).slice(0, 6);
+  const suggested = pickThree(mentors, profile, wantedForStep(current?.step.id));
+  const moments = useMoments(suggested.map((x) => x.m.id));
   const cityGroups = groups.filter((g) => !city || g.city === city).slice(0, 3);
   const booking = bookings[0];
   const bookingMentor = booking ? mentors.find((m) => m.id === booking.mentorId) : null;
@@ -95,16 +97,16 @@ export function StudentHome() {
         <Reveal>
           <SectionHeader
             title={t('home.mentors')}
-            subtitle={city ? t('home.mentorsCity', { city }) : t('home.mentorsAny')}
+            subtitle={t('home.mentorsAny')}
             action={suggested.length ? t('common.all') : undefined}
             onAction={() => router.navigate('/(app)/(tabs)/explorer')}
           />
           {suggested.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, overflow: 'visible' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8, gap: 12 }}>
-              {suggested.map(({ m, match }) => (
-                <MentorTile key={m.id} m={m} match={match} />
+            <ListGroup>
+              {suggested.map(({ m, why }) => (
+                <MentorRow key={m.id} m={m} why={why} next={moments[m.id]?.[0]} />
               ))}
-            </ScrollView>
+            </ListGroup>
           ) : (
             <MentorsSoon />
           )}

@@ -7,30 +7,30 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-na
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
 import { useScrollY } from '@/components/motion/scroll';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ListGroup } from '@/components/ui/ListGroup';
-import { PickSwitch } from '@/components/ui/PickSwitch';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import { useMentor } from '@/data/hooks';
 import type { Mentor } from '@/data/types';
 import { MentorRoute } from '@/features/mentors/components/MentorRoute';
-import { Artwork } from '@/features/community/components/Artwork';
-import { Poster } from '@/features/community/components/Poster';
 import { useReasonLabel } from '@/features/mentors/components/useReasonLabel';
-import { useMyMentor } from '@/features/mentors/hooks';
-import { matchMentor, SHOWN_FROM } from '@/features/mentors/match';
-import { useShortlist } from '@/features/mentors/shortlist';
+import { KeepButton } from '@/features/mentors/components/KeepButton';
+import { Moments } from '@/features/mentors/components/Moments';
+import { bookMentor } from '@/features/mentors/book';
+import { useMoments, useMyMentor } from '@/features/mentors/hooks';
+import { matchMentor, uniqueSpecialties, wantedForStep } from '@/features/mentors/match';
+import { useJourney } from '@/features/journey/store';
 import { specialtyLabel } from '@/features/mentors/specialties';
-import { avatarMatter, avatarTone } from '@/features/mentors/tone';
+import { avatarTone } from '@/features/mentors/tone';
 import { useConversationWithMentor } from '@/features/messages/hooks';
 import { useProfile } from '@/features/profile/store';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useIsRTL, useT } from '@/i18n';
-import { usePhotoColors } from '@/lib/usePhotoColors';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
@@ -40,13 +40,8 @@ const PORTRAIT = 188;
 const SMALL = 50;
 const HEADER = 64;
 
-/** Le fond de la fiche, assorti à sa photo de profil. */
-function MentorMatter({ m }: { m: Mentor }) {
-  return <Artwork id={m.id} colors={usePhotoColors(avatarMatter(`${m.firstName} ${m.lastName}`.trim()), m.avatarUrl, m.avatarPath)} />;
-}
-
 /** L'en-tête de la fiche : le portrait ouvert, qui se range à côté du retour quand on lit, suivi par son prénom. */
-function ProfileTop({ m, percent }: { m: Mentor; percent: number | null }) {
+function ProfileTop({ m }: { m: Mentor }) {
   const rtl = useIsRTL();
   const { width } = useWindowDimensions();
   const name = `${m.firstName} ${m.lastName}`.trim();
@@ -55,14 +50,14 @@ function ProfileTop({ m, percent }: { m: Mentor; percent: number | null }) {
       <SchemeContext value="dark">
         <AppHeader back hideActions />
       </SchemeContext>
-      <Collapsing width={width} rtl={rtl} title={m.firstName} percent={percent}>
-        <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={PORTRAIT} color={avatarTone(name)} progress={(percent ?? 0) / 100} />
+      <Collapsing width={width} rtl={rtl} title={m.firstName}>
+        <RingPortrait name={name} uri={m.avatarUrl} cacheKey={m.avatarPath} size={PORTRAIT} color={avatarTone(name)} />
       </Collapsing>
     </View>
   );
 }
 
-function Collapsing({ width, rtl, title, percent, children }: { width: number; rtl: boolean; title: string; percent: number | null; children: ReactNode }) {
+function Collapsing({ width, rtl, title, children }: { width: number; rtl: boolean; title: string; children: ReactNode }) {
   const y = useScrollY();
   // Suit le doigt : aucun ressort, le portrait est là où le défilement le met.
   const face = useAnimatedStyle(() => {
@@ -77,11 +72,6 @@ function Collapsing({ width, rtl, title, percent, children }: { width: number; r
         <Text variant="h3" color="#fff" numberOfLines={1} style={{ flex: 1 }}>
           {title}
         </Text>
-        {percent != null && percent >= SHOWN_FROM ? (
-          <Text variant="h3" color="#7DF0D4">
-            {`${percent} %`}
-          </Text>
-        ) : null}
       </Animated.View>
       <Animated.View style={[top.face, { left: (width - PORTRAIT) / 2 }, face]}>{children}</Animated.View>
     </View>
@@ -108,16 +98,17 @@ export default function MentorProfile() {
   const own = !!mine && mine.id === id;
   const m = listed ?? (own ? mine : undefined);
   const profile = useProfile((s) => s.profile);
-  const kept = useShortlist((s) => s.kept.includes(id));
-  const keep = useShortlist((s) => s.keep);
-  const drop = useShortlist((s) => s.drop);
+  const { current } = useJourney();
   const reason = useReasonLabel();
+  const moments = useMoments(m && !own && m.availableThisWeek ? [m.id] : []);
   if (!m) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   const name = `${m.firstName} ${m.lastName}`.trim();
   // Ce que vous avez en commun, d'après vos deux profils (rien sur ta propre fiche).
-  const match = own ? null : matchMentor(m, profile);
+  const match = own ? null : matchMentor(m, profile, wantedForStep(current?.step.id));
+  const dates = moments[m.id] ?? [];
+  const topics = uniqueSpecialties(m.specialties);
 
-  const book = (topic?: string) => router.push({ pathname: '/(app)/mentor/reserver', params: topic ? { id: m.id, topic } : { id: m.id } });
+  const book = (topic?: string) => bookMentor(m.id, { topic });
   const facts = [
     { value: m.rating.toFixed(1), label: t('mentors.profile.rating'), star: true },
     { value: String(m.sessions), label: t('mentors.profile.sessions') },
@@ -126,10 +117,9 @@ export default function MentorProfile() {
 
   return (
     <Screen
-      // Sa matière, la même que sur sa carte.
-      backdrop={<Poster><MentorMatter m={m} /></Poster>}
+      backdrop={<NightSky part={0.6} />}
       padded={false}
-      header={<ProfileTop m={m} percent={match?.percent ?? null} />}
+      header={<ProfileTop m={m} />}
       footer={
         own ? (
           <Text variant="small" color={c.subtle} align="center">
@@ -137,7 +127,7 @@ export default function MentorProfile() {
           </Text>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <PickSwitch on={kept} onChange={(on) => (on ? keep(m.id) : drop(m.id))} accessibilityLabel={t('choose.keepA11y', { name: m.firstName })} />
+            <KeepButton id={m.id} name={m.firstName} framed />
             {conversation ? (
               <Button
                 label={t('mentors.profile.write')}
@@ -158,11 +148,6 @@ export default function MentorProfile() {
           <Text variant="hero" align="center">
             {name}
           </Text>
-          {match?.percent != null && match.percent >= SHOWN_FROM ? (
-            <Text variant="bodyStrong" color={c.mentorInk}>
-              {t('choose.match', { n: match.percent })}
-            </Text>
-          ) : null}
           {m.headline ? (
             <Text variant="body" color={c.subtle} align="center">
               {m.headline}
@@ -191,6 +176,13 @@ export default function MentorProfile() {
             </View>
           ) : null}
         </Animated.View>
+
+        {dates.length ? (
+          <Animated.View entering={rise(60)} style={{ gap: 10 }}>
+            <Text variant="h3">{t('choose.moments')}</Text>
+            <Moments mentor={m} dates={dates} />
+          </Animated.View>
+        ) : null}
 
         {/* La carte d'identité : son trajet, puis trois chiffres. */}
         <Animated.View entering={rise(80)} style={styles.card}>
@@ -223,11 +215,11 @@ export default function MentorProfile() {
           </Animated.View>
         ) : null}
 
-        {m.specialties.length ? (
+        {topics.length ? (
           <View style={{ gap: 12 }}>
             <Text variant="h3">{t('mentors.profile.specialties')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {m.specialties.map((s) =>
+              {topics.map((s) =>
                 own ? (
                   <View key={s} style={styles.spec}>
                     <Text variant="smallStrong" color={c.electric}>

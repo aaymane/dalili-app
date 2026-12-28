@@ -42,6 +42,16 @@ mode sombre et de l'arabe.
 - [x] Chemin : l'avion vole jusqu'à « Tu es ici » à l'ouverture ; les jalons faits se resserrent.
 - [x] Explorer : la même nuit pour les quatre onglets ; la rangée ne bouge plus. Hôtes : plus de barre inexpliquée.
 
+## Vague 3, « Mentors » (faite le 28/12)
+- [x] Trois mentors posés sur l'horizon (`MentorTrio`) : le doigt les fait tourner, les mots suivent, personne n'est rejeté.
+- [x] Une vraie raison pour chacun (`pickThree`), différente si possible. Plus aucun pourcentage ni anneau sur une personne.
+- [x] « Pour : … » : ton étape du jour, ou un des huit sujets. On n'annonce que ce qu'un mentor disponible sait faire.
+- [x] Prochains moments libres, réservables d'un appui : jour, heure et sujet arrivent déjà remplis.
+- [x] Signet au lieu de l'interrupteur ; accueil : les trois mêmes mentors, avec leur prochain moment.
+- [x] Fiche et réservation : la nuit de l'app au lieu du marbre et du pastel.
+- [x] « Visale » (caution) ne compte plus comme une aide pour le visa. Un sujet écrit deux fois n'apparaît qu'une fois.
+- [x] Étoiles absentes à l'ouverture de certains écrans de nuit (`StarField`).
+
 ## 1. À régler d'abord
 - [x] **Communauté** : une étudiante qui part à Lyon voit d'abord Nantes et Paris ; le groupe de Lyon est dernier.
       Sa ville d'abord, puis son pays, puis le reste (événements et groupes).
@@ -52,13 +62,13 @@ mode sombre et de l'arabe.
       1 jour » en rouge (notifications). Garder le ton doux partout.
 
 ## 2. Direction à changer
-- [ ] **Choisir un mentor** : croix rouge, coche verte, cartes à balayer : cela rappelle une app de rencontre. Et
+- [x] **Choisir un mentor** : croix rouge, coche verte, cartes à balayer : cela rappelle une app de rencontre. Et
       « 38 % en commun » pour le meilleur mentor décourage. Proposer 3 mentors avec la raison en clair (« Même pays »,
       « T'aide sur la CAF », « Libre mercredi »), et « Réserver » comme action principale. Plus de pourcentage.
 - [ ] **Matière marbrée** : présente sur les mentors, groupes, événements et dossiers, elle n'a plus de sens et les groupes
       se ressemblent. La garder pour les dossiers et les billets. Groupes : une image de leur ville.
 - [ ] **En-têtes pastel** bleu, vert, rose, orange : décor sans signification. Une seule aube, qui suit le parcours.
-- [ ] **Interrupteur vert** pour « garder ce mentor » : on dirait un réglage. Un signet, comme pour les guides.
+- [x] **Interrupteur vert** pour « garder ce mentor » : on dirait un réglage. Un signet, comme pour les guides.
 
 ## 3. Finitions
 - [ ] Accueil : le billet et le compte à rebours sont sous la ligne de flottaison ; les monter près de la Terre.
@@ -67,7 +77,7 @@ mode sombre et de l'arabe.
 - [ ] Bienvenue : carré vert après « Compte créé » ; prénom en capitales.
 - [ ] Connexion : « Ton arrivée commence ici » pour quelqu'un qui revient.
 - [ ] Créer un groupe, un événement, un post : le titre ressemble à un bouton.
-- [ ] Fiche mentor : « Visa étudiant » et « Le visa » en double.
+- [x] Fiche mentor : « Visa étudiant » et « Le visa » en double.
 - [ ] Mentor : Messages est à la fois dans la barre du bas et en haut.
 - [ ] Mentor : cases des jours vides dans « Mes créneaux » ; « 1 étudiants aidés ».
 - [ ] Étape déjà faite : « Site officiel » reste le bouton principal.
