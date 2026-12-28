@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View, type ScrollViewProps } from 'react-native';
-import Animated, { scrollTo, useAnimatedReaction, useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
+import Animated, { scrollTo, useAnimatedReaction, useAnimatedRef, useScrollOffset, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Horizon } from '@/components/material/Horizon';
@@ -31,10 +31,12 @@ type Props = {
   keyboard?: boolean;
   /** Tirer vers le bas relit les données de l'écran (oui par défaut ; non pour un formulaire, par exemple). */
   refreshable?: boolean;
+  /** Pour amener l'écran à un endroit précis (reprendre une lecture). */
+  goTo?: SharedValue<number>;
 };
 
 /** Gabarit d'écran : dégradé haut, safe-area, scroll (tirer pour actualiser), footer collant. */
-export function Screen({ children, top, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true }: Props) {
+export function Screen({ children, top, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true, goTo }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -57,6 +59,12 @@ export function Screen({ children, top, backdrop, scroll = true, header, footer,
     () => devScroll.get(),
     (y, prev) => {
       if (__DEV__ && prev !== null && y !== prev && y >= 0) scrollTo(scrollRef, 0, y, false);
+    },
+  );
+  useAnimatedReaction(
+    () => goTo?.get() ?? -1,
+    (y, prev) => {
+      if (y >= 0 && y !== prev) scrollTo(scrollRef, 0, y, true);
     },
   );
   const bottom = (tabBar ? TAB_BAR_SPACE : 24) + (footer ? 0 : insets.bottom);

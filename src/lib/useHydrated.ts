@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/features/auth/store';
 import { useJourneyStore } from '@/features/journey/store';
+import { useFeedStore } from '@/features/notifications/feed-store';
 import { useProfile } from '@/features/profile/store';
 import { useLocalDb } from '@/data/local-db';
 import { useLanguage } from '@/i18n';
 
-const stores = [useAuth, useProfile, useJourneyStore, useLocalDb, useLanguage];
+const stores = [useAuth, useProfile, useJourneyStore, useLocalDb, useLanguage, useFeedStore];
 
 /** Vrai quand tous les stores persistés ont été relus depuis le stockage. */
 export function useHydrated() {

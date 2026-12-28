@@ -153,7 +153,7 @@ const PLATE = 100;
  * Une invitation (rail « Prochains événements ») : un vrai billet. En haut l'affiche et la date en très grand ; sous la
  * perforation, le talon en verre dépoli : le titre, le lieu, l'heure et les places.
  */
-export function EventInvite({ e }: { e: EventWithState }) {
+export function EventInvite({ e, width = INVITE_W }: { e: EventWithState; width?: number }) {
   const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const t = useT();
@@ -161,7 +161,7 @@ export function EventInvite({ e }: { e: EventWithState }) {
   const d = new Date(e.startsAt);
   return (
     <PressableScale scaleTo={0.98} onPress={() => openEvent(e.id)} accessibilityRole="button">
-      <GlassTicket id={e.id} colors={look} uri={e.coverUrl} width={INVITE_W} height={ART_H + STUB_H} fold={ART_H}>
+      <GlassTicket id={e.id} colors={look} uri={e.coverUrl} width={width} height={ART_H + STUB_H} fold={ART_H}>
         <View style={styles.art}>
           <View style={styles.inviteTop}>
             <View style={styles.soon}>
@@ -209,8 +209,8 @@ export function EventInvite({ e }: { e: EventWithState }) {
   );
 }
 
-/** Un événement dans une liste (ListGroup) : la date, le titre, le lieu et l'heure. */
-export function EventRow({ e }: { e: EventWithState }) {
+/** Un événement dans une liste (ListGroup) : la date, le titre, le lieu et l'heure. `city` : la ville aussi. */
+export function EventRow({ e, city }: { e: EventWithState; city?: boolean }) {
   const look = usePhotoColors(e.cover, e.hostUrl, e.hostPath);
   const { c } = useTheme();
   const styles = useStyles();
@@ -231,6 +231,7 @@ export function EventRow({ e }: { e: EventWithState }) {
           {e.title}
         </Text>
         <Text variant="caption" color={c.muted} numberOfLines={1}>
+          {city ? `${e.city} · ` : ''}
           {e.place} · {formatTime(e.startsAt)}
         </Text>
       </View>

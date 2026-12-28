@@ -89,6 +89,11 @@ export function visaDone(items: JourneyItem[]) {
 // ——— Géométrie : un sentier en S qui passe par chaque jalon, de haut en bas. ———
 
 export const GAP = 116; // distance verticale entre deux jalons
+/** Entre deux jalons déjà faits : le passé se resserre, « Tu es ici » tient dans le premier écran. */
+export const DONE_GAP = 74;
+
+/** La distance qui suit chaque jalon. */
+export const gapsOf = (milestones: Milestone[]) => milestones.slice(0, -1).map((m, i) => (m.status === 'done' && milestones[i + 1].status === 'done' ? DONE_GAP : GAP));
 export const TOP = 36;
 const SAMPLES = 40; // échantillons par segment pour mesurer la longueur
 const LUT = 160; // points du parcours de l'avion
@@ -116,12 +121,14 @@ function bezier(p0: Pt, c0: Pt, c1: Pt, p1: Pt, t: number): Pt {
   };
 }
 
-export function pathGeometry(width: number, count: number, extra: number): PathGeometry {
+export function pathGeometry(width: number, gaps: number[], extra: number): PathGeometry {
+  const count = gaps.length + 1;
+  const ys = gaps.reduce<number[]>((out, gap) => [...out, out[out.length - 1] + gap], [TOP]);
   const left = width * 0.2;
   const right = width * 0.8;
-  const nodes: Pt[] = Array.from({ length: count }, (_, i) => ({ x: i % 2 === 0 ? left : right, y: TOP + i * GAP }));
+  const nodes: Pt[] = Array.from({ length: count }, (_, i) => ({ x: i % 2 === 0 ? left : right, y: ys[i] }));
   // Le sentier continue jusqu'au billet, au centre, sous le dernier jalon.
-  const end: Pt = { x: width / 2, y: TOP + (count - 1) * GAP + extra };
+  const end: Pt = { x: width / 2, y: ys[count - 1] + extra };
   const points = [...nodes, end];
 
   let d = `M${points[0].x} ${points[0].y}`;

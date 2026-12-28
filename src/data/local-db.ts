@@ -23,6 +23,8 @@ type LocalDb = {
   bookings: Booking[];
   savedGuides: string[];
   readGuides: string[];
+  /** Où tu t'es arrêté dans chaque guide (0 → 1). */
+  readingAt: Record<string, number>;
   documents: Record<string, boolean>;
   aiHistory: { role: 'user' | 'assistant'; content: string }[];
   /** Mode démo : ta candidature mentor (documents envoyés, fiche envoyée, validée). */
@@ -51,6 +53,7 @@ type LocalDb = {
   cancelBooking: (id: string) => void;
   toggleSavedGuide: (id: string) => void;
   markGuideRead: (id: string) => void;
+  setReadingAt: (id: string, part: number) => void;
   toggleDocument: (id: string) => void;
   setAiHistory: (h: LocalDb['aiHistory']) => void;
   setMentorApplication: (patch: Partial<LocalDb['mentorApplication']>) => void;
@@ -72,6 +75,7 @@ const initial = {
   bookings: [] as Booking[],
   savedGuides: [] as string[],
   readGuides: [] as string[],
+  readingAt: {} as Record<string, number>,
   documents: {} as Record<string, boolean>,
   aiHistory: [] as LocalDb['aiHistory'],
   mentorApplication: { documents: [], sent: false, approved: false } as LocalDb['mentorApplication'],
@@ -103,6 +107,7 @@ export const useLocalDb = create<LocalDb>()(
         set((s) => ({ bookings: s.bookings.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)) })),
       toggleSavedGuide: (id) => set((s) => ({ savedGuides: toggleIn(s.savedGuides, id) })),
       markGuideRead: (id) => set((s) => ({ readGuides: s.readGuides.includes(id) ? s.readGuides : [...s.readGuides, id] })),
+      setReadingAt: (id, part) => set((s) => ({ readingAt: { ...s.readingAt, [id]: part } })),
       toggleDocument: (id) => set((s) => ({ documents: { ...s.documents, [id]: !s.documents[id] } })),
       setAiHistory: (h) => set({ aiHistory: h.slice(-40) }),
       setMentorApplication: (patch) => set((s) => ({ mentorApplication: { ...s.mentorApplication, ...patch } })),

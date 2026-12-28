@@ -7,12 +7,13 @@ import { fetchJourney, syncStep } from '@/features/journey/api';
 import { clearDemoFiles, clearViews } from '@/features/documents/files';
 import { lockVault } from '@/features/documents/lock';
 import { useVaultDemo } from '@/features/documents/store';
-import { cancelCallReminders, cancelReminders, cancelVaultReminders } from '@/features/notifications/reminders';
+import { cancelCallReminders, cancelEventReminders, cancelReminders, cancelVaultReminders } from '@/features/notifications/reminders';
 import { useJourneyStore } from '@/features/journey/store';
 import { fetchProfile, restoreAvatar, syncProfile } from '@/features/profile/api';
 import { clearLocalAvatars } from '@/features/profile/avatar';
 import { useNotebook } from '@/features/mentors/notebook/store';
 import { useShortlist } from '@/features/mentors/shortlist';
+import { useFeedStore } from '@/features/notifications/feed-store';
 import { useProfile } from '@/features/profile/store';
 
 import { mergeJourney, mergeProfile } from './merge';
@@ -34,6 +35,7 @@ export function resetLocalData() {
   useJourneyStore.getState().reset();
   useLocalDb.getState().reset();
   useNotebook.getState().reset();
+  useFeedStore.getState().reset();
   useShortlist.getState().reset();
   useProfile.getState().reset();
   clearLocalAvatars();
@@ -45,6 +47,7 @@ export function resetLocalData() {
   void cancelReminders();
   void cancelCallReminders();
   void cancelVaultReminders();
+  void cancelEventReminders();
 }
 
 /** Vrai pendant qu'on pose ce qui vient du serveur : `watchProfile` ne le renvoie pas. */

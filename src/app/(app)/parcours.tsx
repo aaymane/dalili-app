@@ -1,6 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, Sparkles, Trophy, X } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { JourneyPath } from '@/features/journey/components/JourneyPath';
 import { JourneySummary } from '@/features/journey/components/JourneySummary';
 import { keyOf, PhaseSteps } from '@/features/journey/components/PhaseSteps';
+import { ReplanSheet } from '@/features/journey/components/ReplanSheet';
 import { StepStatus } from '@/features/journey/components/StepRow';
 import { PHASES, phaseMeta } from '@/features/journey/steps';
 import { useJourney, type JourneyItem } from '@/features/journey/store';
@@ -66,12 +67,16 @@ function DeadlineRow({ item }: { item: JourneyItem }) {
 export default function Parcours() {
   const { c, gradients } = useTheme();
   const styles = useStyles();
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLocalSearchParams<{ view?: string; replan?: string }>();
   // La vue vit dans l'URL : un lien « Calendrier » ou « Chemin » de l'accueil l'ouvre même si l'écran est déjà là.
   const view: Tab = params.view === 'calendar' || params.view === 'path' ? params.view : 'steps';
   const setView = (v: Tab) => router.setParams({ view: v });
   const [day, setDay] = useState<Date | null>(null);
   const [arrivalOpen, setArrivalOpen] = useState(false);
+  // Depuis les notifications (`?replan=1`), la feuille s'ouvre directement.
+  const [replanOpen, setReplanOpen] = useState(params.replan === '1');
+  // Une alerte touchée peut ouvrir un autre écran : la feuille ne reste jamais par-dessus.
+  useFocusEffect(useCallback(() => () => setReplanOpen(false), []));
   const profile = useProfile((s) => s.profile);
   const j = useJourney();
   const t = useT();
@@ -95,7 +100,7 @@ export default function Parcours() {
 
         {view === 'steps' ? (
           <Animated.View key="steps" entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ gap: 26 }}>
-            <JourneySummary onEditArrival={() => setArrivalOpen(true)} />
+            <JourneySummary onEditArrival={() => setArrivalOpen(true)} onReplan={() => setReplanOpen(true)} />
             {PHASES.map((p, pi) => {
               const meta = phaseMeta(p, profile);
               const items = j.byPhase[p];
@@ -153,7 +158,7 @@ export default function Parcours() {
         ) : (
           <Animated.View key="cal" entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={{ gap: 18 }}>
             <Calendar selected={day} onSelect={(d) => setDay(day && isSameDay(d, day) ? null : d)} marked={marked} highlight={j.arrival} initialMonth={j.upcoming[0]?.date ?? new Date()} />
-            <JourneySummary onEditArrival={() => setArrivalOpen(true)} />
+            <JourneySummary onEditArrival={() => setArrivalOpen(true)} onReplan={() => setReplanOpen(true)} />
             <View style={{ gap: 10 }}>
               <View style={styles.phaseHead}>
                 <Text variant="h2" style={{ flex: 1 }}>
@@ -182,6 +187,7 @@ export default function Parcours() {
           </Animated.View>
         )}
       </View>
+      <ReplanSheet visible={replanOpen} onClose={() => setReplanOpen(false)} />
       <ArrivalSheet visible={arrivalOpen} onClose={() => setArrivalOpen(false)} />
     </Screen>
   );

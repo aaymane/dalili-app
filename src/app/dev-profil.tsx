@@ -12,6 +12,7 @@ import { useJourneyStore } from '@/features/journey/store';
 import { effectiveArrival, useProfile } from '@/features/profile/store';
 import { emptyProfile, type Profile } from '@/features/profile/types';
 import { useLanguage, type LanguagePreference } from '@/i18n';
+import { useFeedStore } from '@/features/notifications/feed-store';
 import { addDays, daysFromToday, toISODate } from '@/lib/date';
 import { queryClient } from '@/lib/query';
 import { useAppearance, type Preference } from '@/theme/scheme';
@@ -110,6 +111,7 @@ export default function DevProfil() {
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
     useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(nom ? { firstName: nom } : {}) }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();
+    useFeedStore.getState().reset();
     useJourneyStore.setState({ startedAt: addDays(new Date(), -Number(depuis ?? 0)).toISOString() });
     const all = faites === 'tout' ? snapshotSteps(useProfile.getState().profile).map((s) => s.id) : [];
     const done = [...new Set([...preset.done, ...all, ...(faites && faites !== 'tout' ? faites.split(',') : [])])];

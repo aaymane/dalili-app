@@ -5,6 +5,7 @@
  *
  * - Échéances du Parcours-quête : 7 jours avant et la veille de chaque étape à faire.
  * - Appels (calls.ts) : 1 heure et 10 minutes avant chaque appel confirmé.
+ * - Événements : 2 heures avant ceux où tu vas (la veille est déjà rappelée par leur ligne du calendrier).
  * - Coffre : 3 mois, 1 mois et 1 semaine avant la date d'expiration d'un papier.
  *
  * Chaque famille a son préfixe : replanifier les échéances ne touche jamais aux rappels d'appel, ni aux autres
@@ -203,3 +204,29 @@ export function planVaultReminders(papers: PaperToRemind[], now = new Date()): R
 const papers = scheduler(VAULT_PREFIX, 'vault', () => t('vaultReminders.channel'));
 export const syncVaultReminders = papers.sync;
 export const cancelVaultReminders = papers.cancel;
+
+// ───────────── Événements où tu vas ─────────────
+
+const EVENT_PREFIX = 'outing:';
+const EVENT_LEAD_MS = 2 * 3_600_000;
+/** Les 2 prochains : 44 + 12 + 6 + 2 = 64, la limite d'iOS. */
+const EVENT_MAX = 2;
+
+export function planEventReminders(events: { id: string; title: string; place: string; startsAt: string }[], now = new Date()): Reminder[] {
+  return events
+    .map((e) => ({
+      id: `${EVENT_PREFIX}${e.id}`,
+      date: new Date(new Date(e.startsAt).getTime() - EVENT_LEAD_MS),
+      title: t('eventReminders.title', { title: e.title }),
+      body: t('eventReminders.body', { place: e.place }),
+      url: `/(app)/evenement/${e.id}`,
+      role: 'student' as const,
+    }))
+    .filter((r) => r.date.getTime() > now.getTime())
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, EVENT_MAX);
+}
+
+const outings = scheduler(EVENT_PREFIX, 'events', () => t('eventReminders.channel'));
+export const syncEventReminders = outings.sync;
+export const cancelEventReminders = outings.cancel;

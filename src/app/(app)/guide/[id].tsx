@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, Clock, Languages, ThumbsDown, ThumbsUp, WifiOff } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { ArrowDown, Bookmark, Clock, Languages, ThumbsDown, ThumbsUp, WifiOff } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,12 +16,13 @@ import { useGuide } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import { categories, categoryLabel, categoryOf, softOf } from '@/features/guides/categories';
 import { FaqList, GuideBlockView, KeyFactsCard, SourcesCard } from '@/features/guides/components/GuideParts';
+import { isStarted } from '@/features/guides/reading';
 import { useSteps } from '@/features/journey/steps';
 import { useCurrentLanguage, useT } from '@/i18n';
 import { formatFullDate } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
-import { rise } from '@/theme/motion';
+import { leave, rise } from '@/theme/motion';
 import { track } from '@/lib/analytics';
 
 /** Lecteur de guide : le guide du site, rendu en natif, avec sa source et sa date de mise à jour. */
@@ -38,15 +39,25 @@ export default function GuideReader() {
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const t = useT();
   const language = useCurrentLanguage();
+  // Où tu en étais en ouvrant : on propose d'y retourner, on n'y saute pas de force.
+  const [from] = useState(() => useLocalDb.getState().readingAt[id]);
+  const [resume, setResume] = useState(() => isStarted(from));
+  const goTo = useSharedValue(-1);
+  const max = useRef(1);
+  const viewport = useRef(0);
+  const part = useRef(0);
+  // La place est gardée une fois, en quittant : rien ne s'écrit pendant la lecture.
+  useEffect(
+    () => () => {
+      if (part.current > 0) useLocalDb.getState().setReadingAt(id, part.current);
+    },
+    [id],
+  );
   const p = useSharedValue(0);
   const bar = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
   useEffect(() => {
     if (id) track('guide_opened', { slug: id });
   }, [id]);
-  useEffect(() => {
-    const timer = setTimeout(() => id && markRead(id), 8000);
-    return () => clearTimeout(timer);
-  }, [id, markRead]);
 
   if (!g) {
     return (
@@ -71,16 +82,39 @@ export default function GuideReader() {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    const max = Math.max(1, contentSize.height - layoutMeasurement.height);
-    p.set(withTiming(Math.min(1, contentOffset.y / max), { duration: 80 }));
-    if (contentOffset.y / max > 0.92) markRead(g.slug);
+    max.current = Math.max(1, contentSize.height - layoutMeasurement.height);
+    const now = Math.min(1, Math.max(0, contentOffset.y / max.current));
+    p.set(withTiming(now, { duration: 80 }));
+    part.current = now;
+    if (resume && now > 0.03) setResume(false);
+    if (now > 0.92) markRead(g.slug);
   };
 
   return (
     <Screen
       top={[softOf(c, scheme), colors.bg]}
       padded={false}
-      scrollProps={{ onScroll, scrollEventThrottle: 16 }}
+      scrollProps={{
+        onScroll,
+        scrollEventThrottle: 16,
+        onLayout: (e) => (viewport.current = e.nativeEvent.layout.height),
+        onContentSizeChange: (_w, h) => (max.current = Math.max(1, h - viewport.current)),
+      }}
+      goTo={goTo}
+      footer={
+        resume ? (
+          <Animated.View entering={rise(300)} exiting={leave}>
+            <Button
+              label={t('guide.resume')}
+              icon={<ArrowDown size={18} color="#fff" />}
+              onPress={() => {
+                setResume(false);
+                goTo.set((from ?? 0) * max.current);
+              }}
+            />
+          </Animated.View>
+        ) : undefined
+      }
       header={
         <View>
           <View style={styles.header}>

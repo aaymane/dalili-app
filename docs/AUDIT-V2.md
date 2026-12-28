@@ -30,13 +30,25 @@ mode sombre et de l'arabe.
 - [x] Bande de nuit sous la feuille d'un étudiant suivi indisponible.
 - [x] « Départ d'Alger », « 1er septembre ».
 
+## Vague 2, « Personnalisation » (faite le 28/12)
+- [x] Notifications refaites (`notifications/feed.ts`) : à faire, du nouveau, en attente. La pastille ne s'allume que pour du
+  non vu ; une ligne se range d'un glissé, « Annuler » la remet.
+- [x] « Refaire mon planning » : les étapes glissées repartent d'aujourd'hui, avec les nouvelles dates montrées avant.
+- [x] Un seul ton pour les retards : « À rattraper », « dès que tu peux ».
+- [x] Guides : la lecture du moment selon l'étape, la suite, puis la bibliothèque (10 lignes, le reste à la demande).
+  « Reprendre où tu en étais ». Un guide est « lu » quand on l'a fait défiler, plus au bout de 8 secondes.
+- [x] Communauté : ta ville d'abord, le reste de la France en listes.
+- [x] Événements : rappel 2 heures avant ; quitter un événement le retire aussi du calendrier et de ses rappels.
+- [x] Chemin : l'avion vole jusqu'à « Tu es ici » à l'ouverture ; les jalons faits se resserrent.
+- [x] Explorer : la même nuit pour les quatre onglets ; la rangée ne bouge plus. Hôtes : plus de barre inexpliquée.
+
 ## 1. À régler d'abord
-- [ ] **Communauté** : une étudiante qui part à Lyon voit d'abord Nantes et Paris ; le groupe de Lyon est dernier.
+- [x] **Communauté** : une étudiante qui part à Lyon voit d'abord Nantes et Paris ; le groupe de Lyon est dernier.
       Sa ville d'abord, puis son pays, puis le reste (événements et groupes).
 - [x] **Page école** : écran vide sans bouton retour tant que la fiche n'est pas trouvée (`ecole/[slug].tsx`).
-- [ ] **Notifications** : c'est la liste des étapes recopiée, le point rouge ne veut donc plus rien dire. Garder ce qui
+- [x] **Notifications** : c'est la liste des étapes recopiée, le point rouge ne veut donc plus rien dire. Garder ce qui
       est nouveau ou en retard, et permettre d'agir sur place.
-- [ ] **Une étape en retard, trois tons** : « dès que possible » (accueil), « on s'y met ? » (parcours), « En retard de
+- [x] **Une étape en retard, trois tons** : « dès que possible » (accueil), « on s'y met ? » (parcours), « En retard de
       1 jour » en rouge (notifications). Garder le ton doux partout.
 
 ## 2. Direction à changer
@@ -66,11 +78,11 @@ mode sombre et de l'arabe.
 - [ ] Messages et Rendez-vous : grands vides ; proposer la suite.
 
 ### Ajouts de la seconde lecture
-- [ ] Explorer : le premier guide proposé ne correspond pas à l'étape (dates Campus France alors que le visa est obtenu).
+- [x] Explorer : le premier guide proposé ne correspond pas à l'étape (dates Campus France alors que le visa est obtenu).
 - [ ] Hôtes : onglet vide, barre de progression inexpliquée, vouvoiement (« Devenez un point d'ancrage »).
 - [ ] Accueil mentor : la même demande apparaît trois fois.
 - [ ] Budget : « ≈ 595 € » puis « prévois plutôt ≈ 892 € », sans dire pourquoi.
-- [ ] Explorer : la rangée d'onglets change de place d'un onglet à l'autre.
+- [x] Explorer : la rangée d'onglets change de place d'un onglet à l'autre.
 - [ ] Arrivée : tampon « ARRIVÉE », statut « ARRIVÉ ».
 
 ## Pas encore vérifié

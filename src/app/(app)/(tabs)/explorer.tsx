@@ -1,21 +1,18 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, BookOpen, CheckCircle2, Clock, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { LexiconIcon } from '@/components/icons';
-import { useDawn } from '@/components/material/dawn';
 import { ArcSheet } from '@/components/material/ArcSheet';
 import { NightSky } from '@/components/material/NightSky';
-import { SpatialCard } from '@/components/material/SpatialCard';
-import { CATEGORY_ICON } from '@/features/guides/category-icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
+import { Button } from '@/components/ui/Button';
 import { ArrowRight } from '@/components/ui/DirIcons';
 import { IconTile } from '@/components/ui/IconTile';
 import { Input } from '@/components/ui/Input';
@@ -24,12 +21,15 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Chip } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
-import { readMinutes } from '@/data/content';
 import { useContent, useMentors } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import type { Mentor } from '@/data/types';
 import { categories, categoryLabel, categoryOf, type GuideCategory } from '@/features/guides/categories';
+import { GuideRow } from '@/features/guides/components/GuideRow';
+import { NowReading } from '@/features/guides/components/NowReading';
+import { readsFor } from '@/features/guides/reading';
 import { countryOf } from '@/features/journey/steps';
+import { useJourney } from '@/features/journey/store';
 import { ToolsGrid } from '@/features/home/ToolsGrid';
 import { MentorRow } from '@/features/mentors/components/MentorCard';
 import { MentorDeck } from '@/features/mentors/components/MentorDeck';
@@ -45,6 +45,9 @@ import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { leave, reflow, rise } from '@/theme/motion';
 import { specialtyLabel } from '@/features/mentors/specialties';
+
+/** La bibliothèque commence courte : 78 lignes d'un coup, c'est lourd à lire et à dessiner. */
+const FIRST_GUIDES = 10;
 
 type Tab = 'mentors' | 'guides' | 'schools' | 'hosts';
 
@@ -69,7 +72,7 @@ function TabPill({ label, icon: Icon, active, onPress, color }: { label: string;
 
 /** Explorer : trouver un mentor, lire les guides, découvrir les écoles partenaires, (bientôt) trouver un hôte. */
 export default function Explorer() {
-  const { c: colors, gradients, tones } = useTheme();
+  const { c: colors } = useTheme();
   const styles = useStyles();
   const params = useLocalSearchParams<{ tab?: Tab }>();
   // L'onglet suit le paramètre d'URL (?tab=guides) tant que l'utilisateur ne change pas d'onglet.
@@ -82,11 +85,8 @@ export default function Explorer() {
   const [cat, setCat] = useState<GuideCategory | null>(null);
   const { data: mentors = [], isLoading } = useMentors();
   const schools = useSchools();
-  const saved = useLocalDb((s) => s.savedGuides);
   const read = useLocalDb((s) => s.readGuides);
-  const toggleSaved = useLocalDb((s) => s.toggleSavedGuide);
   const t = useT();
-  const dawn = useDawn((s) => s.dawn);
 
   const kept = useShortlist((s) => s.kept);
   const keep = useShortlist((s) => s.keep);
@@ -116,9 +116,23 @@ export default function Explorer() {
     return c;
   }, [mentors]);
 
+  // Les guides rangés selon ton étape ; une recherche ou une catégorie cherche dans tous.
+  const j = useJourney();
+  const reads = useMemo(() => readsFor(j.all, read), [j.all, read]);
+  const browsing = !!q.trim() || !!cat;
+  const bySlug = (slugs: string[]) => slugs.flatMap((s) => manifest.guides.filter((g) => g.slug === s));
+  const nowGuides = bySlug(reads.now);
+  const nextGuides = bySlug(reads.next);
+  const shownAbove = new Set(browsing ? [] : [...reads.now, ...reads.next]);
+  // Ce qui est derrière toi passe à la fin ; on n'affiche que le début tant que tu ne demandes pas la suite.
+  const library = guideList.filter((g) => !shownAbove.has(g.slug)).sort((a, b) => (browsing ? 0 : Number(reads.past.has(a.slug)) - Number(reads.past.has(b.slug))));
+  const [allGuides, setAllGuides] = useState(false);
+  const visible = allGuides || browsing ? library : library.slice(0, FIRST_GUIDES);
+  const minHeight = useWindowDimensions().height - 260;
+
   const title = t(tab === 'mentors' ? 'explorer.titleMentors' : tab === 'guides' ? 'explorer.titleGuides' : tab === 'schools' ? 'explorer.titleSchools' : 'explorer.titleHosts');
 
-  const night = tab === 'mentors' && mentors.length > 0;
+  const deck = tab === 'mentors' && mentors.length > 0;
   const keptMentors = ranked.filter((x) => kept.includes(x.m.id));
   const pick = (id: string) => ({ on: kept.includes(id), onChange: (on: boolean) => (on ? keep(id) : drop(id)) });
   const search = <Input icon={<Search size={16} color={colors.electric} />} placeholder={tab === 'guides' ? t('explorer.searchGuides') : t('explorer.search')} value={q} onChangeText={setQ} />;
@@ -126,11 +140,10 @@ export default function Explorer() {
     <>
       <View style={{ paddingHorizontal: 20, gap: 14 }}>
         <Animated.View key={title} entering={FadeIn.duration(250)}>
-          <Text variant="hero" color={night ? '#fff' : undefined}>
+          <Text variant="hero" color="#fff">
             {title}
           </Text>
         </Animated.View>
-        {tab === 'guides' || tab === 'hosts' ? search : null}
       </View>
       {/* Quatre onglets : la rangée défile sur les petits écrans, sans rien couper. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 14, flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
@@ -144,26 +157,21 @@ export default function Explorer() {
 
   return (
     <Screen
-      top={night ? undefined : tab === 'hosts' ? gradients.roleTop.host : gradients.roleTop.student}
-      backdrop={night ? <NightSky part={1} /> : undefined}
+      backdrop={<NightSky part={deck ? 1 : 0.6} />}
       tabBar
       padded={false}
       header={
-        night ? (
-          <SchemeContext value="dark">
-            <AppHeader />
-          </SchemeContext>
-        ) : (
+        <SchemeContext value="dark">
           <AppHeader />
-        )
+        </SchemeContext>
       }>
-      {night ? <SchemeContext value="dark">{top}</SchemeContext> : top}
+      <SchemeContext value="dark">{top}</SchemeContext>
 
       {tab === 'mentors' && !mentors.length ? (
-        <View style={{ gap: 10, marginTop: 18, paddingHorizontal: 20 }}>{isLoading ? [0, 1, 2].map((i) => <Skeleton key={i} index={i} />) : <MentorsSoon />}</View>
+        <ArcSheet style={[styles.sheet, { gap: 10, minHeight }]}>{isLoading ? [0, 1, 2].map((i) => <Skeleton key={i} index={i} />) : <MentorsSoon />}</ArcSheet>
       ) : null}
 
-      {night ? (
+      {deck ? (
         <>
           <Animated.View entering={rise(60)} style={{ marginTop: 18, marginBottom: 20 }}>
             <MentorDeck list={ranked} />
@@ -250,74 +258,56 @@ export default function Explorer() {
       ) : null}
 
       {tab === 'guides' && (
-        <Animated.View entering={FadeIn.duration(200)} style={{ gap: 16, marginTop: 14, paddingHorizontal: 20 }}>
-          <PressableScale onPress={() => router.push('/(app)/lexique')} >
-            <SpatialCard dawn={dawn} contentStyle={styles.lexique}>
-              <IconTile icon={LexiconIcon} tone="blue" size={46} radius={14} />
-              <View style={{ flex: 1 }}>
-                <Text variant="h3" color="#fff">
-                  {t('explorer.lexicon')}
-                </Text>
-                <Text variant="small" color="rgba(255,255,255,0.82)">
-                  {t('explorer.lexiconSub')}
-                </Text>
-              </View>
-              <ArrowRight size={18} color="#fff" />
-            </SpatialCard>
-          </PressableScale>
-          <ToolsGrid />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
-            <PressableScale onPress={() => setCat(null)} haptic="select">
-              <Chip label={t('explorer.allCategories')} active={!cat} />
-            </PressableScale>
-            {(Object.keys(categories) as GuideCategory[]).map((c) => (
-              <PressableScale key={c} onPress={() => setCat(cat === c ? null : c)} haptic="select">
-                <Chip label={categoryLabel(c)} active={cat === c} color={categories[c].color} />
+        <ArcSheet style={[styles.sheet, { gap: 26, minHeight }]}>
+          {search}
+          {!browsing && nowGuides.length && j.current ? (
+            <Animated.View entering={rise()}>
+              <NowReading step={j.current.step.title} guides={nowGuides} />
+            </Animated.View>
+          ) : null}
+          {!browsing && nextGuides.length ? (
+            <Animated.View entering={rise(60)} style={{ gap: 12 }}>
+              <Text variant="h2">{t('explorer.nextReads')}</Text>
+              <ListGroup>
+                {nextGuides.map((g) => (
+                  <GuideRow key={g.slug} g={g} />
+                ))}
+              </ListGroup>
+            </Animated.View>
+          ) : null}
+          {!browsing ? (
+            <Animated.View entering={rise(120)}>
+              <ToolsGrid except="Guides" />
+            </Animated.View>
+          ) : null}
+          <View style={{ gap: 12 }}>
+            {browsing ? null : <Text variant="h2">{t('explorer.allGuides')}</Text>}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+              <PressableScale onPress={() => setCat(null)} haptic="select">
+                <Chip label={t('explorer.allCategories')} active={!cat} />
               </PressableScale>
-            ))}
-          </ScrollView>
-          <Animated.View layout={reflow} style={{ gap: 10 }}>
-            {guideList.map((g, i) => {
-              const gc = categoryOf(g.category);
-              return (
-                <Animated.View key={g.slug} entering={rise(Math.min(i, 6) * 40)} layout={reflow}>
-                  <PressableScale onPress={() => router.push({ pathname: '/(app)/guide/[id]', params: { id: g.slug } })} style={styles.guide}>
-                    <IconTile icon={CATEGORY_ICON[gc].icon} tone={CATEGORY_ICON[gc].tone} size={52} radius={17} />
-                    <View style={{ flex: 1, gap: 3 }}>
-                      <Text variant="caption" color={tones[CATEGORY_ICON[gc].tone].ink}>
-                        {categoryLabel(gc).toUpperCase()}
-                      </Text>
-                      <Text variant="bodyStrong" numberOfLines={2}>
-                        {g.title}
-                      </Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Clock size={12} color={colors.muted} />
-                        <Text variant="caption" color={colors.muted}>
-                          {t('guide.minutes', { n: readMinutes(g.readTime) })}
-                        </Text>
-                        {read.includes(g.slug) ? (
-                          <>
-                            <CheckCircle2 size={12} color={colors.success} style={{ marginStart: 6 }} />
-                            <Text variant="caption" color={colors.success}>
-                              {t('guide.read')}
-                            </Text>
-                          </>
-                        ) : null}
-                      </View>
-                    </View>
-                    <PressableScale onPress={() => toggleSaved(g.slug)} haptic="select" hitSlop={10} accessibilityLabel={t('guide.saveA11y')}>
-                      <Bookmark size={20} color={saved.includes(g.slug) ? colors.electric : colors.muted} fill={saved.includes(g.slug) ? colors.electric : 'transparent'} />
-                    </PressableScale>
-                  </PressableScale>
-                </Animated.View>
-              );
-            })}
-          </Animated.View>
-        </Animated.View>
+              {(Object.keys(categories) as GuideCategory[]).map((c) => (
+                <PressableScale key={c} onPress={() => setCat(cat === c ? null : c)} haptic="select">
+                  <Chip label={categoryLabel(c)} active={cat === c} />
+                </PressableScale>
+              ))}
+            </ScrollView>
+            {visible.length ? (
+              <ListGroup>
+                {visible.map((g) => (
+                  <GuideRow key={g.slug} g={g} />
+                ))}
+              </ListGroup>
+            ) : (
+              <EmptyState icon={Search} title={t('explorer.noGuide')} text={t('explorer.noMentorWord')} />
+            )}
+            {visible.length < library.length ? <Button label={t('explorer.moreGuides', { n: library.length - visible.length })} variant="secondary" onPress={() => setAllGuides(true)} /> : null}
+          </View>
+        </ArcSheet>
       )}
 
       {tab === 'schools' && (
-        <Animated.View entering={FadeIn.duration(200)} style={{ gap: 14, marginTop: 14, paddingHorizontal: 20 }}>
+        <ArcSheet style={[styles.sheet, { minHeight }]}>
           <Text variant="body" color={colors.subtle}>
             {t('explorer.schoolsText')}
           </Text>
@@ -331,12 +321,12 @@ export default function Explorer() {
           {!schools.isPending && !schools.data?.length ? (
             <EmptyState icon={GraduationCap} title={schools.isError ? t('explorer.noConnection') : t('explorer.schoolsSoon')} text={schools.isError ? t('explorer.checkNetwork') : t('explorer.schoolsSoonText')} />
           ) : null}
-        </Animated.View>
+        </ArcSheet>
       )}
 
       {tab === 'hosts' && (
-        <Animated.View entering={rise()} style={{ paddingHorizontal: 20, marginTop: 16 }}>
-          <View style={styles.hostShadow}>
+        <ArcSheet style={[styles.sheet, { minHeight }]}>
+          <Animated.View entering={rise()} style={styles.hostShadow}>
             <LinearGradient colors={['#FB923C', '#EA580C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hostCard}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <IconTile size={44} bg="rgba(255,255,255,0.2)" radius={14}>
@@ -354,9 +344,6 @@ export default function Explorer() {
               <Text variant="body" color="rgba(255,255,255,0.85)">
                 {t('explorer.hostText')}
               </Text>
-              <View style={styles.progress}>
-                <View style={[styles.progressFill, { width: '68%' }]} />
-              </View>
               <PressableScale onPress={() => toast(t('onboarding.mentor.hostSoon'), 'info')} haptic="select" style={styles.hostCta}>
                 <Text variant="smallStrong" color="#fff" style={{ flex: 1 }}>
                   {t('explorer.hostCta')}
@@ -366,8 +353,8 @@ export default function Explorer() {
                 </View>
               </PressableScale>
             </LinearGradient>
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </ArcSheet>
       )}
     </Screen>
   );
@@ -377,13 +364,10 @@ const useStyles = makeStyles(({ c, shadow }) => ({
   tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 44, borderRadius: radius.pill },
   kept: { width: 92, alignItems: 'center', gap: 6, paddingVertical: 4 },
   tabIdle: { backgroundColor: c.card, ...shadow.sm },
-  lexique: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, minHeight: 96 },
-  guide: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
+  sheet: { paddingHorizontal: 20, paddingTop: 10, gap: 16 },
   hostShadow: { borderRadius: radius.xxl, ...shadow.md, shadowColor: c.host },
   hostCard: { borderRadius: radius.xxl, padding: 20, gap: 8, overflow: 'hidden' },
   soon: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.22)' },
-  progress: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', marginTop: 18, overflow: 'hidden' },
-  progressFill: { height: 5, backgroundColor: c.card, borderRadius: 3 },
   hostCta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   hostArrow: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
 }));

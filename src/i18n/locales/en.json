@@ -71,7 +71,7 @@
     "done": "Done",
     "todo": "Upcoming",
     "current": "Your turn",
-    "late": "Late",
+    "late": "To catch up",
     "soon": "Soon"
   },
   "countries": {
@@ -638,11 +638,16 @@
     "nothingThatDay": "Nothing planned that day",
     "nothingThatDayText": "Enjoy — or add a task below, the date is already filled in.",
     "doneOf": "{{done}} of {{total}} steps done",
-    "lateCount_one": "{{count}} step overdue: shall we?",
-    "lateCount_other": "{{count}} steps overdue: shall we?",
+    "lateCount_one": "{{count}} step to catch up",
+    "lateCount_other": "{{count}} steps to catch up",
     "arrivalOn": "Arriving {{date}} · {{rel}}",
     "addWhen": "For {{date}}",
-    "askTitle": "A question about a step?"
+    "askTitle": "A question about a step?",
+    "replan": "Redo my plan",
+    "replanText": "We start again from today, in order, one step at a time.",
+    "replanWarn": "Official deadlines don’t move: check them in each step.",
+    "replanGo": "Start again from today",
+    "replanDone": "Off you go, at your own pace"
   },
   "thread": {
     "statement": "{{name}}, <em>just one thing</em> to do.",
@@ -702,7 +707,7 @@
   },
   "step": {
     "readGuide": "Read the guide",
-    "lateOn": "Planned for {{date}}: as soon as you can",
+    "lateOn": "Planned for {{date}}: whenever you can",
     "undo": "Not done yet",
     "help": "Need a hand?",
     "reassureA": "Don’t panic.",
@@ -762,7 +767,8 @@
     "noA11y": "No, it didn’t help",
     "thanks": "Thanks",
     "improve": "We’ll improve it, promise.",
-    "read": "Read"
+    "read": "Read",
+    "resume": "Pick up where you left off"
   },
   "glossary": {
     "oneSentence": "In one sentence",
@@ -800,10 +806,18 @@
     "schoolsSoon": "Our first schools are coming",
     "checkNetwork": "Check your network and try again.",
     "schoolsSoonText": "We’re finalising our first partnerships. They’ll show up here very soon.",
-    "soon": "SOON",
+    "soon": "Soon",
     "host": "Host",
     "hostText": "A place to stay with a trusted student for your first nights in France. This feature is coming soon.",
-    "hostCta": "Become an anchor for your community"
+    "hostCta": "Open your door to the next arrivals",
+    "forStep": "For your step",
+    "read": "Read",
+    "resume": "Resume",
+    "minutesLeft": "≈ {{n}} min left",
+    "nextReads": "Coming next",
+    "allGuides": "All guides",
+    "moreGuides": "See the {{n}} other guides",
+    "noGuide": "No guide found"
   },
   "ai": {
     "name": "Dalili AI",
@@ -1043,7 +1057,14 @@
       "add": "Add a cover photo",
       "remove": "Remove photo"
     },
-    "joinFailed": "Not saved. Check your connection and try again."
+    "joinFailed": "Not saved. Check your connection and try again.",
+    "cityWaits": "{{city}} is waiting",
+    "cityLife": "Your life in {{city}}",
+    "eventsIn": "In {{city}}",
+    "elsewhere": "Elsewhere in France",
+    "quietCity": "Nothing planned in {{city}} yet",
+    "quietCityText": "Join a group in your city: that’s where outings are planned.",
+    "cityGroups": "Groups in your city"
   },
   "mentors": {
     "lang": {
@@ -1574,9 +1595,6 @@
     "yourMentor": "your mentor",
     "requestSent": "Request sent to {{name}}",
     "callWith": "Call with {{name}}",
-    "waitingAnswer": "waiting for their answer",
-    "late_one": "{{count}} day late",
-    "late_other": "{{count}} days late",
     "today": "It’s today",
     "dueIn_one": "Due in {{count}} day",
     "dueIn_other": "Due in {{count}} days",
@@ -1584,7 +1602,29 @@
     "welcomeText": "Your journey is ready. We move forward together, one step at a time.",
     "newRequest": "New request from {{name}}",
     "welcomeMentorTitle": "Welcome to your mentor space",
-    "welcomeMentorText": "Add your time slots: students will find you more easily."
+    "welcomeMentorText": "Add your time slots: students will find you more easily.",
+    "hero_one": "{{count}} thing waiting",
+    "hero_other": "{{count}} things waiting",
+    "heroNews": "News for you",
+    "heroCalm": "All quiet",
+    "calmText": "Nothing to do for now. We’ll tell you when something moves.",
+    "swipeHint": "Swipe a piece of news to put it away.",
+    "now": "To do",
+    "news": "New",
+    "waiting": "Waiting for an answer",
+    "wrote": "{{name}} wrote to you",
+    "someone": "Someone",
+    "openMessage": "Open the conversation",
+    "accepted": "{{name}} accepted your call",
+    "callCancelled": "Your call with {{name}} is cancelled",
+    "pickAnother": "You can pick another time",
+    "catchUpText": "Redo your plan in one tap",
+    "paper": "A paper in your vault expires soon",
+    "paperText": "Open your vault to see which one",
+    "hide": "Put away",
+    "undo": "Undo",
+    "hidden": "Line put away",
+    "unseenA11y": "Notifications, something new"
   },
   "reminders": {
     "weekTitle": "In 7 days: {{title}}",
@@ -2011,5 +2051,10 @@
     "allSub": "Closest to you first",
     "selection": "My shortlist",
     "selectionEmpty": "Keep a mentor and you’ll find them here."
+  },
+  "eventReminders": {
+    "title": "In 2 hours: {{title}}",
+    "body": "{{place}}. Have fun!",
+    "channel": "Event reminders"
   }
 }

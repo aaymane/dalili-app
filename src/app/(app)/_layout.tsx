@@ -3,7 +3,7 @@ import { router, Stack, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { useMyBookings } from '@/data/hooks';
+import { useEvents, useMyBookings } from '@/data/hooks';
 import { useAuth } from '@/features/auth/store';
 import { useVaultDocuments } from '@/features/documents/hooks';
 import { useJourney, useJourneyStore } from '@/features/journey/store';
@@ -13,17 +13,21 @@ import { AnalyticsConsentSheet, useAnalyticsTracking } from '@/features/profile/
 import { openFromNotification, syncNotifications } from '@/features/notifications/push';
 import {
   cancelCallReminders,
+  cancelEventReminders,
   cancelReminders,
   cancelVaultReminders,
   planCallReminders,
+  planEventReminders,
   planReminders,
   planVaultReminders,
   syncCallReminders,
+  syncEventReminders,
   syncReminders,
   syncVaultReminders,
   type CallToRemind,
   type Reminder,
 } from '@/features/notifications/reminders';
+import { FeedWatcher } from '@/features/notifications/useFeed';
 import { useProfile } from '@/features/profile/store';
 import { useCurrentLanguage } from '@/i18n';
 import { useTheme } from '@/theme/scheme';
@@ -132,6 +136,13 @@ function useVaultReminders() {
   usePlanned(enabled ? (data ? planVaultReminders(data) : undefined) : null, syncVaultReminders, cancelVaultReminders);
 }
 
+/** Rappel 2 heures avant un événement où tu vas. */
+function useEventReminders() {
+  const enabled = useProfile((s) => s.profile.notificationsEnabled && s.profile.roles.includes('student'));
+  const { data } = useEvents();
+  usePlanned(enabled ? planEventReminders(data.filter((e) => e.isGoing)) : null, syncEventReminders, cancelEventReminders);
+}
+
 /** Le plan part du jour où l'étudiant commence (aussi après une déconnexion, qui efface l'ancien départ). */
 function useJourneyStart() {
   const startedAt = useJourneyStore((s) => s.startedAt);
@@ -149,10 +160,12 @@ export default function AppLayout() {
   useDeadlineReminders();
   useCallReminders();
   useVaultReminders();
+  useEventReminders();
   useAnalyticsTracking();
   useMentorRoleSync();
   return (
     <>
+      <FeedWatcher />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen

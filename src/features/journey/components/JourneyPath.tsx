@@ -13,6 +13,7 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -27,9 +28,9 @@ import { useCurrentLanguage, useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { EASE_IN_OUT, EASE_OUT } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { aurora } from '@/theme/tokens';
+import { aurora, fonts } from '@/theme/tokens';
 
-import { buildMilestones, pathGeometry, type Milestone, type PathGeometry } from '../path';
+import { buildMilestones, gapsOf, pathGeometry, type Milestone, type PathGeometry } from '../path';
 import { useTicket } from '../ticket';
 import { useJourney } from '../store';
 import { PLANE_PATH } from './RouteArc';
@@ -57,7 +58,7 @@ export function JourneyPath() {
   const language = useCurrentLanguage();
   const milestones = useMemo(() => buildMilestones(profile, j.all), [profile, j.all, language]); // eslint-disable-line react-hooks/exhaustive-deps
   const [width, setWidth] = useState(0);
-  const geo = useMemo(() => (width ? pathGeometry(width, milestones.length, TO_TICKET) : null), [width, milestones.length]);
+  const geo = useMemo(() => (width ? pathGeometry(width, gapsOf(milestones), TO_TICKET) : null), [width, milestones]);
   const skPath = useMemo(() => (geo ? Skia.Path.MakeFromSVGString(geo.d) : null), [geo]);
 
   const here = milestones.findIndex((m) => m.status === 'current');
@@ -78,7 +79,14 @@ export function JourneyPath() {
   const scrollY = useScrollY();
   const reduced = useReducedMotion();
   const { height: screenH } = useWindowDimensions();
-  const reveal = useSharedValue(reduced || !scrollY ? 1 : 0);
+  const scrolled = useSharedValue(reduced || !scrollY ? 1 : 0);
+  // À l'ouverture, le sentier se trace tout seul jusqu'à toi, et l'avion avec lui ; la suite se dessine sous le doigt.
+  const intro = useSharedValue(reduced ? 1 : 0);
+  const ready = !!geo;
+  useEffect(() => {
+    if (ready && !reduced) intro.set(withDelay(180, withTiming(1, { duration: 1500, easing: EASE_IN_OUT })));
+  }, [ready, reduced, intro]);
+  const reveal = useDerivedValue(() => Math.max(scrolled.get() * intro.get(), intro.get() * target));
   // Haut du sentier dans la fenêtre : la profondeur de chaque jalon en dépend.
   const top = useSharedValue(0);
   const arrived = useSharedValue(false);
@@ -97,7 +105,7 @@ export function JourneyPath() {
     top.set(m.pageY);
     // Commence quand le haut du chemin arrive à 85 % de la hauteur de l'écran ; complet quand le haut du billet atteint 75 %.
     const v = (screenH * 0.85 - m.pageY) / (m.height - TICKET_H + screenH * 0.1);
-    reveal.set(Math.min(1, Math.max(0, v)));
+    scrolled.set(Math.min(1, Math.max(0, v)));
   };
   useAnimatedReaction(
     () => scrollY?.get() ?? 0,
@@ -169,7 +177,7 @@ function Node({
   m: Milestone;
   pos: { x: number; y: number };
   at: number;
-  reveal: SharedValue<number>;
+  reveal: Readonly<SharedValue<number>>;
   top: SharedValue<number>;
   left: boolean;
   width: number;
@@ -181,13 +189,14 @@ function Node({
   const shown = useAnimatedStyle(() => ({ opacity: withTiming(reveal.get() >= at - 0.01 ? 1 : 0.6, { duration: 360, easing: EASE_OUT }) }));
   // La profondeur : loin devant toi (bas de l'écran), le jalon est petit ; il grandit en approchant, sous le doigt.
   const style = useAnimatedStyle(() => {
-    if (reduced) return { transform: [{ scale: 1 }] };
+    if (reduced || m.status === 'current') return { transform: [{ scale: 1 }] };
     const y = (top.get() + pos.y) / screenH;
     return { transform: [{ scale: interpolate(y, [0.45, 1], [1, 0.76], Extrapolation.CLAMP) }] };
   });
   const current = m.status === 'current';
   const done = m.status === 'done';
-  const size = current ? NODE + 6 : NODE;
+  const size = current ? NODE + 14 : done ? NODE - 6 : NODE;
+  // « Tu es ici » ne rapetisse jamais : c'est le jalon qu'on vient chercher.
   const labelW = width * 0.6 - NODE / 2 - 12;
   const t = useT();
   const open = () => (m.stepId ? router.push({ pathname: '/(app)/etape/[id]', params: { id: m.stepId } }) : router.push('/(app)/parcours'));
@@ -196,7 +205,7 @@ function Node({
     <Animated.View style={[styles.node, { top: pos.y - size / 2, [left ? 'left' : 'right']: (left ? pos.x : width - pos.x) - size / 2, transformOrigin: left ? 'left' : 'right' }, shown, style]}>
       <PressableScale
         onPress={open}
-        style={[styles.row, { flexDirection: left ? 'row' : 'row-reverse' }]}
+        style={[styles.row, { flexDirection: left ? 'row' : 'row-reverse' }, current && { gap: 24 }]}
         accessibilityRole="button"
         accessibilityLabel={[m.title + '.', current ? t('journey.milestone.hereA11y') : '', m.detail].filter(Boolean).join(' ')}>
         <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
@@ -227,10 +236,10 @@ function Node({
               </Text>
             </View>
           ) : null}
-          <Text variant="bodyStrong" color={m.status === 'todo' ? c.subtle : c.navy} align={left ? 'left' : 'right'} numberOfLines={2}>
+          <Text variant="bodyStrong" color={m.status === 'todo' ? c.subtle : c.navy} align={left ? 'left' : 'right'} numberOfLines={2} style={current ? styles.big : undefined}>
             {m.title}
           </Text>
-          <Text variant="caption" color={done && m.icon !== 'start' ? c.success : c.muted} align={left ? 'left' : 'right'}>
+          <Text variant={current ? 'smallStrong' : 'caption'} color={current ? c.electric : done && m.icon !== 'start' ? c.success : c.muted} align={left ? 'left' : 'right'}>
             {m.detail}
           </Text>
         </View>
@@ -269,7 +278,8 @@ const useStyles = makeStyles(({ c }) => ({
   node: { position: 'absolute' },
   row: { alignItems: 'center', gap: 12 },
   dot: { alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: NODE + 26, height: NODE + 26, borderRadius: (NODE + 26) / 2, backgroundColor: c.electricSoft },
+  big: { fontFamily: fonts.displayBold, fontSize: 21, lineHeight: 26, letterSpacing: -0.5 },
+  halo: { position: 'absolute', width: NODE + 38, height: NODE + 38, borderRadius: (NODE + 38) / 2, backgroundColor: c.electricSoft },
   here: { backgroundColor: c.electric, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, marginBottom: 2 },
   plane: { position: 'absolute', left: 0, top: 0, width: PLANE, height: PLANE },
   planeGlow: {

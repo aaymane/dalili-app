@@ -12,12 +12,13 @@ const RHYTHM = 4;
  * l'ordre, sans jamais dépasser la première étape encore à l'heure. Si l'étudiant la laisse filer ensuite, elle devient
  * vraiment en retard.
  *
- * Les dates ne dépendent pas de ce qui est coché : cocher une étape ne déplace jamais les autres.
+ * `settled` : les étapes déjà faites quand le plan a commencé ; elles ne prennent la place de personne. Celles cochées
+ * ensuite gardent la leur : cocher une étape ne déplace jamais les autres.
  */
-export function planDates(steps: Dated[], arrival: Date, startedAt: Date): Map<string, Date> {
+export function planDates(steps: Dated[], arrival: Date, startedAt: Date, settled: ReadonlySet<string> = new Set()): Map<string, Date> {
   const start = startOfDay(startedAt);
   const ideal = [...steps].sort((a, b) => a.offsetDays - b.offsetDays).map((s) => ({ id: s.id, date: addDays(arrival, s.offsetDays) }));
-  const missed = ideal.filter((s) => s.date < start);
+  const missed = ideal.filter((s) => s.date < start && !settled.has(s.id));
   const next = ideal.find((s) => s.date >= start);
   // Les jours libres avant la première étape à l'heure : le rattrapage se serre s'il le faut.
   const room = next ? Math.round((startOfDay(next.date).getTime() - start.getTime()) / DAY_MS) : Infinity;

@@ -75,6 +75,7 @@ export default function EventPage() {
   const { data: group } = useGroup(e?.groupId);
   const toggle = useLocalDb((s) => s.toggleEvent);
   const addCustom = useJourneyStore((s) => s.addCustom);
+  const removeCustom = useJourneyStore((s) => s.removeCustom);
   const [done, setDone] = useState(false);
   const cover = useChangeCover('events', id);
   if (!e) return null;
@@ -83,12 +84,17 @@ export default function EventPage() {
   const d = new Date(e.startsAt);
 
   const participate = () => {
+    const task = `${e.title} · ${e.place}`;
     toggle(e.id);
     remoteJoinEvent(e.id, !e.isGoing).catch(() => {});
     if (!e.isGoing) {
-      addCustom(`${e.title} · ${e.place}`, toISODate(d));
+      addCustom(task, toISODate(d));
       setDone(true);
-    } else toast(t('community.event.cancelled'), 'info');
+    } else {
+      // Il quitte aussi le calendrier, et ses rappels avec lui.
+      useJourneyStore.getState().custom.filter((x) => x.title === task && x.date === toISODate(d)).forEach((x) => removeCustom(x.id));
+      toast(t('community.event.cancelled'), 'info');
+    }
   };
 
   return (

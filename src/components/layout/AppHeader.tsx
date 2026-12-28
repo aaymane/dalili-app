@@ -10,6 +10,7 @@ import { ChevronLeft } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useUnreadCount } from '@/features/messages/hooks';
+import { useUnseen } from '@/features/notifications/feed-store';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
@@ -30,6 +31,7 @@ export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
   const profile = useProfile((s) => s.profile);
   const t = useT();
   const scrollY = useScrollY();
+  const unseen = useUnseen((s) => s.count > 0);
   // Dès qu'on défile, un liseré sépare l'en-tête du contenu qui passe dessous (rien en haut de page).
   const edge = useAnimatedStyle(() => ({ opacity: interpolate(scrollY?.get() ?? 0, [0, 24], [0, 1], Extrapolation.CLAMP) }));
   return (
@@ -60,9 +62,9 @@ export function AppHeader({ back, title, pill, onBack, hideActions }: Props) {
       {!hideActions && (
         <View style={styles.actions}>
           <MessagesButton />
-          <PressableScale onPress={() => router.push('/(app)/notifications')} style={styles.round} accessibilityLabel={t('common.notifications')}>
+          <PressableScale onPress={() => router.push('/(app)/notifications')} style={styles.round} accessibilityLabel={unseen ? t('notifications.unseenA11y') : t('common.notifications')}>
             <Bell size={21} color={c.navy} />
-            <View style={styles.badge} />
+            {unseen ? <View style={styles.badge} /> : null}
           </PressableScale>
           <PressableScale onPress={() => router.navigate('/(app)/(tabs)/profil')} accessibilityLabel={t('common.myProfile')}>
             <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={44} ring="#fff" />

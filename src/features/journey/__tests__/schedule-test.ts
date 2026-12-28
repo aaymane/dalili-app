@@ -33,3 +33,8 @@ it('élision devant une ville', () => {
   expect(elide('Départ de Alger')).toBe('Départ d’Alger');
   expect(elide('tu pars de Casablanca')).toBe('tu pars de Casablanca');
 });
+
+it('une étape déjà faite avant le départ ne prend la place de personne', () => {
+  const d = planDates(steps, new Date(2027, 8, 1), new Date(2026, 11, 28), new Set(['bourses']));
+  expect(toISODate(d.get('tcf')!)).toBe('2026-12-30');
+});

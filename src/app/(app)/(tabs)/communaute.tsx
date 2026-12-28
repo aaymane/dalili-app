@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { Plus, Search } from 'lucide-react-native';
+import { CalendarHeart, Plus, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
+import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen, TAB_BAR_SPACE } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
@@ -15,19 +16,42 @@ import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Chip } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
-import { useEvents, useGroups } from '@/data/hooks';
-import { EventInvite, GroupPoster, GroupRow, INVITE_W } from '@/features/community/components/GroupCard';
+import { useEvents, useGroups, type EventWithState } from '@/data/hooks';
+import { EventInvite, EventRow, GroupPoster, GroupRow, INVITE_W } from '@/features/community/components/GroupCard';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
+import { daysFromToday } from '@/lib/date';
+import { elide } from '@/lib/french';
 import { useRoleTheme } from '@/theme';
 import { enter, pop, rise } from '@/theme/motion';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
+
+/** Les invitations défilent et s'arrêtent net sur la suivante. */
+function Invites({ list }: { list: EventWithState[] }) {
+  const { width } = useWindowDimensions();
+  // Une seule : elle prend toute la largeur, sans vide à côté.
+  if (list.length === 1)
+    return (
+      <Animated.View entering={rise()} style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 }}>
+        <EventInvite e={list[0]} width={width - 40} />
+      </Animated.View>
+    );
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={INVITE_W + 12} decelerationRate="fast" style={{ overflow: 'visible' }} contentContainerStyle={{ gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 }}>
+      {list.map((e, i) => (
+        <Animated.View key={e.id} entering={enter(i)}>
+          <EventInvite e={e} />
+        </Animated.View>
+      ))}
+    </ScrollView>
+  );
+}
 
 /** Un événement reste visible jusqu'à 2 heures après son début. */
 const STILL_ON_MS = 2 * 3_600_000;
 
 /**
- * Communauté : les prochains événements en invitations (on les fait défiler), puis tes groupes et ceux à rejoindre.
+ * Communauté : ta ville d'abord (ses invitations, ses groupes), puis le reste de la France en listes.
  * Les mentors créent et animent ; les étudiants rejoignent en un geste.
  */
 export default function Communaute() {
@@ -54,6 +78,14 @@ export default function Communaute() {
   const shown = groups.filter((g) => matches(g.name, g.city)).sort((a, b) => b.members - a.members);
   const mine = shown.filter((g) => g.isMember);
   const others = shown.filter((g) => !g.isMember);
+  // Ta ville d'abord, le reste de la France ensuite. Une recherche ou une ville choisie montre tout d'un bloc.
+  const home = city || needle ? null : (isMentor ? profile.mentorCity : null) ?? profile.destinationCity;
+  const inCity = home ? upcoming.filter((e) => e.city === home) : upcoming;
+  const away = home ? upcoming.filter((e) => e.city !== home) : [];
+  const cityGroups = home ? others.filter((g) => g.city === home) : others;
+  const awayGroups = home ? others.filter((g) => g.city !== home) : [];
+  const arrived = !!profile.arrivalDate && daysFromToday(profile.arrivalDate) <= 0;
+  const myCity = profile.destinationCity;
   // Ta ville d'arrivée d'abord, puis les autres de la plus active à la moins active.
   const cities = useMemo(() => {
     const size: Record<string, number> = {};
@@ -76,7 +108,7 @@ export default function Communaute() {
           <View style={{ paddingHorizontal: 20, gap: 16, paddingTop: 6 }}>
             <View style={{ gap: 4 }}>
               <Text variant="hero" color="#fff">
-                {t('community.title')}
+                {isMentor || !myCity ? t('community.title') : elide(t(arrived ? 'community.cityLife' : 'community.cityWaits', { city: myCity }))}
               </Text>
               <Text variant="small" color="rgba(226,240,255,0.80)">
                 {isMentor ? t('community.mentorIntro') : t('community.byMentors')}
@@ -99,17 +131,14 @@ export default function Communaute() {
         <ArcSheet style={{ gap: 30, minHeight: 480 }}>
           <Animated.View entering={rise()} style={{ gap: 12 }}>
             <Text variant="h2" style={styles.gutter}>
-              {t('community.upcoming')}
+              {home ? elide(t('community.eventsIn', { city: home })) : t('community.upcoming')}
             </Text>
-            {upcoming.length ? (
-              // Les invitations défilent et s'arrêtent net sur la suivante.
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={INVITE_W + 12} decelerationRate="fast" style={{ overflow: 'visible' }} contentContainerStyle={{ gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 }}>
-                {upcoming.map((e, i) => (
-                  <Animated.View key={e.id} entering={enter(i)}>
-                    <EventInvite e={e} />
-                  </Animated.View>
-                ))}
-              </ScrollView>
+            {inCity.length ? (
+              <Invites list={inCity} />
+            ) : home ? (
+              <View style={styles.gutter}>
+                <EmptyState icon={CalendarHeart} title={elide(t('community.quietCity', { city: home }))} text={t('community.quietCityText')} />
+              </View>
             ) : (
               <Text variant="small" color={c.muted} style={styles.gutter}>
                 {city ? t('community.noEventsCity', { city }) : t('community.noEvents')}
@@ -128,20 +157,46 @@ export default function Communaute() {
             </Animated.View>
           ) : null}
 
-          <Animated.View entering={rise(120)} style={[styles.gutter, { gap: 12 }]}>
-            <Text variant="h2">{mine.length ? t('community.moreGroups') : t('community.discover')}</Text>
-            {others.length ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-                {others.map((g) => (
-                  <GroupPoster key={g.id} g={g} width={posterW} />
-                ))}
-              </View>
-            ) : (
-              <Text variant="small" color={c.muted}>
-                {t('community.noGroups')}
+          {cityGroups.length || !home ? (
+            <Animated.View entering={rise(120)} style={[styles.gutter, { gap: 12 }]}>
+              <Text variant="h2">{home ? t('community.cityGroups') : mine.length ? t('community.moreGroups') : t('community.discover')}</Text>
+              {cityGroups.length ? (
+                <View style={styles.grid}>
+                  {cityGroups.map((g) => (
+                    <GroupPoster key={g.id} g={g} width={cityGroups.length === 1 ? width - 40 : posterW} />
+                  ))}
+                </View>
+              ) : (
+                <Text variant="small" color={c.muted}>
+                  {t('community.noGroups')}
+                </Text>
+              )}
+            </Animated.View>
+          ) : null}
+
+          {away.length || awayGroups.length ? (
+            <Animated.View entering={rise(180)} style={{ gap: 14 }}>
+              <Text variant="h2" style={styles.gutter}>
+                {t('community.elsewhere')}
               </Text>
-            )}
-          </Animated.View>
+              <View style={[styles.gutter, { gap: 14 }]}>
+                {away.length ? (
+                  <ListGroup>
+                    {away.map((e) => (
+                      <EventRow key={e.id} e={e} city />
+                    ))}
+                  </ListGroup>
+                ) : null}
+                {awayGroups.length ? (
+                  <ListGroup>
+                    {awayGroups.map((g) => (
+                      <GroupRow key={g.id} g={g} />
+                    ))}
+                  </ListGroup>
+                ) : null}
+              </View>
+            </Animated.View>
+          ) : null}
         </ArcSheet>
       </Screen>
       {isMentor ? (
@@ -166,6 +221,7 @@ export default function Communaute() {
 
 const useStyles = makeStyles(({ c, shadow }) => ({
   gutter: { paddingHorizontal: 20 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   fab: { position: 'absolute', end: 20 },
   fabBtn: { width: 54, height: 54, borderRadius: 27, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: c.electricSoft, ...shadow.md },
 }));

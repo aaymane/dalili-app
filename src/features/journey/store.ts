@@ -32,6 +32,8 @@ type JourneyState = {
   startedAt: string | null;
   /** Retient ce jour, une seule fois. */
   begin: () => void;
+  /** Refait le planning : les étapes glissées repartent d'aujourd'hui, dans l'ordre. */
+  replan: (late: number) => void;
   /** Statut forcé par l'utilisateur (prioritaire sur `autoDone`). */
   overrides: Record<string, boolean>;
   /** Quand chaque étape (officielle ou perso) a été cochée, en ISO : la date de son tampon dans le passeport. */
@@ -63,6 +65,10 @@ export const useJourneyStore = create<JourneyState>()(
     (set) => ({
       startedAt: null,
       begin: () => set((s) => (s.startedAt ? s : { startedAt: new Date().toISOString() })),
+      replan: (late) => {
+        set({ startedAt: new Date().toISOString() });
+        track('journey_replanned', { late });
+      },
       overrides: {},
       doneAt: {},
       custom: [],
@@ -122,14 +128,19 @@ export function useJourney() {
   const overrides = useJourneyStore((s) => s.overrides);
   const custom = useJourneyStore((s) => s.custom);
   const startedAt = useJourneyStore((s) => s.startedAt);
+  const doneAt = useJourneyStore((s) => s.doneAt);
   const steps = useSteps();
 
   return useMemo(() => {
     const arrival = effectiveArrival(profile);
     const applicable = steps.filter((s) => (s.appliesTo ? s.appliesTo(profile) : true));
-    const dates = planDates(applicable, arrival, startedAt ? new Date(startedAt) : new Date());
+    const isDone = (step: Step) => overrides[step.id] ?? (step.autoDone ? step.autoDone(profile) : false);
+    const start = startedAt ? new Date(startedAt) : new Date();
+    // Déjà faites avant le départ du plan (ou sans date connue) : elles ne retardent pas les autres.
+    const settled = new Set(applicable.filter((s) => isDone(s) && !(doneAt[s.id] && new Date(doneAt[s.id]) > start)).map((s) => s.id));
+    const dates = planDates(applicable, arrival, start, settled);
     const official = applicable.map((step) => {
-      const done = overrides[step.id] ?? (step.autoDone ? step.autoDone(profile) : false);
+      const done = isDone(step);
       return { kind: 'official' as const, step, date: dates.get(step.id) ?? addDays(arrival, step.offsetDays), done, current: false };
     });
     // L'étape du jour = la plus proche échéance non faite, pas la première de la liste du site.
@@ -179,5 +190,5 @@ export function useJourney() {
         return { done: items.filter((i) => i.done).length, total: items.length };
       },
     };
-  }, [profile, overrides, custom, startedAt, steps]);
+  }, [profile, overrides, custom, startedAt, doneAt, steps]);
 }

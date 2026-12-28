@@ -19,6 +19,7 @@ import { persistStorage } from './storage';
 export type AnalyticsEvents = {
   onboarding_completed: { role: 'student' | 'mentor' };
   step_toggled: { step: string; done: boolean };
+  journey_replanned: { late: number };
   guide_opened: { slug: string };
   ai_question_asked: Record<string, never>;
   mentor_request_sent: Record<string, never>;
