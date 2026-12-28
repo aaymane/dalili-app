@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Bike, Bus, Check, ExternalLink, Globe, MapPin, Play, TramFront, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -106,6 +106,8 @@ export default function SchoolScreen() {
   const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [hero - 140, hero - 80], [0, 1], Extrapolation.CLAMP) }));
   // Barre d'état claire sur la photo, sombre une fois l'en-tête clair affiché.
   const [overPhoto, setOverPhoto] = useState(true);
+  // Un écran posé par-dessus règle sa propre barre d'état.
+  const focused = useIsFocused();
   useAnimatedReaction(
     () => y.value < hero - 110,
     (now, before) => {
@@ -137,7 +139,7 @@ export default function SchoolScreen() {
   let i = 0;
   return (
     <View style={styles.root}>
-      <StatusBar style={overPhoto ? 'light' : 'dark'} animated />
+      {focused ? <StatusBar style={overPhoto ? 'light' : 'dark'} animated /> : null}
       <Animated.View style={[styles.hero, heroStyle]}>
         <SchoolCover school={school} height={hero} cinematic />
       </Animated.View>

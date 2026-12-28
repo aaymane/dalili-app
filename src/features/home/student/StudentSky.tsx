@@ -63,7 +63,7 @@ export function StudentSky({ country, from, to, progress }: { country?: string |
   return (
     <View style={[StyleSheet.absoluteFill, { height: height * 0.75, backgroundColor: aurora.abyss, overflow: 'hidden' }]} pointerEvents="none">
       <NightStatusBar />
-      <StarField variant="card" />
+      <StarField variant="card" still />
       <Globe width={width} height={height * 0.75} radius={radius} cy={limb + radius} view={view} routes={[route]} interactive={false} home={home} />
       {/* L'énoncé se lit toujours sur la nuit, jamais sur les nuages. */}
       <LinearGradient colors={['#040817E6', '#040817A6', '#04081700']} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: limb + 52 }} />

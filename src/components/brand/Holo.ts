@@ -1,5 +1,8 @@
 import { Skia } from '@shopify/react-native-skia';
+import { useIsFocused } from 'expo-router';
 import { SensorType, useAnimatedSensor, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+
+import { useFrameWhile } from '@/components/motion/useFrameWhile';
 
 /**
  * Reflet holographique (billet du Parcours, carte du Profil) : une bande de lumière irisée et de fines lignes qui
@@ -37,18 +40,21 @@ const clamp = (v: number) => {
  */
 export function useDeviceTilt() {
   const reduce = useReducedMotion();
+  const focused = useIsFocused();
   const tilt = useSharedValue({ x: 0, y: 0 });
   const rest = useSharedValue<{ pitch: number; roll: number } | null>(null);
   const rotation = useAnimatedSensor(SensorType.ROTATION, { interval: 'auto' });
-  useFrameCallback(() => {
-    if (reduce) return;
+  const frame = useFrameCallback(() => {
     const s = rotation.sensor.get();
     const r = rest.get() ?? { pitch: s.pitch, roll: s.roll };
     const next = { pitch: r.pitch + (s.pitch - r.pitch) * 0.01, roll: r.roll + (s.roll - r.roll) * 0.01 };
     rest.set(next);
     const target = { x: clamp((s.roll - next.roll) / FULL_TILT), y: clamp((s.pitch - next.pitch) / FULL_TILT) };
     const cur = tilt.get();
+    // Téléphone posé : le reflet est arrivé, on ne redessine plus.
+    if (Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) < 0.002) return;
     tilt.set({ x: cur.x + (target.x - cur.x) * 0.15, y: cur.y + (target.y - cur.y) * 0.15 });
-  });
+  }, false);
+  useFrameWhile(frame, !reduce && focused);
   return tilt;
 }

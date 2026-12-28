@@ -1,7 +1,7 @@
 import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   SensorType,
   useAnimatedSensor,
@@ -14,6 +14,7 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { useFrameWhile } from '@/components/motion/useFrameWhile';
 import { EASE_OUT } from '@/theme/motion';
 
 /**
@@ -149,29 +150,29 @@ type Props = {
   origin?: { x: number; y: number };
   /** Décalage de parallaxe en points (inclinaison du téléphone). */
   tilt?: SharedValue<{ x: number; y: number }>;
+  /** Ciel immobile : dessiné une fois, plus aucun calcul ensuite (accueil, cartes sous un autre sujet). */
+  still?: boolean;
 };
 
-type SkyOptions = Pick<Props, 'variant' | 'ignite' | 'origin' | 'tilt'>;
+type SkyOptions = Pick<Props, 'variant' | 'ignite' | 'origin' | 'tilt' | 'still'>;
+
+/** Le scintillement est lent : 30 images par seconde suffisent, pour moitié moins de calcul. */
+const FRAME = 1000 / 30 - 2;
 
 /**
  * Horloge et paramètres du ciel, pour dessiner `skyEffect` dans n'importe quel Canvas de la taille `size`
  * (le billet s'en sert à l'intérieur de sa découpe). Le temps ne tourne que si l'écran est visible et l'app active.
  */
-export function useSkyUniforms(size: SharedValue<{ width: number; height: number }>, { variant = 'sky', ignite = false, origin = { x: 0.5, y: 0.5 }, tilt }: SkyOptions) {
+export function useSkyUniforms(size: SharedValue<{ width: number; height: number }>, { variant = 'sky', ignite = false, origin = { x: 0.5, y: 0.5 }, tilt, still = false }: SkyOptions) {
   const reduce = useReducedMotion();
   const focused = useIsFocused();
   const t = useSharedValue(0);
   const lit = useSharedValue(ignite && !reduce ? 0 : 1);
 
   const frame = useFrameCallback((f) => {
-    t.set(f.timeSinceFirstFrame / 1000);
+    if (f.timeSinceFirstFrame / 1000 - t.get() >= FRAME / 1000 || f.timeSinceFirstFrame / 1000 < t.get()) t.set(f.timeSinceFirstFrame / 1000);
   }, false);
-  useEffect(() => {
-    const update = (s: string | null | undefined) => frame.setActive(!reduce && focused && s === 'active');
-    update(AppState.currentState);
-    const sub = AppState.addEventListener('change', update);
-    return () => sub.remove();
-  }, [frame, reduce, focused]);
+  useFrameWhile(frame, !still && !reduce && focused);
 
   useEffect(() => {
     if (ignite && !reduce) lit.set(withDelay(300, withTiming(1, { duration: 2200, easing: EASE_OUT })));
@@ -218,20 +219,23 @@ const TILT = 22; // décalage max du plan le plus proche, en points (× 1,3 dans
  */
 export function TiltingStarField(props: Omit<Props, 'tilt'>) {
   const reduce = useReducedMotion();
+  const focused = useIsFocused();
   const gravity = useAnimatedSensor(SensorType.GRAVITY, { interval: 'auto' });
   const rest = useSharedValue<{ x: number; y: number } | null>(null);
   const tilt = useSharedValue({ x: 0, y: 0 });
 
-  useFrameCallback(() => {
-    if (reduce) return;
+  const frame = useFrameCallback(() => {
     const g = gravity.sensor.get();
     const r = rest.get() ?? { x: g.x, y: g.y };
     const next = { x: r.x + (g.x - r.x) * 0.004, y: r.y + (g.y - r.y) * 0.004 };
     rest.set(next);
     const cur = tilt.get();
     const target = { x: ((g.x - next.x) / 9.81) * TILT * -1, y: ((g.y - next.y) / 9.81) * TILT };
+    // Téléphone posé : on ne redessine pas le ciel pour un écart invisible.
+    if (Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) < 0.05) return;
     tilt.set({ x: cur.x + (target.x - cur.x) * 0.12, y: cur.y + (target.y - cur.y) * 0.12 });
-  });
+  }, false);
+  useFrameWhile(frame, !reduce && focused);
 
   return <StarField {...props} tilt={tilt} />;
 }
