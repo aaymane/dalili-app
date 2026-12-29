@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { MessageSquareOff, RotateCcw } from 'lucide-react-native';
+import { MessageSquareOff, RotateCcw } from '@/components/icons';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';

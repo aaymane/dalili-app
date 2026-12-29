@@ -1,9 +1,8 @@
 import { router, type Href } from 'expo-router';
-import type { LucideIcon } from 'lucide-react-native';
+import { BudgetIcon, DocumentsIcon, GuidesIcon, LexiconIcon, SosIcon, type Icon } from '@/components/icons';
 import { ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { BudgetIcon, DocumentsIcon, GuidesIcon, LexiconIcon, SosIcon } from '@/components/icons';
 import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -14,7 +13,7 @@ import { radius, type Tone } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 // Libellés dans src/i18n/locales : home.tool<Id> et home.tool<Id>Sub.
-export const TOOLS: { id: 'Guides' | 'Lexicon' | 'Budget' | 'Documents' | 'Sos'; href: Href; icon: LucideIcon; tone: Tone }[] = [
+export const TOOLS: { id: 'Guides' | 'Lexicon' | 'Budget' | 'Documents' | 'Sos'; href: Href; icon: Icon; tone: Tone }[] = [
   { id: 'Guides', href: '/(app)/(tabs)/explorer?tab=guides', icon: GuidesIcon, tone: 'blue' },
   { id: 'Lexicon', href: '/(app)/lexique', icon: LexiconIcon, tone: 'violet' },
   { id: 'Budget', href: '/(app)/outils/budget', icon: BudgetIcon, tone: 'green' },

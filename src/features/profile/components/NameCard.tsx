@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react-native';
+import { UserRound } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';

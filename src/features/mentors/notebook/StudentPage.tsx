@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Flag, Lock, MessageCircle, Video } from 'lucide-react-native';
+import { Flag, Lock, MessageCircle, Video } from '@/components/icons';
 import { useState } from 'react';
 import { TextInput, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';

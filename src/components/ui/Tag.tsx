@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import { Check } from '@/components/icons';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';

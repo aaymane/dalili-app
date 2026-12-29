@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Moon, Save, Sun, Trash2, type LucideIcon } from 'lucide-react-native';
+import { Moon, Save, Sun, Trash2, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -24,7 +24,7 @@ import { useSaveMySlots } from '../hooks';
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 /** De 8 h à 21 h 30, toutes les 30 minutes (heure de Paris). */
 const TIMES = Array.from({ length: 28 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
-const PRESETS: { id: 'evenings' | 'weekend'; icon: LucideIcon; days: number[]; times: string[] }[] = [
+const PRESETS: { id: 'evenings' | 'weekend'; icon: Icon; days: number[]; times: string[] }[] = [
   { id: 'evenings', icon: Moon, days: [1, 2, 3, 4, 5], times: ['18:00', '18:30', '19:00', '19:30'] },
   { id: 'weekend', icon: Sun, days: [6, 0], times: ['10:00', '10:30', '11:00', '11:30'] },
 ];
@@ -66,16 +66,12 @@ export function SlotsEditor({ mentorId, initial }: { mentorId: string; initial: 
   return (
     <Screen
       sky="mentor"
+      title={t('slots.title')}
+      text={t('slots.intro')}
       padded={false}
       header={<AppHeader back hideActions />}
       footer={<Button label={t('slots.save', { count: slots.length })} accent={gradients.mentor} icon={<Save size={17} color="#fff" />} loading={save.isPending} disabled={!changed} onPress={submit} />}>
       <View style={{ paddingHorizontal: 20, gap: 18 }}>
-        <Animated.View entering={enter(0)} style={{ gap: 6 }}>
-          <Text variant="hero">{t('slots.title')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {t('slots.intro')}
-          </Text>
-        </Animated.View>
 
         <Animated.View entering={enter(1)} style={styles.presets}>
           {PRESETS.map((p) => (

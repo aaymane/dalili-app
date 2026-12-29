@@ -138,11 +138,13 @@ Règles :
 
 ## 4 bis. Icônes
 
-`IconTile` avec `icon` + `tone` (`tones` dans `src/theme/tokens.ts`) : une **tuile douce** (dégradé très léger, liseré clair), l'icône lucide en **deux tons**, trait foncé et remplissage translucide du même ton (les formes qui se superposent foncent, les détails restent lisibles).
+`IconTile` avec `icon` + `tone` (`tones` dans `src/theme/tokens.ts`) : une **tuile douce** (dégradé très léger, liseré clair), l'icône DALILI en **deux tons**, trait foncé et remplissage translucide du même ton (les formes qui se superposent foncent, les détails restent lisibles).
 
 - **Le ton dit la famille**, toujours la même : `blue` démarches et guides, `violet` lexique et écoute, `green` entraide, mentors et santé, `amber` papiers et budget, `orange` hôte et enregistrements, `red` urgences et échéances proches, `slate` réglages.
 - **Plus de dégradés saturés avec une icône blanche** (effet « appli générique »). `colors` reste réservé aux cartes nuit et à Dalili IA (`gradients.ai`).
 - Taille : icône = 56 % de la tuile ; tuile 38–46 dans une liste, 56 pour un choix d'onboarding.
+
+Les icônes sont dessinées par nous (`src/components/icons/shapes.ts`, grille de 24, angles coupés à 45° comme le monogramme) : un corps et un détail par icône. On importe toujours depuis `@/components/icons`, plus jamais depuis `lucide-react-native`. Une nouvelle icône = une ligne dans `shapes.ts` et un export dans `index.tsx`.
 
 ## 5. Règles « 3D »
 
@@ -153,7 +155,7 @@ DALILI n'embarque pas de moteur 3D. La « 3D » est faite de **perspective et de
 3. **Inclinaison maximale `depth.tilt` (6°)** au repos ou au toucher, 12° le temps d'une entrée (qui revient à 0 en `springSoft`).
 4. **Parallaxe ≤ 12 px** entre deux couches (par exemple halo et carte au défilement). Au-delà, ça donne le mal de mer.
 5. **Pile = profondeur** : les objets « plus tard » s'empilent derrière l'objet « maintenant » (échelle −5 % et décalage de 10 px par niveau, 3 niveaux visibles au maximum).
-6. **Pas d'illustrations 3D génériques** (personnages en pâte à modeler, emojis 3D). Icônes `lucide` bicolores (§4 bis), logo vectoriel, photos réelles des mentors.
+6. **Pas d'illustrations 3D génériques** (personnages en pâte à modeler, emojis 3D). Icônes DALILI bicolores (§4 bis), logo vectoriel, photos réelles des mentors.
 7. Désactivé avec la réduction des animations : on garde l'état final, à plat.
 
 ## 6. Ton des textes

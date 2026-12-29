@@ -21,6 +21,7 @@ import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { aurora, motion } from '@/theme/tokens';
 
 import { barCompact } from './chrome';
+import { LivingIcon } from './LivingIcon';
 
 const ICONS = { index: 'Home', explorer: 'Explore', communaute: 'Community', profil: 'Profile', agenda: 'Agenda', conversations: 'Messages' } as const satisfies Record<string, AuroraIconName>;
 
@@ -36,7 +37,7 @@ const PAD = 6;
 const MARGIN = 14;
 
 /** Une rangée d'onglets. Dessinée deux fois : au repos, et « vue à travers la lentille » (couleur, pleine, agrandie). */
-function Row({ tabs, lens, color, width, unread }: { unread: boolean; tabs: readonly TabName[]; lens?: boolean; color: string; width: number }) {
+function Row({ tabs, lens, color, width, unread, current }: { current?: string; unread: boolean; tabs: readonly TabName[]; lens?: boolean; color: string; width: number }) {
   const { c, scheme } = useTheme();
   const t = useT();
   return (
@@ -49,7 +50,7 @@ function Row({ tabs, lens, color, width, unread }: { unread: boolean; tabs: read
                 <DaliliOrb size={46} still surface={scheme} />
               </View>
             ) : (
-              <AuroraIcon name={ICONS[name]} size={24} color={color} active={lens} cut={c.card} />
+              lens ? <LivingIcon name={ICONS[name]} on={name === current} color={color} cut={c.card} /> : <AuroraIcon name={ICONS[name]} size={24} color={color} />
             )}
             {unread && name === 'conversations' ? <View style={[styles.unread, { backgroundColor: c.danger, borderColor: c.card }]} /> : null}
           </View>
@@ -178,7 +179,7 @@ function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               <Animated.View pointerEvents="none" style={[lensStyle, styles.clip, { backgroundColor: 'transparent' }, clip]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 <View style={[StyleSheet.absoluteFill, themed.lensFill]} />
                 <Animated.View style={[{ width: inner, position: 'absolute', left: 0, top: 0 }, counter]}>
-                  <Row tabs={tabs} unread={unread > 0} lens color={scheme === 'dark' && role !== 'mentor' ? aurora.glacier : accent} width={inner} />
+                  <Row tabs={tabs} current={state.routes[state.index]?.name} unread={unread > 0} lens color={scheme === 'dark' && role !== 'mentor' ? aurora.glacier : accent} width={inner} />
                 </Animated.View>
               </Animated.View>
             ) : null}

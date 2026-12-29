@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { CalendarHeart, CalendarX2, Hourglass, ListRestart, MessageCircle, PartyPopper, ShieldAlert, Sunrise, Video, type LucideIcon } from 'lucide-react-native';
+import { CalendarHeart, CalendarX2, Hourglass, ListRestart, MessageCircle, PartyPopper, ShieldAlert, Sunrise, Video, type Icon } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -25,7 +25,7 @@ import { leave, reflow, rise } from '@/theme/motion';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import type { Tone } from '@/theme/tokens';
 
-const LOOK: Record<FeedKind, { icon: LucideIcon; tone: Tone }> = {
+const LOOK: Record<FeedKind, { icon: Icon; tone: Tone }> = {
   step: { icon: Sunrise, tone: 'blue' },
   catchUp: { icon: ListRestart, tone: 'amber' },
   paper: { icon: ShieldAlert, tone: 'amber' },

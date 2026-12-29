@@ -1,5 +1,5 @@
 import { useSegments } from 'expo-router';
-import { BarChart3 } from 'lucide-react-native';
+import { BarChart3 } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 

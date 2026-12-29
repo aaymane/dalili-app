@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
-import { Lock } from 'lucide-react-native';
+import { Lock, MessagesIcon } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { MessagesIcon } from '@/components/icons';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
@@ -35,14 +34,8 @@ export function MessagesScreen({ tab }: { tab?: boolean }) {
   const list = (q.data ?? []).filter((c) => c.asRole === role);
 
   return (
-    <Screen sky={theme.role} tabBar={tab} padded={false} header={tab ? <AppHeader /> : <AppHeader back hideActions />}>
+    <Screen sky={theme.role} title={t('messages.title')} text={role === 'mentor' ? t('messages.subMentor') : t('messages.subStudent')} tabBar={tab} padded={false} header={tab ? <AppHeader /> : <AppHeader back hideActions />}>
       <View style={{ paddingHorizontal: 20, gap: 14 }}>
-        <Animated.View entering={rise()} style={{ gap: 4 }}>
-          <Text variant="hero">{t('messages.title')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {role === 'mentor' ? t('messages.subMentor') : t('messages.subStudent')}
-          </Text>
-        </Animated.View>
         {q.isError ? (
           <Animated.View entering={rise()} style={[styles.card, styles.state]}>
             <Text variant="small" color={c.subtle} style={{ flex: 1 }}>

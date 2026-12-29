@@ -1,4 +1,4 @@
-import { Plane } from 'lucide-react-native';
+import { Plane } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

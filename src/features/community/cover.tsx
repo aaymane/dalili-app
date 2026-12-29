@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { Camera, ImagePlus, X } from 'lucide-react-native';
+import { Camera, ImagePlus, X } from '@/components/icons';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 

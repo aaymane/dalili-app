@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Hourglass, MessageCircle, Video } from 'lucide-react-native';
+import { Hourglass, MessageCircle, Video } from '@/components/icons';
 import { Alert, View } from 'react-native';
 
 import { toast } from '@/components/feedback/Toast';

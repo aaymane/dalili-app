@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, Flag, MapPin, ShieldCheck, Star } from 'lucide-react-native';
+import { Check, Flag, MapPin, ShieldCheck, Star } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';

@@ -17,7 +17,7 @@ import { along } from './voyage';
 export function useEarthWindow() {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  return Math.round(Math.min(280, Math.max(118, height - insets.top - insets.bottom - 592)));
+  return Math.round(Math.min(280, Math.max(62, height - insets.top - insets.bottom - 592)));
 }
 
 const RAD = Math.PI / 180;

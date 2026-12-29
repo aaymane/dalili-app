@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarPlus } from 'lucide-react-native';
+import { CalendarPlus } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';

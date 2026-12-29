@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Heart, MessageCircle, MoreHorizontal, Share2 } from 'lucide-react-native';
+import { Heart, MessageCircle, MoreHorizontal, Share2 } from '@/components/icons';
 import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';

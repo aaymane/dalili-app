@@ -1,48 +1,32 @@
-import { Check, Info, TriangleAlert } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Trans } from 'react-i18next';
-import Animated, { FadeIn, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
-import { AppHeader } from '@/components/layout/AppHeader';
-import { Screen } from '@/components/layout/Screen';
+import { Bus, Home, Smartphone, UtensilsCrossed } from '@/components/icons';
+import { NightScreen } from '@/components/layout/NightScreen';
+import { ArrowUpRight } from '@/components/ui/DirIcons';
+import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { RollingNumber } from '@/components/ui/RollingNumber';
 import { Segmented } from '@/components/ui/Segmented';
 import { Chip } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { computeBudget, type BudgetHousing, type BudgetSituation } from '@/data/content';
 import { useContent } from '@/data/hooks';
+import { shareOf } from '@/features/budget/city-scale';
+import { BudgetCity, type Expense } from '@/features/budget/components/BudgetCity';
 import { openLink } from '@/features/guides/components/RichText';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
+import { leave, rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { motion, radius } from '@/theme/tokens';
-
-function Bar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
-  const { c } = useTheme();
-  const styles = useStyles();
-  const s = useAnimatedStyle(() => ({ width: withSpring(`${Math.max(4, (Math.abs(value) / max) * 100)}%`, motion.springSoft) }));
-  return (
-    <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text variant="smallStrong">{label}</Text>
-        <Text variant="smallStrong" color={value < 0 ? c.success : c.navy}>
-          {value < 0 ? '−' : ''}
-          {Math.abs(value)} €
-        </Text>
-      </View>
-      <View style={styles.track}>
-        <Animated.View style={[styles.fill, { backgroundColor: color }, s]} />
-      </View>
-    </View>
-  );
-}
 
 const SITUATIONS: BudgetSituation[] = ['aucune', 'autre_bourse', 'bcs', 'alternance', 'salarie'];
 const HOUSINGS: BudgetHousing[] = ['crous', 'coloc', 'studio', 'habitant'];
 
 /**
- * Simulateur de budget mensuel : même formule et mêmes données que dalili.study/simulateur.
+ * Ton mois dans ta ville : même formule et mêmes données que dalili.study/simulateur, vues comme une ville la nuit.
  * L'APL n'est comptée que si ta situation y ouvre droit (réforme du 1er juillet 2026).
  */
 export default function Budget() {
@@ -53,105 +37,133 @@ export default function Budget() {
   const { data: tools } = useContent('tools');
   const { data: figures } = useContent('figures');
   const cfg = tools.budget;
-  const [city, setCity] = useState(() => cfg.cities.find((c) => c.name === profile.destinationCity)?.slug ?? cfg.cities[0].slug);
+  const [city, setCity] = useState(() => cfg.cities.find((x) => x.name === profile.destinationCity)?.slug ?? cfg.cities[0].slug);
   const [housing, setHousing] = useState<BudgetHousing>('crous');
   const [situation, setSituation] = useState<BudgetSituation>('aucune');
+  const [picked, setPicked] = useState<string | null>(null);
   const level = profile.studyLevel === 'master' ? 'master' : profile.studyLevel === 'doctorat' ? 'doctorat' : 'licence';
 
   const b = useMemo(() => computeBudget({ city, housing, level, monthlyTuition: false, situation }, cfg), [city, housing, level, situation, cfg]);
+  // Ta ville en premier : elle est visible sans faire défiler.
+  const cities = useMemo(() => [...cfg.cities].sort((x, y) => Number(y.name === profile.destinationCity) - Number(x.name === profile.destinationCity)), [cfg.cities, profile.destinationCity]);
   const resources = figures.verified.compteBloqueMensuel;
   if (!b) return null;
-  const cityName = cfg.cities.find((c) => c.slug === city)?.name ?? '';
-  const max = Math.max(b.housing, b.food, 100);
+  const cityName = cfg.cities.find((x) => x.slug === city)?.name ?? '';
   const savings = b.gross - b.net;
+  const expenses: Expense[] = [
+    { key: 'rent', label: t('tools.budget.rent'), value: b.housing, icon: Home },
+    { key: 'food', label: t('tools.budget.food'), value: b.food, icon: UtensilsCrossed },
+    { key: 'transport', label: t('tools.budget.transport'), value: b.transport, icon: Bus },
+    { key: 'fixed', label: t('tools.budget.fixed'), value: b.fixed, icon: Smartphone },
+  ];
+  const focus = expenses.find((e) => e.key === picked);
 
-  return (
-    <Screen sky="student" padded={false} header={<AppHeader back />}>
-      <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        <Text variant="hero">{t('tools.budget.title')}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
-          {cfg.cities.map((x) => (
-            <PressableScale key={x.slug} haptic="select" onPress={() => setCity(x.slug)}>
-              <Chip label={x.name} active={city === x.slug} color={c.success} />
-            </PressableScale>
-          ))}
-        </ScrollView>
-        <Segmented
-          kind="track"
-          value={housing}
-          onChange={setHousing}
-          options={HOUSINGS.map((value) => ({ value, label: t(`tools.budget.housing.${value}`) }))}
-        />
-        <View style={{ gap: 8 }}>
-          <Text variant="smallStrong">{t('tools.budget.situationTitle')}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {SITUATIONS.map((s) => (
-              <PressableScale key={s} haptic="select" onPress={() => setSituation(s)}>
-                <Chip label={t(`tools.budget.situation.${s}`)} active={situation === s} color={c.success} />
-              </PressableScale>
-            ))}
-          </View>
-        </View>
-
-        <Animated.View key={`${city}-${housing}-${situation}`} entering={FadeIn.duration(250)} style={styles.total}>
-          <Text variant="overline" color="rgba(255,255,255,0.65)">
-            {t('tools.budget.monthlyIn', { city: cityName })}
+  const hero = (
+    <View style={{ marginHorizontal: -20 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+        {cities.map((x) => (
+          <PressableScale key={x.slug} haptic="select" onPress={() => setCity(x.slug)} accessibilityState={{ selected: city === x.slug }} accessibilityLabel={x.name}>
+            <Chip label={x.name} active={city === x.slug} />
+          </PressableScale>
+        ))}
+      </ScrollView>
+      <View style={styles.total} accessible accessibilityLabel={`${t('tools.budget.perMonth')} : ≈ ${b.net} €`}>
+        <View style={styles.amount}>
+          <Text variant="hero" color="rgba(168,199,255,0.9)" allowFontScaling={false} style={{ marginBottom: 9 }}>
+            ≈{' '}
           </Text>
-          <Text variant="hero" color="#fff" style={{ fontSize: 44, lineHeight: 50 }}>
-            ≈ {b.net} €
+          <RollingNumber value={b.net} size={68} />
+          <Text variant="hero" color="#fff" allowFontScaling={false} style={{ marginBottom: 9 }}>
+            {' '}
+            €
           </Text>
-          <Text variant="small" color="rgba(255,255,255,0.8)">
-            {t('tools.budget.beforeSavings', { gross: b.gross, savings })}
-          </Text>
-        </Animated.View>
-
-        <View style={styles.card}>
-          <Bar label={t('tools.budget.rent')} value={b.housing} max={max} color="#5C86FF" />
-          <Bar label={t('tools.budget.food')} value={b.food} max={max} color="#F97316" />
-          <Bar label={t('tools.budget.transport')} value={b.transport} max={max} color="#0EA5B7" />
-          <Bar label={t('tools.budget.fixed')} value={b.fixed} max={max} color="#0EA5E9" />
-          <Bar label={t('tools.budget.savings')} value={-(savings - b.aplMid)} max={max} color="#16A34A" />
-          {b.aplEligible ? <Bar label={t('tools.budget.apl')} value={-b.aplMid} max={max} color="#16A34A" /> : null}
-        </View>
-
-        <View style={[styles.note, { backgroundColor: b.aplEligible ? c.successSoft : c.warningSoft }]}>
-          {b.aplEligible ? <Check size={18} color={c.success} /> : <TriangleAlert size={18} color={c.warningInk} />}
-          <Text variant="small" style={{ flex: 1 }} color={b.aplEligible ? c.navy : c.warningInk}>
-            {b.aplEligible ? t('tools.budget.aplYes', { min: b.aplMin, max: b.aplMax }) : t('tools.budget.aplNo')}
+          <Text variant="small" color="rgba(226,240,255,0.80)" style={{ marginStart: 8, marginBottom: 12 }}>
+            {t('tools.budget.perMonth')}
           </Text>
         </View>
-
-        {resources ? (
-          <View style={[styles.note, { backgroundColor: c.electricSoft }]}>
-            <Info size={18} color={c.electric} />
-            <Text variant="small" style={{ flex: 1 }}>
-              <Trans
-                i18nKey="tools.budget.visa"
-                values={{ amount: resources.display, gross: b.gross, city: cityName }}
-                components={{ strong: <Text variant="smallStrong" /> }}
-              />{' '}
-              <Text variant="caption" color={c.electric} onPress={() => openLink(resources.current.source)} accessibilityRole="link">
-                {t('tools.budget.source', { label: resources.current.sourceLabel })}
-              </Text>
+        {/* Une seule ligne d'explication : le mois entier, ou l'immeuble touché. */}
+        <View style={{ height: 40 }}>
+          <Animated.View key={focus?.key ?? 'all'} entering={rise()} exiting={leave} style={StyleSheet.absoluteFill}>
+            <Text variant="small" color="rgba(226,240,255,0.80)" numberOfLines={2}>
+              {focus ? t('tools.budget.share', { label: focus.label, pct: shareOf(focus.value, b.gross) }) : t('tools.budget.beforeSavings', { gross: b.gross, savings })}
             </Text>
-          </View>
-        ) : null}
-
-        <View style={styles.note}>
-          <Info size={16} color={c.muted} />
-          <Text variant="caption" color={c.muted} style={{ flex: 1 }}>
-            {t('tools.budget.sameAsSite', { tuition: b.tuitionAnnual, cvec: b.cvec })}
-          </Text>
+          </Animated.View>
         </View>
       </View>
-    </Screen>
+      <View style={{ marginTop: -44 }}>
+        <BudgetCity city={cityName} expenses={expenses} picked={picked} onPick={(key) => setPicked((p) => (p === key ? null : key))} />
+      </View>
+      <View style={{ paddingHorizontal: 20, marginTop: -8 }}>
+        <Segmented kind="track" value={housing} onChange={setHousing} options={HOUSINGS.map((value) => ({ value, label: t(`tools.budget.housing.${value}`) }))} />
+      </View>
+    </View>
+  );
+
+  return (
+    <NightScreen title={t('tools.budget.heroTitle', { city: cityName })} hero={hero} part={1.15} gap={26}>
+      <View style={{ gap: 12 }}>
+        <Text variant="h2">{t('tools.budget.situationTitle')}</Text>
+        <View style={styles.wrap}>
+          {SITUATIONS.map((s) => (
+            <PressableScale key={s} haptic="select" onPress={() => setSituation(s)} accessibilityState={{ selected: situation === s }}>
+              <Chip label={t(`tools.budget.situation.${s}`)} active={situation === s} />
+            </PressableScale>
+          ))}
+        </View>
+        <Text variant="small" color={c.subtle}>
+          {b.aplEligible ? t('tools.budget.aplYes', { min: b.aplMin, max: b.aplMax }) : t('tools.budget.aplNo')}
+        </Text>
+      </View>
+
+      <View style={{ gap: 12 }}>
+        <Text variant="h2">{t('tools.budget.savingsTitle')}</Text>
+        <ListGroup>
+          <Saving label={t('tools.budget.savings')} value={savings - b.aplMid} />
+          {b.aplEligible ? <Saving label={t('tools.budget.apl')} value={b.aplMid} /> : null}
+        </ListGroup>
+      </View>
+
+      {resources ? (
+        <View style={{ gap: 8 }}>
+          <Text variant="h2">{t('tools.budget.visaTitle')}</Text>
+          <Text variant="body" color={c.subtle}>
+            <Trans i18nKey="tools.budget.visa" values={{ amount: resources.display, gross: b.gross, city: cityName }} components={{ strong: <Text variant="bodyStrong" /> }} />
+          </Text>
+          <PressableScale onPress={() => openLink(resources.current.source)} accessibilityRole="link" accessibilityLabel={t('tools.budget.source', { label: resources.current.sourceLabel })} style={styles.link}>
+            <Text variant="smallStrong" color={c.electric}>
+              {t('tools.budget.sourceLink')}
+            </Text>
+            <ArrowUpRight size={15} color={c.electric} />
+          </PressableScale>
+        </View>
+      ) : null}
+
+      <Text variant="small" color={c.muted}>
+        {t('tools.budget.sameAsSite', { tuition: b.tuitionAnnual, cvec: b.cvec })}
+      </Text>
+    </NightScreen>
   );
 }
 
-const useStyles = makeStyles(({ c, shadow }) => ({
-  total: { gap: 6, padding: 20, borderRadius: radius.xxl, backgroundColor: '#0F3B2E', ...shadow.md },
-  card: { gap: 14, padding: 18, borderRadius: radius.xl, backgroundColor: c.surface, ...shadow.sm },
-  track: { height: 8, borderRadius: 4, backgroundColor: c.fill, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4 },
-  note: { flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: radius.lg },
+function Saving({ label, value }: { label: string; value: number }) {
+  const { c } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.saving}>
+      <Text variant="bodyStrong" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      <Text variant="h3" color={c.success}>
+        −{value} €
+      </Text>
+    </View>
+  );
+}
+
+const useStyles = makeStyles(() => ({
+  total: { paddingHorizontal: 20, paddingTop: 14 },
+  amount: { flexDirection: 'row', alignItems: 'flex-end', alignSelf: 'flex-start', direction: 'ltr' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  saving: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 60 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
 }));

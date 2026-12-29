@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { Globe, Lock } from 'lucide-react-native';
+import { Globe, Lock } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 

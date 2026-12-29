@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { Plus } from '@/components/icons';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';

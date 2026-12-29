@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react-native';
+import type { Icon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -15,7 +15,7 @@ import { Text } from './Text';
  * Une ligne de liste (réglages, raccourcis) : une icône sobre dans un rond neutre, le libellé, une précision,
  * et une flèche, un interrupteur ou rien. `danger` : action qui sort ou supprime (rouge).
  */
-export function ListRow({ icon: Icon, label, sub, onPress, right, danger }: { icon: LucideIcon; label: string; sub?: string; onPress?: () => void; right?: ReactNode; danger?: boolean }) {
+export function ListRow({ icon: Icon, label, sub, onPress, right, danger }: { icon: Icon; label: string; sub?: string; onPress?: () => void; right?: ReactNode; danger?: boolean }) {
   const { c } = useTheme();
   const styles = useStyles();
   return (
@@ -37,7 +37,7 @@ export function ListRow({ icon: Icon, label, sub, onPress, right, danger }: { ic
 }
 
 /** L'icône d'une ligne, seule (pour une ligne au contenu particulier, comme « Apparence »). */
-export function ListIcon({ icon: Icon, danger }: { icon: LucideIcon; danger?: boolean }) {
+export function ListIcon({ icon: Icon, danger }: { icon: Icon; danger?: boolean }) {
   const { c } = useTheme();
   const styles = useStyles();
   return (

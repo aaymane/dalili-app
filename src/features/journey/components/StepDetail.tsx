@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BookOpen, CalendarClock, Check, CircleDot, Clock, Heart, ShieldAlert, Sparkles, UsersRound } from 'lucide-react-native';
+import { BookOpen, CalendarClock, Check, CircleDot, Clock, Heart, ShieldAlert, Sparkles, UsersRound } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';

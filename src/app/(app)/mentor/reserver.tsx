@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { CalendarCheck2, Clock } from 'lucide-react-native';
+import { CalendarCheck2, Clock } from '@/components/icons';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

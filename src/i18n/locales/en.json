@@ -30,7 +30,7 @@
     "see": "See",
     "all": "All",
     "details": "Details",
-    "minutes": "≈ {{n}} min",
+    "minutes": "≈ {{n}} min",
     "showPassword": "Show password",
     "hidePassword": "Hide password"
   },
@@ -304,7 +304,7 @@
     "unknown": "I don’t know yet",
     "unknownText": "Dalili suggests the best city for your profile",
     "search": "Search for a city…",
-    "budget": "≈ {{min}}–{{max}} €/month"
+    "budget": "≈ {{min}}–{{max}} €/month"
   },
   "consent": {
     "title": "Will you help us improve DALILI?",
@@ -1397,7 +1397,7 @@
         "studio": "Studio",
         "habitant": "Homestay"
       },
-      "situationTitle": "Your situation (it decides whether you get APL)",
+      "situationTitle": "Your situation",
       "situation": {
         "aucune": "No grant, no job",
         "autre_bourse": "Grant from my country, Eiffel…",
@@ -1405,19 +1405,24 @@
         "alternance": "Work-study",
         "salarie": "Employee"
       },
-      "monthlyIn": "Your monthly budget in {{city}}",
-      "beforeSavings": "≈ {{gross}} € before student savings ({{savings}} € less per month).",
+      "beforeSavings": "≈ {{gross}} € before student savings ({{savings}} € less per month).",
       "rent": "Rent",
       "food": "Groceries & meals",
       "transport": "Transport",
       "fixed": "Phone, health, leisure",
       "savings": "University canteen, reduced transport, CSS",
       "apl": "APL (estimate)",
-      "aplYes": "Your situation may give you APL: about {{min}} to {{max}} € per month. The exact amount is calculated on caf.fr.",
+      "aplYes": "Your situation may give you APL: about {{min}} to {{max}} € per month. The exact amount is calculated on caf.fr.",
       "aplNo": "Since 1 July 2026, your situation no longer gives you APL. So this budget doesn’t include any.",
-      "visa": "For the visa, you must prove <strong>{{amount}}</strong>: that is the minimum required, not your budget. In {{city}}, plan <strong>≈ {{gross}} €</strong> a month at first, before aid and discounts.",
+      "visa": "For the visa, you must prove <strong>{{amount}}</strong>: that is the minimum required, not your budget. In {{city}}, plan <strong>≈ {{gross}} €</strong> a month at first, before aid and discounts.",
       "source": "Source: {{label}}",
-      "sameAsSite": "Same calculation as the dalili.study simulator. Tuition fees on top: ≈ {{tuition}} € per year + CVEC ≈ {{cvec}} €."
+      "sameAsSite": "Same calculation as the dalili.study simulator. Tuition fees on top: ≈ {{tuition}} € per year + CVEC ≈ {{cvec}} €.",
+      "heroTitle": "Your month in {{city}}",
+      "perMonth": "per month",
+      "share": "{{label}}: ≈ {{pct}}% of your spending.",
+      "savingsTitle": "What lightens your month",
+      "visaTitle": "And for the visa?",
+      "sourceLink": "See the official source"
     },
     "documents": {
       "title": "My documents",

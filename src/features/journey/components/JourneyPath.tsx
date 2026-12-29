@@ -1,6 +1,6 @@
 import { BlurMask, Canvas, DashPathEffect, LinearGradient, Path, Skia, vec } from '@shopify/react-native-skia';
 import { router } from 'expo-router';
-import { Check, MapPin } from 'lucide-react-native';
+import { Check, MapPin } from '@/components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {

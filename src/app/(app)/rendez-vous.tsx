@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarCheck2 } from 'lucide-react-native';
+import { CalendarCheck2 } from '@/components/icons';
 import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -58,6 +58,8 @@ export default function RendezVous() {
   return (
     <Screen
       sky="student"
+      title={t('appointments.title')}
+      text={t('appointments.intro')}
       padded={false}
       header={<AppHeader back />}
       scrollProps={{
@@ -66,12 +68,6 @@ export default function RendezVous() {
         ),
       }}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        <Animated.View entering={enter(0)} style={{ gap: 8 }}>
-          <Text variant="hero">{t('appointments.title')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {t('appointments.intro')}
-          </Text>
-        </Animated.View>
 
         {bookings.isError && !bookings.data.length ? (
           <Animated.View entering={rise()} style={[styles.card, styles.state]}>

@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Trash2 } from 'lucide-react-native';
+import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Trash2 } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -65,13 +65,8 @@ export default function Confidentialite() {
   const setConsent = useAnalyticsConsent((s) => s.setConsent);
 
   return (
-    <Screen sky="student" padded={false} header={<AppHeader back />}>
+    <Screen sky="student" title={t('privacy.title')} text={isDemoMode ? t('privacy.introDemo') : t('privacy.intro')} padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        <Text variant="hero">{t('privacy.title')}</Text>
-        <Text variant="body" color={c.subtle}>
-          {isDemoMode ? t('privacy.introDemo') : t('privacy.intro')}
-        </Text>
-
         {!isDemoMode && (
           <Animated.View entering={rise()} style={styles.card}>
             <Text variant="overline" color={c.muted}>

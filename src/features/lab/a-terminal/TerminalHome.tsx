@@ -1,7 +1,7 @@
 import { Canvas, Circle, RadialGradient, vec } from '@shopify/react-native-skia';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AlertTriangle, Check, Home, MessagesSquare, Route, Sparkles, Users } from 'lucide-react-native';
+import { AlertTriangle, Check, Home, MessagesSquare, Route, Sparkles, Users } from '@/components/icons';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';

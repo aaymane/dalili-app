@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, LogOut, Lock, MoreHorizontal, Plus } from 'lucide-react-native';
+import { Check, Lock, LogOut, MoreHorizontal, Plus } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

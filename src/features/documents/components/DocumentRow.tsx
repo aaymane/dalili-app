@@ -1,4 +1,4 @@
-import { Check, FileText, Image as ImageIcon } from 'lucide-react-native';
+import { Check, FileText, Image as ImageIcon } from '@/components/icons';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 

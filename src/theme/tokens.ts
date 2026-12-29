@@ -358,6 +358,8 @@ export type Tactile = keyof typeof tactile;
 export const studentNight = ['#060B22', '#0A1A4A', '#123C9C', '#2E78D6'] as const;
 /** La nuit de l'espace mentor : du bleu profond au turquoise. */
 export const mentorNight = ['#060B22', '#0A1F47', '#0E4A5C', '#127568'] as const;
+/** La nuit des urgences : la seule nuit rouge, réservée à l'écran SOS. */
+export const sosNight = ['#14040C', '#3D0A1E', '#8A1733', '#C93350'] as const;
 
 export const aurora = { glacier: '#A8C7FF', ice: '#DDF1FF', dawn: '#FFB48A', dawnSoft: '#FFDCC4', electric: '#245BFF', abyss: '#040817' } as const;
 

@@ -11,12 +11,14 @@ type Props = Omit<PressableProps, 'style'> & {
   /** Échelle au toucher (0.96 par défaut). */
   scaleTo?: number;
   haptic?: 'tap' | 'press' | 'select' | false;
+  /** Pâlit quand il est désactivé (oui par défaut ; non si le composant montre lui-même cet état). */
+  dim?: boolean;
 };
 
 /** Pressable avec ressort + retour haptique : la base de tous les éléments cliquables. */
-export function PressableScale({ style, scaleTo = 0.96, haptic = 'tap', onPressIn, onPressOut, onPress, disabled, ...rest }: Props) {
+export function PressableScale({ style, scaleTo = 0.96, haptic = 'tap', dim = true, onPressIn, onPressOut, onPress, disabled, ...rest }: Props) {
   const scale = useSharedValue(1);
-  const aStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const aStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <APressable
       accessibilityRole="button"
@@ -26,14 +28,14 @@ export function PressableScale({ style, scaleTo = 0.96, haptic = 'tap', onPressI
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(withSpring(1, motion.springBouncy));
+        scale.set(withSpring(1, motion.springLiquid));
         onPressOut?.(e);
       }}
       onPress={(e) => {
         if (haptic) haptics[haptic]();
         onPress?.(e);
       }}
-      style={[style, aStyle, disabled && { opacity: 0.5 }]}
+      style={[style, aStyle, disabled && dim && { opacity: 0.5 }]}
       {...rest}
     />
   );

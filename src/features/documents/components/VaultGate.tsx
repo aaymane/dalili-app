@@ -1,4 +1,4 @@
-import { LockKeyhole } from 'lucide-react-native';
+import { LockKeyhole } from '@/components/icons';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';

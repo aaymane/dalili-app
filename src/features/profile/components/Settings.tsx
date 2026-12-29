@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { Ban, Bell, Languages, LogOut, RefreshCw, ShieldCheck, Siren, SunMoon } from 'lucide-react-native';
+import { Ban, Bell, Languages, LogOut, RefreshCw, ShieldCheck, Siren, SunMoon } from '@/components/icons';
 import { useState } from 'react';
 import { Alert, Platform, Switch, View } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDown, Bookmark, Clock, Languages, ThumbsDown, ThumbsUp, WifiOff } from 'lucide-react-native';
+import { ArrowDown, Bookmark, Clock, Languages, ThumbsDown, ThumbsUp, WifiOff } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -19,10 +19,13 @@ import { useGuide } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import { categoryLabel, categoryOf } from '@/features/guides/categories';
 import { FaqList, GuideBlockView, KeyFactsCard, SourcesCard } from '@/features/guides/components/GuideParts';
+import { GuideHeroImage } from '@/features/guides/components/GuideCover';
+import { coverOf } from '@/features/guides/covers';
 import { isStarted } from '@/features/guides/reading';
 import { useSteps } from '@/features/journey/steps';
 import { useCurrentLanguage, useT } from '@/i18n';
 import { formatFullDate } from '@/lib/date';
+import { typo } from '@/lib/typo';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { aurora, radius } from '@/theme/tokens';
 import { leave, rise } from '@/theme/motion';
@@ -103,7 +106,12 @@ export default function GuideReader() {
 
   return (
     <Screen
-      backdrop={<NightSky part={0.62} />}
+      backdrop={
+        <>
+          <NightSky part={0.62} />
+          <GuideHeroImage slug={g.slug} />
+        </>
+      }
       padded={false}
       scrollProps={{
         onScroll,
@@ -147,12 +155,12 @@ export default function GuideReader() {
           </View>
         </View>
       }>
-      <Animated.View entering={rise()} style={styles.title}>
+      <Animated.View entering={rise()} style={[styles.title, coverOf(g.slug) !== undefined && { paddingTop: 176 }]}>
         <Text variant="smallStrong" color={aurora.glacier}>
           {categoryLabel(cat)}
         </Text>
         <Text variant="h1" color="#fff">
-          {g.title}
+          {typo(g.title)}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Clock size={14} color="rgba(255,255,255,0.84)" />
@@ -233,7 +241,7 @@ export default function GuideReader() {
 
 const useStyles = makeStyles(({ c, shadow }) => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 8 },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(168,199,255,0.28)', backgroundColor: 'rgba(168,199,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(168,199,255,0.28)', backgroundColor: 'rgba(6,11,34,0.46)', alignItems: 'center', justifyContent: 'center' },
   track: { height: 3, backgroundColor: 'rgba(168,199,255,0.18)', marginHorizontal: 20, borderRadius: 2, overflow: 'hidden' },
   // L'aube : la part lue, comme sur la carte du guide dans Explorer.
   fill: { height: 3, borderRadius: 2, backgroundColor: aurora.dawn },

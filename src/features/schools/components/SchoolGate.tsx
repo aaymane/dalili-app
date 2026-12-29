@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { GraduationCap } from 'lucide-react-native';
+import { GraduationCap } from '@/components/icons';
 import { View } from 'react-native';
 
 import { EmptyState } from '@/components/feedback/EmptyState';

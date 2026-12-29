@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BrainCircuit, Pencil, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { BrainCircuit, Pencil, ShieldCheck, Sparkles } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';

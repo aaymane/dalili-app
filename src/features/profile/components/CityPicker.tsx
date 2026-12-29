@@ -1,4 +1,4 @@
-import { MapPin, Search, Sparkles } from 'lucide-react-native';
+import { MapPin, Search, Sparkles } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useAnimatedStyle, withTiming } from 'react-native-reanimated';

@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react-native';
+import { Pencil, Trash2 } from '@/components/icons';
 import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 

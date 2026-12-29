@@ -1,4 +1,4 @@
-import { CalendarCheck2, Hourglass, History, type LucideIcon } from 'lucide-react-native';
+import { CalendarCheck2, History, Hourglass, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -22,7 +22,7 @@ import { useMentorRequests } from '../hooks';
 import { RequestCard } from './RequestCard';
 
 type Tab = 'toHandle' | 'upcoming' | 'history';
-const EMPTY_ICON: Record<Tab, LucideIcon> = { toHandle: Hourglass, upcoming: CalendarCheck2, history: History };
+const EMPTY_ICON: Record<Tab, Icon> = { toHandle: Hourglass, upcoming: CalendarCheck2, history: History };
 
 /** Agenda du mentor : les demandes à traiter, les appels acceptés à venir, puis l'historique. */
 export function MentorAgenda() {
@@ -40,17 +40,13 @@ export function MentorAgenda() {
   return (
     <Screen
       sky={theme.role}
+      title={t('agenda.title')}
+      text={groups.toHandle.length ? t('agenda.subPending', { count: groups.toHandle.length }) : t('agenda.subClear')}
       tabBar
       padded={false}
       header={<AppHeader />}
       scrollProps={{ refreshControl: <RefreshControl refreshing={requests.isRefetching} onRefresh={() => void requests.refetch()} tintColor={theme.accent} /> }}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        <Animated.View entering={enter(0)} style={{ gap: 6 }}>
-          <Text variant="hero">{t('agenda.title')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {groups.toHandle.length ? t('agenda.subPending', { count: groups.toHandle.length }) : t('agenda.subClear')}
-          </Text>
-        </Animated.View>
         <Animated.View entering={enter(1)}>
           <Segmented
             accent={theme.accent}

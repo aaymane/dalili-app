@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, PlaneLanding, Sparkles } from 'lucide-react-native';
+import { Check, PlaneLanding, Sparkles } from '@/components/icons';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -70,14 +70,8 @@ export function ApplyPending() {
     { label: t('mentorApply.pendingStep3'), state: 'idle' as const },
   ];
   return (
-    <Screen sky="mentor" padded={false} header={<AppHeader back hideActions />}>
+    <Screen sky="mentor" title={t('mentorApply.pendingTitle')} text={t('mentorApply.pendingText')} padded={false} header={<AppHeader back hideActions />}>
       <View style={{ paddingHorizontal: 20, gap: 20 }}>
-        <Animated.View entering={enter(0)} style={{ gap: 8 }}>
-          <Text variant="hero">{t('mentorApply.pendingTitle')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {t('mentorApply.pendingText')}
-          </Text>
-        </Animated.View>
         <Animated.View entering={enter(1)} style={styles.card}>
           {steps.map((s, i) => (
             <View key={s.label} style={styles.step}>

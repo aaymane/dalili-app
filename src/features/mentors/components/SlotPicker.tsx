@@ -1,4 +1,4 @@
-import { CalendarX2, Clock } from 'lucide-react-native';
+import { CalendarX2, Clock } from '@/components/icons';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';

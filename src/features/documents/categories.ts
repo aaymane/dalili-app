@@ -1,4 +1,4 @@
-import { Briefcase, Folder, GraduationCap, HeartPulse, House, IdCard, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Briefcase, Folder, GraduationCap, HeartPulse, House, IdCard, Wallet, type Icon } from '@/components/icons';
 
 import type { Tone } from '@/theme/tokens';
 
@@ -9,7 +9,7 @@ export type Category = (typeof CATEGORIES)[number];
 export const isCategory = (v: unknown): v is Category => typeof v === 'string' && (CATEGORIES as readonly string[]).includes(v);
 
 /** L'icône et le ton de chaque rubrique : on la reconnaît sans lire. */
-export const CATEGORY_LOOK: Record<Category, { icon: LucideIcon; tone: Tone }> = {
+export const CATEGORY_LOOK: Record<Category, { icon: Icon; tone: Tone }> = {
   identity: { icon: IdCard, tone: 'blue' },
   studies: { icon: GraduationCap, tone: 'violet' },
   housing: { icon: House, tone: 'orange' },

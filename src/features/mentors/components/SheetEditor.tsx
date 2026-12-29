@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Briefcase, GraduationCap, Quote, Save } from 'lucide-react-native';
+import { Briefcase, GraduationCap, Quote, Save } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -73,17 +73,13 @@ export function SheetEditor({ mentor }: { mentor: MyMentor }) {
   return (
     <Screen
       sky="mentor"
+      title={t('sheet.title')}
+      text={t('sheet.intro')}
       padded={false}
       keyboard
       header={<AppHeader back hideActions />}
       footer={<Button label={t('sheet.save')} accent={gradients.mentor} icon={<Save size={17} color="#fff" />} loading={update.isPending} disabled={!changed} onPress={save} />}>
       <View style={{ paddingHorizontal: 20, gap: 18 }}>
-        <Animated.View entering={enter(0)} style={{ gap: 6 }}>
-          <Text variant="hero">{t('sheet.title')}</Text>
-          <Text variant="body" color={c.subtle}>
-            {t('sheet.intro')}
-          </Text>
-        </Animated.View>
 
         <Animated.View entering={enter(1)} layout={reflow} style={{ gap: 8 }}>
           <Text variant="overline" color={tones.green.ink}>

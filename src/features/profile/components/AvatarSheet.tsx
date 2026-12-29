@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, ImageIcon } from 'lucide-react-native';
+import { Camera, ImageIcon } from '@/components/icons';
 import { useRef } from 'react';
 import { View } from 'react-native';
 

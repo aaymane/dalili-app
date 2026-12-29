@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, ArrowUpLeft, SquarePen, UserRoundCog } from 'lucide-react-native';
+import { ArrowUp, ArrowUpLeft, SquarePen, UserRoundCog } from '@/components/icons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

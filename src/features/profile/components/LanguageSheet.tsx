@@ -1,4 +1,4 @@
-import { Smartphone } from 'lucide-react-native';
+import { Smartphone } from '@/components/icons';
 import { View } from 'react-native';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';

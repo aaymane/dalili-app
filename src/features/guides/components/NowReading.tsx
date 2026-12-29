@@ -1,6 +1,7 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Check } from 'lucide-react-native';
-import { View } from 'react-native';
+import { Check } from '@/components/icons';
+import { useWindowDimensions, View } from 'react-native';
 
 import { useDawn } from '@/components/material/dawn';
 import { SpatialCard } from '@/components/material/SpatialCard';
@@ -10,9 +11,11 @@ import { Text } from '@/components/ui/Text';
 import { readMinutes } from '@/data/content';
 import { useLocalDb } from '@/data/local-db';
 import { useT } from '@/i18n';
+import { typo } from '@/lib/typo';
 import { makeStyles } from '@/theme/scheme';
 import { aurora } from '@/theme/tokens';
 
+import { coverOf } from '../covers';
 import { isStarted, minutesLeft } from '../reading';
 
 type GuideCard = { slug: string; title: string; readTime: string };
@@ -24,6 +27,7 @@ type GuideCard = { slug: string; title: string; readTime: string };
 export function NowReading({ step, guides }: { step: string; guides: GuideCard[] }) {
   const t = useT();
   const styles = useStyles();
+  const { width } = useWindowDimensions();
   const dawn = useDawn((s) => s.dawn);
   const read = useLocalDb((s) => s.readGuides);
   const at = useLocalDb((s) => s.readingAt);
@@ -31,6 +35,7 @@ export function NowReading({ step, guides }: { step: string; guides: GuideCard[]
   const main = guides.find((g) => isStarted(at[g.slug])) ?? guides.find((g) => !read.includes(g.slug)) ?? guides[0];
   if (!main) return null;
   const part = at[main.slug];
+  const cover = coverOf(main.slug);
   const started = isStarted(part);
   const minutes = readMinutes(main.readTime);
   const rest = guides.filter((g) => g.slug !== main.slug);
@@ -41,9 +46,12 @@ export function NowReading({ step, guides }: { step: string; guides: GuideCard[]
         <Text variant="small" color="rgba(255,255,255,0.84)" numberOfLines={1}>
           {t('explorer.forStep')} · {step}
         </Text>
-        <Text variant="title" color="#fff" numberOfLines={4}>
-          {main.title}
-        </Text>
+        <View style={styles.title}>
+          <Text variant="title" color="#fff" numberOfLines={7} style={{ flex: 1 }}>
+            {typo(main.title)}
+          </Text>
+          {cover ? <Image source={cover} style={[styles.cover, width < 390 && { width: 84, height: 100 }]} contentFit="cover" contentPosition="top" transition={200} accessible={false} /> : null}
+        </View>
         <View style={styles.foot}>
           <Text variant="small" color="rgba(255,255,255,0.84)" style={{ flex: 1 }}>
             {started ? t('explorer.minutesLeft', { n: minutesLeft(minutes, part) }) : t('guide.minutes', { n: minutes })}
@@ -62,11 +70,11 @@ export function NowReading({ step, guides }: { step: string; guides: GuideCard[]
         ) : null}
       </PressableScale>
       {rest.map((g) => (
-        <PressableScale key={g.slug} scaleTo={0.985} onPress={() => open(g.slug)} style={styles.rest} accessibilityRole="button">
+        <PressableScale key={g.slug} scaleTo={0.985} onPress={() => open(g.slug)} style={styles.rest} accessibilityRole="button" accessibilityLabel={read.includes(g.slug) ? `${g.title}, ${t('guide.read')}` : g.title}>
           <Text variant="smallStrong" color="#fff" numberOfLines={2} style={{ flex: 1 }}>
-            {g.title}
+            {typo(g.title)}
           </Text>
-          {read.includes(g.slug) ? <Check size={16} color={aurora.dawnSoft} strokeWidth={3} accessibilityLabel={t('guide.read')} /> : <ArrowRight size={15} color="rgba(255,255,255,0.8)" />}
+          {read.includes(g.slug) ? <Check size={16} color={aurora.dawnSoft} strokeWidth={3} /> : <ArrowRight size={15} color="rgba(255,255,255,0.8)" />}
         </PressableScale>
       ))}
     </SpatialCard>
@@ -76,6 +84,8 @@ export function NowReading({ step, guides }: { step: string; guides: GuideCard[]
 const useStyles = makeStyles(() => ({
   card: { paddingBottom: 6 },
   main: { padding: 20, gap: 12 },
+  title: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  cover: { width: 104, height: 124, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)' },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: '#fff' },
   track: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' },

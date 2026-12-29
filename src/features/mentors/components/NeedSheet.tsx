@@ -1,4 +1,4 @@
-import { Check, Route, type LucideIcon } from 'lucide-react-native';
+import { Check, Route, type Icon } from '@/components/icons';
 import { View } from 'react-native';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
@@ -26,7 +26,7 @@ export function NeedSheet({ visible, value, step, mentors, onPick, onClose }: { 
     onPick(n);
     onClose();
   };
-  const row = (key: Need, icon: LucideIcon, title: string, sub: string, off = false) => (
+  const row = (key: Need, icon: Icon, title: string, sub: string, off = false) => (
     <PressableScale key={key} haptic="select" scaleTo={0.985} disabled={off} onPress={() => choose(key)} style={[styles.row, off && { opacity: 0.45 }]} accessibilityState={{ selected: value === key, disabled: off }}>
       <IconTile icon={icon} tone="blue" size={40} radius={13} />
       <View style={{ flex: 1, gap: 1 }}>

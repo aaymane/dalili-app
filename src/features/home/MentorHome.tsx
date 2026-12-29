@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ShieldCheck, WifiOff } from 'lucide-react-native';
+import { ShieldCheck, WifiOff } from '@/components/icons';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 

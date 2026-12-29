@@ -17,7 +17,9 @@ const H = 30;
  * Utilisée par tous les parcours à étapes (onboarding, candidature, réservation).
  */
 export function FlightPath({ width, progress, stops, color }: { width: number; progress: number; stops: number; color?: string }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  // Sur la nuit, les escales à venir restent visibles.
+  const rest = scheme === 'dark' ? 'rgba(168,199,255,0.42)' : c.lineStrong;
   const rtl = useIsRTL();
   const reduce = useReducedMotion();
   const stroke = color ?? c.electric;
@@ -40,11 +42,11 @@ export function FlightPath({ width, progress, stops, color }: { width: number; p
   return (
     <View style={[{ width, height: H }, rtl && { transform: [{ scaleX: -1 }] }]} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
       <Svg width={width} height={H}>
-        <Path d={d} stroke={c.lineStrong} strokeWidth={2} strokeDasharray="1 7" strokeLinecap="round" fill="none" />
+        <Path d={d} stroke={rest} strokeWidth={2} strokeDasharray="1 7" strokeLinecap="round" fill="none" />
         <APath d={d} stroke={stroke} strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${length} ${length}`} animatedProps={line} />
         {Array.from({ length: stops }, (_, i) => {
           const p = at((i + 1) / stops);
-          return <Circle key={i} cx={p.x} cy={p.y} r={3} fill={(i + 1) / stops <= progress ? stroke : c.lineStrong} />;
+          return <Circle key={i} cx={p.x} cy={p.y} r={3} fill={(i + 1) / stops <= progress ? stroke : rest} />;
         })}
         <ACircle animatedProps={head} r={8} fill={stroke} opacity={0.2} />
         <ACircle animatedProps={head} r={4.5} fill={stroke} />

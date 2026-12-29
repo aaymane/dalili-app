@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { LucideIcon } from 'lucide-react-native';
+import type { Icon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,8 +7,8 @@ import { makeStyles, useTheme } from '@/theme/scheme';
 import { type Tone } from '@/theme/tokens';
 
 type Props = {
-  /** Icône lucide dessinée en deux tons (trait foncé, remplissage clair) dans la couleur de `tone`. */
-  icon?: LucideIcon;
+  /** Icône DALILI dessinée en deux tons (trait foncé, remplissage clair) dans la couleur de `tone`. */
+  icon?: Icon;
   tone?: Tone;
   children?: ReactNode;
   size?: number;

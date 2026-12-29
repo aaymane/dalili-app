@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, Pencil, Plus } from 'lucide-react-native';
+import { Check, Pencil, Plus } from '@/components/icons';
 import { useState } from 'react';
 import { Trans } from 'react-i18next';
 import { View } from 'react-native';
@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 
 import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { Screen } from '@/components/layout/Screen';
+import { NightSky } from '@/components/material/NightSky';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ArrowRight } from '@/components/ui/DirIcons';
@@ -15,11 +16,20 @@ import { Text } from '@/components/ui/Text';
 import { AvatarSheet } from '@/features/profile/components/AvatarSheet';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { makeStyles, useTheme } from '@/theme/scheme';
+import { aurora, studentNight } from '@/theme/tokens';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { pop, rise } from '@/theme/motion';
 
 /** « Compte créé » — accueil personnalisé + photo de profil. */
 export default function Welcome() {
+  return (
+    <SchemeContext value="dark">
+      <WelcomeNight />
+    </SchemeContext>
+  );
+}
+
+function WelcomeNight() {
   const { c } = useTheme();
   const styles = useStyles();
   const profile = useProfile((s) => s.profile);
@@ -28,7 +38,7 @@ export default function Welcome() {
   const name = profile.firstName || t('onboarding.welcome.you');
 
   return (
-    <Screen sky="student" footer={<Button label={t('onboarding.welcome.cta')} icon={<ArrowRight size={18} color="#fff" />} onPress={() => router.push('/(onboarding)/situation')} />}>
+    <Screen backdrop={<NightSky part={1} />} bg={studentNight[0]} footer={<Button label={t('onboarding.welcome.cta')} icon={<ArrowRight size={18} color="#fff" />} onPress={() => router.push('/(onboarding)/situation')} />}>
       <View style={styles.wrap}>
         <Animated.View entering={pop()}>
           <PressableScale
@@ -51,12 +61,12 @@ export default function Welcome() {
           <Text variant="hero" align="center" style={{ fontSize: 32, lineHeight: 38 }}>
             {t('onboarding.welcome.hello')}
             {'\n'}
-            <Text variant="hero" color={c.electric} style={{ fontSize: 32, lineHeight: 38 }}>
+            <Text variant="hero" color={aurora.glacier} style={{ fontSize: 32, lineHeight: 38 }}>
               {name}.
             </Text>
           </Text>
           <Text variant="body" color={c.subtle} align="center" style={{ maxWidth: 300 }}>
-            <Trans i18nKey="onboarding.welcome.intro" components={{ brand: <Text variant="bodyStrong" color={c.electric} /> }} />
+            <Trans i18nKey="onboarding.welcome.intro" components={{ brand: <Text variant="bodyStrong" color={aurora.glacier} /> }} />
           </Text>
         </Animated.View>
         <Animated.View entering={rise(320)} style={{ marginTop: 8 }}>

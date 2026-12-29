@@ -87,5 +87,5 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   pillIdle: { backgroundColor: c.card, ...shadow.sm },
   track: { flexDirection: 'row', backgroundColor: c.fill, borderRadius: 26, height: 52, alignItems: 'center' },
   thumb: { position: 'absolute', top: 4, bottom: 4, left: 0, borderRadius: 22, backgroundColor: scheme === 'dark' ? c.lineStrong : c.card, ...shadow.sm },
-  trackItem: { flex: 1, paddingHorizontal: 3, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  trackItem: { flex: 1, paddingHorizontal: 9, height: '100%', alignItems: 'center', justifyContent: 'center' },
 }));

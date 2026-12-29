@@ -1,4 +1,4 @@
-import { AlertTriangle, BadgeCheck, ChevronDown, ExternalLink, FileCheck2, Info, ShieldCheck } from 'lucide-react-native';
+import { AlertTriangle, BadgeCheck, ChevronDown, ExternalLink, FileCheck2, Info, ShieldCheck } from '@/components/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

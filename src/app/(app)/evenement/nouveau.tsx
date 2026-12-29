@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { CalendarDays, Clock, Globe, Lock, MapPin } from 'lucide-react-native';
+import { CalendarDays, Clock, Globe, Lock, MapPin } from '@/components/icons';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
@@ -171,5 +171,5 @@ function NewEvent() {
 const useStyles = makeStyles(({ c, shadow }) => ({
   box: { gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, flex: 1 },
-  hour: { paddingHorizontal: 12, height: 34, borderRadius: 10, backgroundColor: c.fill, justifyContent: 'center' },
+  hour: { flexBasis: '30%', flexGrow: 1, alignItems: 'center', height: 44, borderRadius: 14, backgroundColor: c.fill, justifyContent: 'center' },
 }));

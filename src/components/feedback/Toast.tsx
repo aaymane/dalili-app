@@ -1,4 +1,4 @@
-import { CheckCircle2, Info } from 'lucide-react-native';
+import { CheckCircle2, Info } from '@/components/icons';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';

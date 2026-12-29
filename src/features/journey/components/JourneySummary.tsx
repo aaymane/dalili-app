@@ -1,4 +1,4 @@
-import { ListRestart, Pencil } from 'lucide-react-native';
+import { ListRestart, Pencil } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { PressableScale } from '@/components/ui/PressableScale';

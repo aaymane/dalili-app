@@ -1,4 +1,4 @@
-import { Plane } from 'lucide-react-native';
+import { Plane } from '@/components/icons';
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarHeart, Plus, Search } from 'lucide-react-native';
+import { CalendarHeart, Plus, Search } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';

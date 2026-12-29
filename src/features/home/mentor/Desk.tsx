@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarPlus, MessageSquareReply, NotebookPen, PhoneCall, Reply, type LucideIcon } from 'lucide-react-native';
+import { CalendarPlus, MessageSquareReply, NotebookPen, PhoneCall, Reply, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -19,7 +19,7 @@ import { relativeDays } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius, type Tone } from '@/theme/tokens';
 
-const LOOK: Record<Nudge['kind'], { icon: LucideIcon; tone: Tone }> = {
+const LOOK: Record<Nudge['kind'], { icon: Icon; tone: Tone }> = {
   answer: { icon: Reply, tone: 'orange' },
   prepare: { icon: PhoneCall, tone: 'blue' },
   note: { icon: NotebookPen, tone: 'green' },

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarClock, FileText, FolderInput, PencilLine, Trash2 } from 'lucide-react-native';
+import { CalendarClock, FileText, FolderInput, PencilLine, Trash2 } from '@/components/icons';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Animated from 'react-native-reanimated';

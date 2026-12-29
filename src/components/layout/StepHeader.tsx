@@ -7,7 +7,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { materials } from '@/theme/tokens';
+import { aurora, materials } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 type Props = {
@@ -39,7 +39,7 @@ export function StepHeader({ overline, title, subtitle, step, total, onBack, acc
         <View style={{ height: 44 }} />
       )}
       <Animated.View key={animKey} entering={rise()}>
-        <Text variant="overline" color={accent} style={{ marginTop: 18 }}>
+        <Text variant="overline" color={aurora.glacier} style={{ marginTop: 18 }}>
           {overline}
         </Text>
         <Text variant="hero" style={{ marginTop: 8, fontSize: 31, lineHeight: 37, letterSpacing: -0.6 }}>

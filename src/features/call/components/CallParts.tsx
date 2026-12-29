@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Flag, Mic, MicOff, PhoneOff, RefreshCcw, Video, VideoOff } from 'lucide-react-native';
+import { Flag, Mic, MicOff, PhoneOff, RefreshCcw, Video, VideoOff } from '@/components/icons';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';

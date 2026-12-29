@@ -1,5 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Sparkles, Trophy, X } from 'lucide-react-native';
+import { CalendarDays, Sparkles, Trophy, X } from '@/components/icons';
 import { useCallback, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';

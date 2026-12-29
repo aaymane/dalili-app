@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, MessagesSquare, UsersRound, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, MessagesSquare, UsersRound, type Icon } from '@/components/icons';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -26,7 +26,7 @@ export function HostsSoon({ onMentors }: { onMentors: () => void }) {
   const styles = useStyles();
   const mine = useProfile((s) => s.profile.destinationCity);
   const city = mine ?? t('common.france');
-  const rows: { icon: LucideIcon; tone: Tone; title: string; sub: string; go: () => void }[] = [
+  const rows: { icon: Icon; tone: Tone; title: string; sub: string; go: () => void }[] = [
     { icon: BookOpen, tone: 'blue', title: t('explorer.hostGuide'), sub: t('explorer.hostGuideSub'), go: () => router.push({ pathname: '/(app)/guide/[id]', params: { id: 'trouver-logement-france-depuis-etranger' } }) },
     { icon: UsersRound, tone: 'green', title: t('explorer.hostMentor'), sub: t('explorer.hostMentorSub'), go: onMentors },
     { icon: MessagesSquare, tone: 'slate', title: t('explorer.hostGroups', { city }), sub: t('explorer.hostGroupsSub'), go: () => router.navigate('/(app)/(tabs)/communaute') },

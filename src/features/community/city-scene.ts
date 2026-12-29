@@ -37,3 +37,6 @@ export function cityScene(city: string, at?: string): number {
   const h = at ? new Date(at).getHours() : 8;
   return SCENES[cityKey(city)][h >= 17 || h < 6 ? 'soir' : 'aube'];
 }
+
+/** La ville allumée, la nuit (le budget, les premières nuits). */
+export const cityNight = (city: string): number => SCENES[cityKey(city)].soir;

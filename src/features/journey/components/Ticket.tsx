@@ -1,5 +1,5 @@
 import { BlurMask, Canvas, Fill, Group, LinearGradient, Path, PathOp, RoundedRect, Shader, Skia, vec } from '@shopify/react-native-skia';
-import { Lock, Plane } from 'lucide-react-native';
+import { Lock, Plane } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
@@ -202,7 +202,7 @@ export function Ticket({ data, onPress, holo, board }: { data: TicketData; onPre
         )}
         <View style={styles.fields}>
           {/* Le passager prend la place qui reste, sans descendre sous la largeur de son libellé. */}
-          <View style={{ flex: 1, minWidth: 72 }}>
+          <View style={{ flex: 1, minWidth: 56 }}>
             <Text variant="caption" color="rgba(255,255,255,0.5)" numberOfLines={1}>
               {tr('ticket.passenger')}
             </Text>
@@ -303,10 +303,10 @@ const useStyles = makeStyles(({ c, shadow, scheme }) => ({
   wrap: scheme === 'dark' ? { ...shadow.md, shadowColor: c.electric, shadowOpacity: 0.3 } : { ...shadow.md },
   // Le dessin du billet (talon, perforation) est fixe : même sens dans toutes les langues.
   card: { flexDirection: 'row', direction: 'ltr', minHeight: 150 },
-  main: { flex: 1, padding: 18, gap: 10 },
+  main: { flex: 1, padding: 18, paddingEnd: 14, gap: 10 },
   route: { flexDirection: 'row', alignItems: 'center' },
   city: { fontSize: 20, lineHeight: 26, flexShrink: 1 },
-  fields: { flexDirection: 'row', gap: 14, marginTop: 'auto' },
+  fields: { flexDirection: 'row', gap: 10, marginTop: 'auto' },
   perforation: { width: 0, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.28)', marginVertical: 16 },
   stub: { width: STUB, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, paddingHorizontal: 8, gap: 2 },
   countdown: { fontFamily: fonts.displayBlack, fontSize: 28, lineHeight: 34 },

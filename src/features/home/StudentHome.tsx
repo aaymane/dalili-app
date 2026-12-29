@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { MapPin, Plane } from 'lucide-react-native';
+import { MapPin, Plane } from '@/components/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -60,7 +60,8 @@ function Home() {
   const { data: groups } = useGroups();
   const { data: events } = useEvents();
   const { data: allBookings } = useMyBookings();
-  const gap = useEarthWindow();
+  // La nuit monte sur la Terre de cette hauteur ; le ciel du dessous commence là où elle finit (sinon un bord se voit).
+  const rise = Math.min(74, useEarthWindow() * 0.36);
   const morphOpen = useMorph((s) => s.open !== null);
   const moving = useMorph((s) => s.open !== null || s.advance !== null);
   const doneAt = useJourneyStore((s) => s.doneAt);
@@ -108,8 +109,8 @@ function Home() {
       <HomeStatement />
       <View>
         {/* La Terre plonge dans la nuit sous la réglette ; ensuite le ciel s'éclaircit jusqu'à la ville. */}
-        <LinearGradient colors={[`${aurora.abyss}00`, `${aurora.abyss}D9`, aurora.abyss]} locations={[0, 0.5, 1]} style={[styles.dusk, { top: -Math.min(74, gap * 0.36) }]} />
-        <LinearGradient colors={[aurora.abyss, aurora.abyss, '#0B2470', CITY_SKY]} locations={[0, 0.3, 0.72, 1]} style={[StyleSheet.absoluteFill, { top: 56 }]} />
+        <LinearGradient colors={[`${aurora.abyss}00`, `${aurora.abyss}D9`, aurora.abyss]} locations={[0, 0.5, 1]} style={[styles.dusk, { top: -rise }]} />
+        <LinearGradient colors={[aurora.abyss, aurora.abyss, '#0B2470', CITY_SKY]} locations={[0, 0.3, 0.72, 1]} style={[StyleSheet.absoluteFill, { top: DUSK - rise }]} />
         <View style={{ paddingHorizontal: 20, paddingBottom: 44 }}>
           <VoyageDeck v={held} pos={pos} from={ticket.data.from} to={to} onRest={setRest} />
           <View style={{ gap: 40, marginTop: 32 }}>
@@ -159,6 +160,8 @@ function Home() {
   );
 }
 
+const DUSK = 131;
+
 /** Ce qui passe sous l'en-tête s'y éteint en douceur, au lieu d'être coupé net. */
 function HeaderFade() {
   const scrollY = useScrollY();
@@ -173,7 +176,7 @@ function HeaderFade() {
 }
 
 const useStyles = makeStyles(() => ({
-  dusk: { position: 'absolute', left: 0, right: 0, height: 131 },
+  dusk: { position: 'absolute', left: 0, right: 0, height: DUSK },
   // Il couvre aussi la barre d'état, au-dessus.
   fade: { position: 'absolute', left: 0, right: 0, top: -80, bottom: -36 },
   arrival: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 18, borderRadius: radius.xl, backgroundColor: 'rgba(12,22,57,0.86)', borderWidth: 1, borderColor: 'rgba(168,199,255,0.26)' },

@@ -1,4 +1,4 @@
-import { ChevronDown, Sparkles } from 'lucide-react-native';
+import { ChevronDown, Sparkles } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {

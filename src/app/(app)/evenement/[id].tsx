@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { CalendarDays, Link2, MapPin, Ticket, Users } from 'lucide-react-native';
+import { CalendarDays, Link2, MapPin, Ticket, Users } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';

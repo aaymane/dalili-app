@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarClock, FolderLock, Plus } from 'lucide-react-native';
+import { CalendarClock, FolderLock, Plus } from '@/components/icons';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
@@ -51,14 +51,8 @@ export default function Vault() {
     : '';
 
   return (
-    <Screen sky="student" padded={false} header={<AppHeader back />}>
+    <Screen sky="student" title={t('tools.documents.title')} text={t('vault.subtitle')} padded={false} header={<AppHeader back />}>
       <View style={styles.page}>
-        <Animated.View entering={rise()} style={{ gap: 6 }}>
-          <Text variant="hero">{t('tools.documents.title')}</Text>
-          <Text variant="body" color={c.muted}>
-            {t('vault.subtitle')}
-          </Text>
-        </Animated.View>
 
         <Animated.View entering={rise(60)}>
           <Button label={t('vault.add')} size="lg" full iconLeft={<Plus size={20} color={c.onAccent} />} onPress={() => setAdding(true)} />

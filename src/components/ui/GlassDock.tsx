@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react-native';
+import type { Icon } from '@/components/icons';
 import { View } from 'react-native';
 
 import { makeStyles } from '@/theme/scheme';
@@ -7,7 +7,7 @@ import { aurora } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-export type DockItem = { key: string; label: string; icon: LucideIcon; onPress: () => void; /** Un nombre à voir tout de suite (rendez-vous, guides…) ; rien si 0. */ count?: number };
+export type DockItem = { key: string; label: string; icon: Icon; onPress: () => void; /** Un nombre à voir tout de suite (rendez-vous, guides…) ; rien si 0. */ count?: number };
 
 /** Une rangée d'accès en verre, posée sur la nuit : tout se voit d'un seul regard, rien à faire glisser. */
 export function GlassDock({ items }: { items: DockItem[] }) {

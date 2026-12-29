@@ -20,8 +20,8 @@ describe('rappels d’échéances', () => {
     const list = planReminders([official('caf', 30), official('cvec', 10)], NOW);
     expect(list.map((r) => r.id)).toEqual(['reminder:cvec:7', 'reminder:cvec:1', 'reminder:caf:7', 'reminder:caf:1']);
     expect(list[0].date).toEqual(new Date(2026, 10, 1, 10, 0));
-    expect(list[0].title).toBe('Dans 7 jours : CVEC');
-    expect(list[1].title).toBe('Demain : CVEC');
+    expect(list[0].title).toBe('Dans 7 jours\u00a0: CVEC');
+    expect(list[1].title).toBe('Demain\u00a0: CVEC');
     expect(list[0].url).toBe('/(app)/etape/cvec');
   });
 
@@ -69,7 +69,7 @@ describe('rappels d’appel', () => {
     const list = planCallReminders([{ id: 'b1', startsAt: inHours(3), topic: 'Visa' }], 'student', NOW);
     expect(list.map((r) => r.id)).toEqual(['call:b1:60', 'call:b1:10']);
     expect(list[0].date).toEqual(new Date(NOW.getTime() + 2 * 3_600_000));
-    expect(list[0]).toMatchObject({ title: 'Ton appel est dans 1 heure', body: '« Visa ». Ton mentor ouvre le salon : tu recevras une alerte.', url: '/(app)/rendez-vous', role: 'student' });
+    expect(list[0]).toMatchObject({ title: 'Ton appel est dans 1 heure', body: '«\u00a0Visa\u00a0». Ton mentor ouvre le salon\u00a0: tu recevras une alerte.', url: '/(app)/rendez-vous', role: 'student' });
     expect(list[1].title).toBe('Ton appel commence dans 10 minutes');
   });
 

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Sparkles, UsersRound } from 'lucide-react-native';
+import { Sparkles, UsersRound } from '@/components/icons';
 import { View } from 'react-native';
 
 import { IconTile } from '@/components/ui/IconTile';

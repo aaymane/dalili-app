@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowUp } from 'lucide-react-native';
+import { ArrowUp } from '@/components/icons';
 import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 

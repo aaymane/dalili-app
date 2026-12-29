@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { LucideIcon } from 'lucide-react-native';
+import type { Icon } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { tactile, type Tactile } from '@/theme/tokens';
@@ -8,7 +8,7 @@ import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 type Props = {
-  icon: LucideIcon;
+  icon: Icon;
   tone?: Tactile;
   size?: number;
   onPress?: () => void;

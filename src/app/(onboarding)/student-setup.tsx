@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { BellRing, BookOpenCheck, Briefcase, CircleCheckBig, FileClock, GraduationCap, Microscope, Sparkles, Sprout, UserRound, type LucideIcon } from 'lucide-react-native';
+import { BellRing, BookOpenCheck, Briefcase, CircleCheckBig, FileClock, GraduationCap, Microscope, Sparkles, Sprout, UserRound, type Icon } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -26,7 +26,7 @@ import { leave, rise } from '@/theme/motion';
 import { CONCERN_ICON } from '@/features/profile/concern-icons';
 import { RoutePreview } from '@/features/profile/components/RoutePreview';
 
-const tile = (tone: Tone, icon: LucideIcon) => <IconTile icon={icon} tone={tone} size={42} radius={13} />;
+const tile = (tone: Tone, icon: Icon) => <IconTile icon={icon} tone={tone} size={42} radius={13} />;
 
 const QUESTIONS = 6;
 

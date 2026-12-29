@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Clock, WifiOff, type LucideIcon } from 'lucide-react-native';
+import { Clock, WifiOff, type Icon } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -26,7 +26,7 @@ export function CallWaiting({
   face?: Face;
   title: string;
   text: string;
-  icon?: LucideIcon;
+  icon?: Icon;
   onRetry?: () => void;
 }) {
   const { c } = useTheme();

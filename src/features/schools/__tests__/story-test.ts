@@ -30,7 +30,7 @@ const school: School = {
 describe('présentation « Découvrir en 30 s »', () => {
   it('construit bienvenue, campus, un chiffre par page, formations, puis l’appel à agir', () => {
     const slides = slidesOf(school);
-    expect(slides.map((s) => s.kicker)).toEqual(['Bienvenue à', 'Nantes', 'En chiffres', 'En chiffres', 'Les formations', 'Et toi ?']);
+    expect(slides.map((s) => s.kicker)).toEqual(['Bienvenue à', 'Nantes', 'En chiffres', 'En chiffres', 'Les formations', 'Et toi\u00a0?']);
     expect(slides[0].title).toBe('École Test');
     expect(slides[1].text).toBe('Un campus de 2 200 m².');
     expect(slides[2].big).toBe('92,4 %');
@@ -46,7 +46,7 @@ describe('présentation « Découvrir en 30 s »', () => {
 
   it('marche sans photo, sans description ni formation', () => {
     const slides = slidesOf({ ...school, coverUrl: null, photos: [], description: null, programs: [], facts: [] });
-    expect(slides.map((s) => s.kicker)).toEqual(['Bienvenue à', 'Et toi ?']);
+    expect(slides.map((s) => s.kicker)).toEqual(['Bienvenue à', 'Et toi\u00a0?']);
     expect(slides.every((s) => s.photo === undefined)).toBe(true);
   });
 });

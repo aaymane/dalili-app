@@ -1,5 +1,5 @@
 import { Canvas, DashPathEffect, Fill, Group, LinearGradient, Path, PathOp, Shader, Skia, vec } from '@shopify/react-native-skia';
-import { BadgeCheck, Camera } from 'lucide-react-native';
+import { BadgeCheck, Camera } from '@/components/icons';
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {

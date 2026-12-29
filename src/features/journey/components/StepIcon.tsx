@@ -1,29 +1,11 @@
-import {
-  BadgeCheck,
-  Bus,
-  CreditCard,
-  FileText,
-  GraduationCap,
-  Handshake,
-  HeartPulse,
-  House,
-  Landmark,
-  Languages,
-  Plane,
-  Receipt,
-  ShieldCheck,
-  Smartphone,
-  Stethoscope,
-  Wallet,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { BadgeCheck, Bus, CreditCard, FileText, GraduationCap, Handshake, HeartPulse, House, Landmark, Languages, Plane, Receipt, ShieldCheck, Smartphone, Stethoscope, Wallet, type Icon } from '@/components/icons';
 
 import { IconTile } from '@/components/ui/IconTile';
 import type { Tone } from '@/theme/tokens';
 
 import type { StepIcon as StepIconName } from '../steps';
 
-const MAP: Record<StepIconName, LucideIcon> = {
+const MAP: Record<StepIconName, Icon> = {
   languages: Languages,
   graduation: GraduationCap,
   file: FileText,

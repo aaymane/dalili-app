@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowRight, ChevronsRight, Info } from 'lucide-react-native';
+import { ArrowRight, ChevronsRight, Info } from '@/components/icons';
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

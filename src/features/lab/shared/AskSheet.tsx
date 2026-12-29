@@ -1,4 +1,4 @@
-import { BookOpen, Lock, SendHorizontal, Sparkles, X } from 'lucide-react-native';
+import { BookOpen, Lock, SendHorizontal, Sparkles, X } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

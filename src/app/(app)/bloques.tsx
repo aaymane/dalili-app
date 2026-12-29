@@ -1,4 +1,4 @@
-import { Ban, ShieldCheck } from 'lucide-react-native';
+import { Ban, ShieldCheck } from '@/components/icons';
 import { Alert, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -43,12 +43,8 @@ export default function Bloques() {
   };
 
   return (
-    <Screen sky="student" padded={false} header={<AppHeader back />}>
+    <Screen sky="student" title={t('blocked.title')} text={t('blocked.intro')} padded={false} header={<AppHeader back />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        <Text variant="hero">{t('blocked.title')}</Text>
-        <Text variant="body" color={c.subtle}>
-          {t('blocked.intro')}
-        </Text>
 
         {blocks.isError ? (
           <Animated.View entering={rise()} style={[styles.card, styles.state]}>

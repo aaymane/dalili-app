@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Calendar as CalIcon, Check, ChevronDown, Globe, IdCard, Lock, Mail, User } from 'lucide-react-native';
+import { Calendar as CalIcon, Check, ChevronDown, Globe, IdCard, Lock, Mail, User } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
 import { ScrollView, View } from 'react-native';

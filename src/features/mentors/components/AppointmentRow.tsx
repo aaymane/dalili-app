@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { MessageCircle, Star, Video } from 'lucide-react-native';
+import { MessageCircle, Star, Video } from '@/components/icons';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { toast } from '@/components/feedback/Toast';

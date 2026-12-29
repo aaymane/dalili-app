@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { LinearGradient } from 'expo-linear-gradient';
-import { PenLine, Route, Sun, Users } from 'lucide-react-native';
+import { PenLine, Route, Sun, Users } from '@/components/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';

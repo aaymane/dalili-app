@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, Lightbulb } from 'lucide-react-native';
+import { BookOpen, Lightbulb } from '@/components/icons';
 import { View } from 'react-native';
 import { create } from 'zustand';
 

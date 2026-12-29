@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Ban, Flag, ShieldAlert, type LucideIcon } from 'lucide-react-native';
+import { Ban, Flag, ShieldAlert, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -184,7 +184,7 @@ export function SafetySheet({
   );
 }
 
-function Choice({ icon, tone, title, text, onPress }: { icon: LucideIcon; tone: Tone; title: string; text: string; onPress: () => void }) {
+function Choice({ icon, tone, title, text, onPress }: { icon: Icon; tone: Tone; title: string; text: string; onPress: () => void }) {
   const { c } = useTheme();
   const styles = useStyles();
   return (

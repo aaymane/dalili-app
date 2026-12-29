@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Lock, Mail } from 'lucide-react-native';
+import { Lock, Mail } from '@/components/icons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';

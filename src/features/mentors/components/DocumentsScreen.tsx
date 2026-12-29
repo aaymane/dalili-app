@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Check, FileText, GraduationCap, IdCard, Images, Lock, Send, type LucideIcon } from 'lucide-react-native';
+import { Camera, Check, FileText, GraduationCap, IdCard, Images, Lock, Send, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -21,7 +21,7 @@ import { radius } from '@/theme/tokens';
 import { DOC_KINDS, MAX_DOCUMENT_BYTES, type DocKind, type PickedDocument } from '../api';
 import { useCreateMyMentor, useMyApplication, useUploadDocument } from '../hooks';
 
-const DOC_ICON: Record<DocKind, LucideIcon> = { titre_sejour: IdCard, certificat_scolarite: GraduationCap };
+const DOC_ICON: Record<DocKind, Icon> = { titre_sejour: IdCard, certificat_scolarite: GraduationCap };
 
 type Props = { step: number; total: number; birthYear: number; onBack: () => void; onSent: () => void };
 

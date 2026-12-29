@@ -1,4 +1,4 @@
-import { Bookmark } from 'lucide-react-native';
+import { Bookmark } from '@/components/icons';
 
 import { toast } from '@/components/feedback/Toast';
 import { PressableScale } from '@/components/ui/PressableScale';

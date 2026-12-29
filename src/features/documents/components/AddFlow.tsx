@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Camera, FileText, FileUp, Images, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { Camera, FileText, FileUp, Images, ScanLine, ShieldCheck, type Icon } from '@/components/icons';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -31,7 +31,7 @@ import { keepOpen } from '../lock';
 /** Ce que l'écran sait déjà : la rubrique ouverte, ou le document conseillé qu'on ajoute. */
 export type AddPreset = { category?: Category; kind?: string | null; title?: string };
 
-const SOURCES: { source: Source; icon: LucideIcon }[] = [
+const SOURCES: { source: Source; icon: Icon }[] = [
   { source: 'scan', icon: ScanLine },
   { source: 'camera', icon: Camera },
   { source: 'library', icon: Images },

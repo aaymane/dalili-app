@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react-native';
+import type { Icon } from '@/components/icons';
 import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -13,7 +13,7 @@ import { aurora, radius, type Tone } from '@/theme/tokens';
 const W = 220;
 
 /** Rien à montrer pour l'instant : l'icône se lève sur un petit horizon, une phrase dit quoi faire. */
-export function EmptyState({ icon, tone = 'blue', title, text, children }: { icon: LucideIcon; tone?: Tone; title?: string; text?: string; children?: ReactNode }) {
+export function EmptyState({ icon, tone = 'blue', title, text, children }: { icon: Icon; tone?: Tone; title?: string; text?: string; children?: ReactNode }) {
   const { c } = useTheme();
   const styles = useStyles();
   const reduce = useReducedMotion();

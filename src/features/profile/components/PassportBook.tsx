@@ -3,7 +3,7 @@ import { File, Paths } from 'expo-file-system';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, Share2 } from 'lucide-react-native';
+import { Camera, Share2 } from '@/components/icons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Platform, Share, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

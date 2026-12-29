@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { CalendarCheck2, CalendarClock, Eye, HandHeart, PenLine, Star } from 'lucide-react-native';
+import { CalendarCheck2, CalendarClock, Eye, HandHeart, PenLine, Star } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';

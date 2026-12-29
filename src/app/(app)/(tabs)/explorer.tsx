@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookOpen, ChevronDown, GraduationCap, House, Search, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, ChevronDown, GraduationCap, House, Search, Sparkles, type Icon } from '@/components/icons';
 import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -21,6 +21,7 @@ import { useContent, useMentors } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import type { Mentor } from '@/data/types';
 import { categories, categoryLabel, categoryOf, type GuideCategory } from '@/features/guides/categories';
+import { GuidePoster } from '@/features/guides/components/GuideCover';
 import { GuideRow } from '@/features/guides/components/GuideRow';
 import { NowReading } from '@/features/guides/components/NowReading';
 import { readsFor } from '@/features/guides/reading';
@@ -48,7 +49,8 @@ import { specialtyLabel } from '@/features/mentors/specialties';
 /** La bibliothèque commence courte : 78 lignes d'un coup, c'est lourd à lire et à dessiner. */
 const FIRST_GUIDES = 10;
 
-type Tab = 'mentors' | 'guides' | 'schools' | 'hosts';
+const TABS = ['mentors', 'guides', 'schools', 'hosts'] as const;
+type Tab = (typeof TABS)[number];
 
 /** Recherche sur un mentor : prénom, nom, présentation et spécialités. */
 function mentorMatches(m: Mentor, query: string) {
@@ -56,7 +58,7 @@ function mentorMatches(m: Mentor, query: string) {
   return !needle || `${m.firstName} ${m.lastName} ${m.headline} ${m.specialties.map(specialtyLabel).join(' ')}`.toLowerCase().includes(needle);
 }
 
-function TabPill({ label, icon: Icon, active, onPress, color }: { label: string; icon: LucideIcon; active: boolean; onPress: () => void; color: string }) {
+function TabPill({ label, icon: Icon, active, onPress, color }: { label: string; icon: Icon; active: boolean; onPress: () => void; color: string }) {
   const { c: colors, shadow } = useTheme();
   const styles = useStyles();
   return (
@@ -76,7 +78,7 @@ export default function Explorer() {
   const params = useLocalSearchParams<{ tab?: Tab }>();
   // L'onglet suit le paramètre d'URL (?tab=guides) tant que l'utilisateur ne change pas d'onglet.
   const [picked, setPicked] = useState<{ from?: string; tab: Tab } | null>(null);
-  const tab: Tab = picked && picked.from === params.tab ? picked.tab : (params.tab ?? 'mentors');
+  const tab: Tab = picked && picked.from === params.tab ? picked.tab : TABS.includes(params.tab as Tab) ? (params.tab as Tab) : 'mentors';
   const setTab = (next: Tab) => setPicked({ from: params.tab, tab: next });
   const profile = useProfile((s) => s.profile);
   const [q, setQ] = useState('');
@@ -283,11 +285,11 @@ export default function Explorer() {
           {!browsing && nextGuides.length ? (
             <Animated.View entering={rise(60)} style={{ gap: 12 }}>
               <Text variant="h2">{t('explorer.nextReads')}</Text>
-              <ListGroup>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}>
                 {nextGuides.map((g) => (
-                  <GuideRow key={g.slug} g={g} />
+                  <GuidePoster key={g.slug} g={g} />
                 ))}
-              </ListGroup>
+              </ScrollView>
             </Animated.View>
           ) : null}
           {!browsing ? (

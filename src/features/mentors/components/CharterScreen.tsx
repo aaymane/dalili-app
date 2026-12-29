@@ -1,4 +1,4 @@
-import { Calendar, Check, ShieldCheck } from 'lucide-react-native';
+import { Calendar, Check, ShieldCheck } from '@/components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';

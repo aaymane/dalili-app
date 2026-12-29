@@ -1,5 +1,5 @@
 import { Blur, Canvas, Circle, ColorMatrix, Group, LinearGradient, Paint, vec } from '@shopify/react-native-skia';
-import { Sparkles } from 'lucide-react-native';
+import { Sparkles } from '@/components/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

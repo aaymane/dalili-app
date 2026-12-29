@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Bike, Bus, Check, ExternalLink, Globe, MapPin, Play, TramFront, type LucideIcon } from 'lucide-react-native';
+import { Bike, Bus, Check, ExternalLink, Globe, MapPin, Play, TramFront, type Icon } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -66,7 +66,7 @@ function DiscoverButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-const transportIcon = (line: string): LucideIcon => (/tram/i.test(line) ? TramFront : /v[ée]lo/i.test(line) ? Bike : Bus);
+const transportIcon = (line: string): Icon => (/tram/i.test(line) ? TramFront : /v[ée]lo/i.test(line) ? Bike : Bus);
 
 /** La fiche d'une école partenaire : ce qu'elle propose, où elle est, et « Je suis intéressé·e ». */
 export default function SchoolScreen() {

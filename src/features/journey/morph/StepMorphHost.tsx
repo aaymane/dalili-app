@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { useIsFocused } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { X } from 'lucide-react-native';
+import { X } from '@/components/icons';
 import { useEffect } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check } from '@/components/icons';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -8,20 +8,29 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withDelay, wi
 import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { toast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
+import { NightSky } from '@/components/material/NightSky';
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { isDemoMode, useAuth } from '@/features/auth/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
-import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
+import { radius, studentNight } from '@/theme/tokens';
 import { pop, rise } from '@/theme/motion';
 
 const LEN = 6;
 
 /** Vérification de l'email par code à 6 chiffres. */
 export default function Verify() {
+  return (
+    <SchemeContext value="dark">
+      <VerifyNight />
+    </SchemeContext>
+  );
+}
+
+function VerifyNight() {
   const { c } = useTheme();
   const styles = useStyles();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
@@ -68,7 +77,8 @@ export default function Verify() {
 
   return (
     <Screen
-      sky="student"
+      backdrop={<NightSky part={1} />}
+      bg={studentNight[0]}
       keyboard
       footer={<Button label={t('auth.verify.cta')} icon={<Check size={18} color="#fff" strokeWidth={3} />} loading={loading} disabled={code.length !== LEN} onPress={() => submit()} />}>
       <View style={styles.wrap}>

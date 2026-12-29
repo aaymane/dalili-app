@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { Plus } from '@/components/icons';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 

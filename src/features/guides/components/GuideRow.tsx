@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
-import { Bookmark, CheckCircle2 } from 'lucide-react-native';
+import { Bookmark, CheckCircle2 } from '@/components/icons';
 import { View } from 'react-native';
 
-import { IconTile } from '@/components/ui/IconTile';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { readMinutes } from '@/data/content';
 import { useLocalDb } from '@/data/local-db';
 import { useT } from '@/i18n';
+import { typo } from '@/lib/typo';
 import { makeStyles, useTheme } from '@/theme/scheme';
 
 import { categoryLabel, categoryOf } from '../categories';
-import { CATEGORY_ICON } from '../category-icons';
+import { GuideThumb } from './GuideCover';
 
 /** Un guide dans une liste : de quoi il parle, combien de temps il prend, s'il est lu, et le signet pour le garder. */
 export function GuideRow({ g }: { g: { slug: string; title: string; category: string; readTime: string } }) {
@@ -22,13 +22,12 @@ export function GuideRow({ g }: { g: { slug: string; title: string; category: st
   const read = useLocalDb((s) => s.readGuides.includes(g.slug));
   const toggle = useLocalDb((s) => s.toggleSavedGuide);
   const cat = categoryOf(g.category);
-  const look = CATEGORY_ICON[cat];
   return (
     <PressableScale scaleTo={0.985} onPress={() => router.push({ pathname: '/(app)/guide/[id]', params: { id: g.slug } })} style={styles.row} accessibilityRole="button">
-      <IconTile icon={look.icon} tone={look.tone} size={44} radius={14} />
+      <GuideThumb slug={g.slug} category={g.category} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text variant="bodyStrong" numberOfLines={3}>
-          {g.title}
+          {typo(g.title)}
         </Text>
         <View style={styles.meta}>
           <Text variant="caption" color={c.muted}>
@@ -52,7 +51,7 @@ export function GuideRow({ g }: { g: { slug: string; title: string; category: st
 }
 
 const useStyles = makeStyles(() => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingStart: 14, paddingEnd: 4, minHeight: 72 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingStart: 12, paddingEnd: 4, minHeight: 100 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   save: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 }));

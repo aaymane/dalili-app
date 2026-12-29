@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowUp, FileText, Lock, Paperclip, RotateCcw, Zap } from 'lucide-react-native';
+import { ArrowUp, FileText, Lock, Paperclip, RotateCcw, Zap } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 

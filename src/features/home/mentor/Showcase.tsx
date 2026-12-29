@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarClock, Eye, PenLine, Star, type LucideIcon } from 'lucide-react-native';
+import { CalendarClock, Eye, PenLine, Star, type Icon } from '@/components/icons';
 import { View } from 'react-native';
 
 import { IconTile } from '@/components/ui/IconTile';
@@ -72,7 +72,7 @@ export function Showcase({ mentor, slots }: { mentor: MyMentor; slots: number })
   );
 }
 
-function Action({ icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
+function Action({ icon, label, onPress }: { icon: Icon; label: string; onPress: () => void }) {
   const { tones } = useTheme();
   const styles = useStyles();
   return (

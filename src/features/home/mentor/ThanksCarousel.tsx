@@ -1,4 +1,4 @@
-import { Heart, Quote, Star } from 'lucide-react-native';
+import { Heart, Quote, Star } from '@/components/icons';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarPlus, Check, MessageCircle, NotebookPen, Video, X } from 'lucide-react-native';
+import { CalendarPlus, Check, MessageCircle, NotebookPen, Video, X } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';

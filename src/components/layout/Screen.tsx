@@ -1,26 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, useWindowDimensions, View, type ScrollViewProps } from 'react-native';
 import Animated, { scrollTo, useAnimatedReaction, useAnimatedRef, useScrollOffset, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Horizon } from '@/components/material/Horizon';
+import { ArcSheet } from '@/components/material/ArcSheet';
+import { NightSky } from '@/components/material/NightSky';
 import { ScrollContext } from '@/components/motion/scroll';
 import { haptics } from '@/lib/haptics';
 
-import { useColors } from '@/theme/scheme';
+import { SchemeContext, useColors } from '@/theme/scheme';
 import type { Sky } from '@/theme/tokens';
 
+import { NightHero } from './NightHero';
 import { devScroll, useBarFollowsScroll } from './chrome';
 
 export const TAB_BAR_SPACE = 110;
 
 type Props = {
   children: ReactNode;
-  /** Le ciel en haut de l'écran : celui du rôle, qui s'éclaircit avec le parcours. */
+  /** La nuit du rôle en haut (en-tête, titre), la feuille courbe dessous (tout le reste). */
   sky?: Sky;
-  /** Une autre avancée que celle du parcours (0 → 1). */
+  /** Le jour qui se lève sur l'horizon, d'un écran à étapes au suivant (0 → 1). */
   dawn?: number;
+  /** Avec `sky` : le titre et sa phrase, posés sur la nuit. */
+  title?: string;
+  text?: string;
   /** Un décor à la place du ciel (fixe, derrière l'en-tête et le contenu). */
   backdrop?: ReactNode;
   scroll?: boolean;
@@ -39,7 +44,7 @@ type Props = {
 };
 
 /** Gabarit d'écran : dégradé haut, safe-area, scroll (tirer pour actualiser), footer collant. */
-export function Screen({ children, sky, dawn, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true, goTo }: Props) {
+export function Screen({ children, sky, dawn, title, text, backdrop, scroll = true, header, footer, padded = true, tabBar, bg, scrollProps, keyboard, refreshable = true, goTo }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -70,6 +75,23 @@ export function Screen({ children, sky, dawn, backdrop, scroll = true, header, f
       if (y >= 0 && y !== prev) scrollTo(scrollRef, 0, y, true);
     },
   );
+  const { height } = useWindowDimensions();
+  const night = !!sky && !backdrop;
+  // La nuit porte l'en-tête et le titre ; ce qui se lit vit sur la feuille.
+  const page = !night ? (
+    children
+  ) : (
+    <>
+      {title ? (
+        <SchemeContext value="dark">
+          <NightHero title={title} text={text} />
+        </SchemeContext>
+      ) : null}
+      <ArcSheet deep={scroll} fill={!scroll} style={[{ paddingTop: 6 }, padded && styles.pad, scroll && { minHeight: height * 0.6 }]}>
+        {children}
+      </ArcSheet>
+    </>
+  );
   const bottom = (tabBar ? TAB_BAR_SPACE : 24) + (footer ? 0 : insets.bottom);
   const content = scroll ? (
     <Animated.ScrollView
@@ -78,20 +100,20 @@ export function Screen({ children, sky, dawn, backdrop, scroll = true, header, f
       keyboardShouldPersistTaps="handled"
       refreshControl={refreshable ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.muted} colors={[c.electric]} /> : undefined}
       {...scrollProps}
-      contentContainerStyle={[padded && styles.pad, { paddingBottom: bottom }, scrollProps?.contentContainerStyle]}>
-      {children}
+      contentContainerStyle={[padded && !night && styles.pad, { paddingBottom: bottom }, scrollProps?.contentContainerStyle]}>
+      {page}
     </Animated.ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, padded && styles.pad]}>{children}</View>
+    <View style={[{ flex: 1 }, padded && !night && styles.pad]}>{page}</View>
   );
 
   // L'en-tête lit aussi le défilement (liseré qui apparaît) : le contexte enveloppe tout l'écran.
   const body = (
     <ScrollContext value={scroll ? scrollY : null}>
       {backdrop}
-      {sky ? <Horizon sky={sky} dawn={dawn} base={bg ?? c.bg} /> : null}
+      {night ? <NightSky role={sky === 'mentor' || sky === 'sos' ? sky : 'student'} part={0.55} dawn={dawn} /> : null}
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        {header}
+        {night ? <SchemeContext value="dark">{header}</SchemeContext> : header}
         {content}
         {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>{footer}</View> : null}
       </View>

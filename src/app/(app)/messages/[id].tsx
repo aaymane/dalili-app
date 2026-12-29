@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, FileText, Flag, Image as ImageIcon, MessageCircleOff, ShieldAlert } from 'lucide-react-native';
+import { Camera, FileText, Flag, Image as ImageIcon, MessageCircleOff, ShieldAlert } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -29,8 +29,8 @@ import { haptics } from '@/lib/haptics';
 import { pickPdf, pickPhoto } from '@/lib/pick';
 import { useRoleTheme } from '@/theme';
 import { rise } from '@/theme/motion';
-import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { makeStyles, themeFor, useTheme } from '@/theme/scheme';
+import { aurora, radius } from '@/theme/tokens';
 
 /** Plus de 5 minutes entre deux messages, ou un autre auteur : on affiche l'heure sous la bulle. */
 const GAP_MS = 5 * 60_000;
@@ -38,6 +38,9 @@ const GAP_MS = 5 * 60_000;
 const tempId = () => `temp-${Date.now()}`;
 
 type AttachSource = 'camera' | 'library' | 'pdf';
+
+/** L'en-tête est toujours posé sur la nuit, quel que soit le thème. */
+const night = themeFor('dark').c;
 
 /** Une conversation : bulles, « en train d'écrire », envoi immédiat, signaler ou bloquer en haut. */
 export default function Thread() {
@@ -149,8 +152,8 @@ export default function Thread() {
         scroll={false}
         header={
           <View style={styles.header}>
-            <PressableScale onPress={() => router.back()} style={styles.round} accessibilityLabel={t('common.back')}>
-              <ChevronLeft size={20} color={colors.navy} />
+            <PressableScale onPress={() => router.back()} style={[styles.round, styles.onNight]} accessibilityLabel={t('common.back')}>
+              <ChevronLeft size={20} color={night.navy} />
             </PressableScale>
           </View>
         }>
@@ -170,21 +173,21 @@ export default function Thread() {
 
   const header = (
     <View style={styles.header}>
-      <PressableScale onPress={() => router.back()} style={styles.round} accessibilityLabel={t('common.back')}>
-        <ChevronLeft size={20} color={colors.navy} />
+      <PressableScale onPress={() => router.back()} style={[styles.round, styles.onNight]} accessibilityLabel={t('common.back')}>
+        <ChevronLeft size={20} color={night.navy} />
       </PressableScale>
-      <Avatar name={name || '?'} size={38} color={c?.asRole === 'student' ? colors.mentor : colors.electricLight} uri={c?.otherAvatarUrl} cacheKey={c?.otherAvatarPath} />
+      <Avatar name={name || '?'} size={38} color={c?.asRole === 'student' ? night.mentor : night.electricLight} uri={c?.otherAvatarUrl} cacheKey={c?.otherAvatarPath} />
       <View style={{ flex: 1 }}>
-        <Text variant="h3" numberOfLines={1}>
+        <Text variant="h3" color="#fff" numberOfLines={1}>
           {name}
         </Text>
-        <Text variant="caption" color={thread.typing ? theme.accent : colors.muted}>
+        <Text variant="caption" color={thread.typing ? aurora.dawnSoft : night.muted}>
           {thread.typing ? t('messages.typing') : c?.asRole === 'student' ? t('messages.yourMentor') : t('messages.student')}
         </Text>
       </View>
       {c?.bookingId || c?.asRole === 'student' ? (
-        <PressableScale onPress={() => setSafety(true)} style={styles.round} accessibilityLabel={t('messages.reportA11y', { name: first })}>
-          <Flag size={16} color={colors.subtle} />
+        <PressableScale onPress={() => setSafety(true)} style={[styles.round, styles.onNight]} accessibilityLabel={t('messages.reportA11y', { name: first })}>
+          <Flag size={16} color={night.subtle} />
         </PressableScale>
       ) : null}
     </View>
@@ -301,6 +304,7 @@ export default function Thread() {
 
 const useStyles = makeStyles(({ c, shadow }) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
+  onNight: { backgroundColor: 'rgba(255,255,255,0.12)', shadowOpacity: 0 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...shadow.sm },
   // Les messages partent du bas, près du clavier, comme dans toute messagerie.
   content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12, gap: 6, flexGrow: 1, justifyContent: 'flex-end' },

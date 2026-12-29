@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { AlertCircle, ArrowRight, Check, Home, MessagesSquare, Route, Users } from 'lucide-react-native';
+import { AlertCircle, ArrowRight, Check, Home, MessagesSquare, Route, Users } from '@/components/icons';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming, type AnimatedRef, type SharedValue } from 'react-native-reanimated';

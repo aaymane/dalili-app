@@ -1,4 +1,4 @@
-import { EyeOff, LockKeyhole, ShieldCheck, Trash2, type LucideIcon } from 'lucide-react-native';
+import { EyeOff, LockKeyhole, ShieldCheck, Trash2, type Icon } from '@/components/icons';
 import { Platform, Switch, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
@@ -27,7 +27,7 @@ export function SecurityCard({ support }: { support: LockSupport | 'checking' })
     if (next) unlockVault();
   };
 
-  const lines: [LucideIcon, string][] = [
+  const lines: [Icon, string][] = [
     [ShieldCheck, t('vault.security.private')],
     [EyeOff, t('vault.security.clean')],
     [Trash2, demo ? t('vault.security.demo') : t('vault.security.account')],
