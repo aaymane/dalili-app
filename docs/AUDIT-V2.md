@@ -156,6 +156,13 @@ mode sombre et de l'arabe.
 - Nombre de places au choix (30 imposé avant), ville modifiable, heure passée refusée, un double appui ne publie plus deux fois.
 - **Conditions d'utilisation** : brouillon dans `docs/legal/CGU-brouillon.md`. La page n'existe pas encore sur le site.
 
+## Vague 10 : groupes sur demande (29/12)
+
+- **Mentor** : « Qui peut entrer ? » à la création (tout le monde, ou sur demande). Les demandes se lisent dans l'onglet Communauté et sur la page du groupe : prénom, pays, ville, puis Accepter ou Refuser.
+- **Étudiant** : « Demander à entrer », avec ce que le mentor verra écrit avant l'envoi. Il peut annuler. Après un refus, il peut redemander au bout de 30 jours.
+- **Base** : migration `20261229120000_groupes_sur_demande.sql`, testée dans une base jetable, **pas appliquée en ligne**. Le choix reste caché tant qu'elle ne l'est pas.
+- **Reste** : l'alerte sur le téléphone (demande reçue, demande acceptée) demande un changement sur le site.
+
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et
 Hôtes, vues Chemin et Calendrier, page « Découvrir » d'une école, tableau du jour J, page d'un étudiant (mentor).

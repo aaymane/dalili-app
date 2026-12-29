@@ -1008,7 +1008,12 @@
       "successCta": "See the group",
       "needName": "Give your group a name.",
       "needCity": "In which city?",
-      "who": "Any DALILI student can join this group. Posts can be read once you’re a member."
+      "who": "Any DALILI student can join this group. Posts can be read once you’re a member.",
+      "door": "Who can come in?",
+      "open": "Everyone",
+      "onRequest": "On request",
+      "whoAsk": "Students ask, you accept or decline. The group’s name stays visible. Posts and members don’t.",
+      "successAsk": "Students can now ask to come in. You’ll read their requests here, in the group."
     },
     "event": {
       "leave": "Cancel my spot",
@@ -1083,7 +1088,33 @@
     "quietCity": "Nothing planned in {{city}} yet",
     "quietCityText": "Join a group in your city: that’s where outings are planned.",
     "cityGroups": "Groups in your city",
-    "previewA11y": "Preview of the card students will see"
+    "previewA11y": "Preview of the card students will see",
+    "ask": {
+      "cta": "Ask to join",
+      "short": "Ask",
+      "a11y": "Ask to join “{{name}}”",
+      "seen": "The group’s mentor will see your first name, last initial, country and arrival city.",
+      "waiting": "Requested",
+      "closed": "Closed",
+      "sentTitle": "Request sent",
+      "sentText": "The group’s mentor will read it. The group opens here if they accept.",
+      "cancel": "Cancel my request",
+      "cancelled": "Request cancelled.",
+      "refused": "Your request wasn’t accepted. You can join another group in your city.",
+      "lockedText": "Once your request is accepted, you’ll see the posts, events and members.",
+      "leaveText": "You won’t see the discussions or the members anymore. To come back, you’ll need to ask again."
+    },
+    "requests": {
+      "title_one": "{{count}} request to read",
+      "title_other": "{{count}} requests to read",
+      "goingTo": "Going to {{city}}",
+      "accept": "Accept",
+      "refuse": "Decline",
+      "accepted": "{{name}} is now in the group.",
+      "refused": "Request declined.",
+      "gone": "This request was withdrawn.",
+      "someone": "A student"
+    }
   },
   "mentors": {
     "lang": {
@@ -1525,6 +1556,10 @@
       "community": {
         "title": "Your posts in the community",
         "text": "Visible to members of the groups you join."
+      },
+      "joinRequests": {
+        "title": "Your requests to join a group",
+        "text": "The group’s mentor sees your first name, last initial, country and arrival city. An accepted or cancelled request is erased; a declined one is kept until you delete your account."
       },
       "mentor": {
         "title": "Your conversations with a mentor",

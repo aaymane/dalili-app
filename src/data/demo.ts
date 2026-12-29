@@ -2,7 +2,7 @@
  * Données de démonstration (MODE DÉMO, sans Supabase).
  * Personnes fictives — les mêmes structures existent dans `supabase/seed.sql`.
  */
-import type { CommunityEvent, Group, Mentor, Partner, Post } from './types';
+import type { CommunityEvent, Group, GroupRequest, Mentor, Partner, Post } from './types';
 
 const inDays = (d: number, h = 20, m = 0) => {
   const x = new Date();
@@ -196,7 +196,7 @@ export const demoGroups: Group[] = [
     description: 'Stages, alternances et hackathons pour les étudiants tech à Lyon.',
     tags: ['Stages', 'Tech'],
     members: 50,
-    privacy: 'public',
+    privacy: 'private',
     cover: ['#A855F7', '#1E3A8A'],
     emoji: '💻',
   },
@@ -341,3 +341,10 @@ export const demoMentorRequests = [
   { id: 'r2', student: 'Hiba Saidi', origin: 'Tunis', topic: 'Logement CROUS', when: inDays(2, 14, 30), status: 'pending' as const },
   { id: 'r3', student: 'Amine Djebbar', origin: 'Alger', topic: 'Dossier CAF', when: inDays(3, 10, 30), status: 'accepted' as const },
 ];
+
+/** Mode démo : deux étudiants qui demandent à entrer dans chacun de tes groupes sur demande. */
+export const demoRequests = (groupIds: string[]): GroupRequest[] =>
+  groupIds.flatMap((groupId) => [
+    { id: `${groupId}-r1`, groupId, name: 'Inès B.', country: 'TN', city: 'Lyon', createdAt: new Date(Date.now() - 26 * 3_600_000).toISOString() },
+    { id: `${groupId}-r2`, groupId, name: 'Amadou D.', country: 'SN', city: 'Lyon', createdAt: new Date(Date.now() - 3 * 3_600_000).toISOString() },
+  ]);

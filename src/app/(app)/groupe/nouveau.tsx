@@ -1,8 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
-import { Users } from '@/components/icons';
+import { Lock, Users } from '@/components/icons';
 
 import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
@@ -12,10 +13,13 @@ import { Button } from '@/components/ui/Button';
 import { ArrowRight } from '@/components/ui/DirIcons';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
+import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { DEFAULT_COVER } from '@/data/cover';
 import { remoteCreateGroup, uploadCover } from '@/data/api';
+import { useOnRequestReady } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
+import type { Group } from '@/data/types';
 import { Emblem } from '@/features/community/components/Artwork';
 import { GroupPoster } from '@/features/community/components/GroupCard';
 import { CoverPicker } from '@/features/community/cover';
@@ -37,7 +41,7 @@ const COVERS: { colors: readonly [string, string]; emoji: string }[] = [
 
 /**
  * Création de groupe. En haut, la vraie carte que verront les étudiants : elle se remplit pendant que tu écris.
- * Pas de choix « privé » : dans la base, tout étudiant peut rejoindre un groupe. On dit donc ce qui est vrai.
+ * « Sur demande » n'apparaît que si la base sait vraiment garder la porte (migration `groupes_sur_demande`).
  */
 /** Seuls les mentors validés créent les groupes (la base le garantit aussi) : un étudiant revient à la Communauté. */
 export default function NewGroupRoute() {
@@ -53,12 +57,15 @@ function NewGroup() {
   const { width } = useWindowDimensions();
   const [errors, setErrors] = useState<{ name?: string; city?: string }>({});
   const profile = useProfile((s) => s.profile);
+  const qc = useQueryClient();
   const addGroup = useLocalDb((s) => s.addGroup);
   const [cover, setCover] = useState(0);
   const [name, setName] = useState('');
   const [city, setCity] = useState(profile.mentorCity ?? profile.destinationCity ?? '');
   const [desc, setDesc] = useState('');
   const [created, setCreated] = useState<string | null>(null);
+  const [privacy, setPrivacy] = useState<Group['privacy']>('public');
+  const canAsk = useOnRequestReady();
   const [loading, setLoading] = useState(false);
   // Photo facultative : envoyée une fois le groupe créé (son dossier porte son identifiant).
   const [photo, setPhoto] = useState<string | null>(null);
@@ -68,11 +75,13 @@ function NewGroup() {
     setErrors(e);
     if (e.name || e.city) return haptics.warning();
     setLoading(true);
-    const base = { name: name.trim(), city: city.trim(), description: desc.trim(), tags: [], privacy: 'public' as const, cover: COVERS[cover].colors, emoji: COVERS[cover].emoji };
+    const base = { name: name.trim(), city: city.trim(), description: desc.trim(), tags: [], privacy, cover: COVERS[cover].colors, emoji: COVERS[cover].emoji };
     try {
       const remote = await remoteCreateGroup(base);
       const g = remote ?? { ...base, id: `g-${Date.now()}`, members: 1 };
       addGroup(g);
+      // La base t'a mis dans ton groupe : on relit tes adhésions.
+      void qc.invalidateQueries({ queryKey: ['groups'] });
       if (photo) await uploadCover('groups', g.id, photo).catch(() => toast(t('community.cover.failedAfter'), 'info'));
       setCreated(g.id);
     } catch {
@@ -88,7 +97,7 @@ function NewGroup() {
         <View style={{ alignItems: 'center' }} pointerEvents="none" accessible accessibilityLabel={t('community.previewA11y')}>
           <GroupPoster
             width={Math.min(width - 96, 300)}
-            g={{ id: 'draft', name: name.trim() || t('community.newGroup.name'), city: city.trim(), description: '', tags: [], members: 1, privacy: 'public', cover: COVERS[cover].colors, emoji: COVERS[cover].emoji, coverUrl: photo, isMine: false, isMember: false }}
+            g={{ id: 'draft', name: name.trim() || t('community.newGroup.name'), city: city.trim(), description: '', tags: [], members: 1, privacy, onRequest: privacy === 'private', request: null, cover: COVERS[cover].colors, emoji: COVERS[cover].emoji, coverUrl: photo, isMine: false, isMember: false }}
           />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
@@ -102,17 +111,23 @@ function NewGroup() {
         <Input label={t('community.newGroup.name')} placeholder={t('community.newGroup.namePlaceholder')} value={name} onChangeText={setName} maxLength={80} error={errors.name} />
         <Input label={t('community.newGroup.city')} placeholder={t('community.newGroup.cityPlaceholder')} value={city} onChangeText={setCity} error={errors.city} />
         <Input label={t('community.description')} placeholder={t('community.newGroup.descPlaceholder')} value={desc} onChangeText={setDesc} multiline />
+        {canAsk ? (
+          <View style={{ gap: 10 }}>
+            <Text variant="bodyStrong">{t('community.newGroup.door')}</Text>
+            <Segmented kind="track" accent={theme.accent} value={privacy} onChange={setPrivacy} options={[{ value: 'public', label: t('community.newGroup.open') }, { value: 'private', label: t('community.newGroup.onRequest') }]} />
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
-          <Users size={18} color={colors.subtle} />
+          {privacy === 'private' ? <Lock size={18} color={colors.subtle} /> : <Users size={18} color={colors.subtle} />}
           <Text variant="small" color={colors.subtle} style={{ flex: 1 }}>
-            {t('community.newGroup.who')}
+            {t(privacy === 'private' ? 'community.newGroup.whoAsk' : 'community.newGroup.who')}
           </Text>
         </View>
       </View>
       <SuccessModal
         visible={!!created}
         title={t('community.newGroup.successTitle')}
-        message={t('community.newGroup.successText')}
+        message={t(privacy === 'private' ? 'community.newGroup.successAsk' : 'community.newGroup.successText')}
         cta={t('community.newGroup.successCta')}
         onCta={() => {
           const id = created!;

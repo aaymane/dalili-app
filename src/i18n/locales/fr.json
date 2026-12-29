@@ -1008,7 +1008,12 @@
       "successCta": "Voir le groupe",
       "needName": "Donne un nom à ton groupe.",
       "needCity": "Dans quelle ville ?",
-      "who": "Tout étudiant DALILI peut rejoindre ce groupe. Les publications se lisent une fois membre."
+      "who": "Tout étudiant DALILI peut rejoindre ce groupe. Les publications se lisent une fois membre.",
+      "door": "Qui peut entrer ?",
+      "open": "Tout le monde",
+      "onRequest": "Sur demande",
+      "whoAsk": "L’étudiant demande, tu acceptes ou tu refuses. Le nom du groupe reste visible. Les publications et les membres, non.",
+      "successAsk": "Les étudiants peuvent maintenant demander à entrer. Tu liras leurs demandes ici, dans le groupe."
     },
     "event": {
       "leave": "Se désinscrire",
@@ -1083,7 +1088,33 @@
     "quietCity": "Rien de prévu à {{city}} pour l’instant",
     "quietCityText": "Rejoins un groupe de ta ville : c’est là que les sorties se préparent.",
     "cityGroups": "Les groupes de ta ville",
-    "previewA11y": "Aperçu de la carte que verront les étudiants"
+    "previewA11y": "Aperçu de la carte que verront les étudiants",
+    "ask": {
+      "cta": "Demander à entrer",
+      "short": "Demander",
+      "a11y": "Demander à entrer dans « {{name}} »",
+      "seen": "Le mentor du groupe verra ton prénom, l’initiale de ton nom, ton pays et ta ville d’arrivée.",
+      "waiting": "Demandé",
+      "closed": "Fermé",
+      "sentTitle": "Demande envoyée",
+      "sentText": "Le mentor du groupe va la lire. Le groupe s’ouvrira ici s’il l’accepte.",
+      "cancel": "Annuler ma demande",
+      "cancelled": "Demande annulée.",
+      "refused": "Ta demande n’a pas été acceptée. Tu peux rejoindre un autre groupe de ta ville.",
+      "lockedText": "Une fois ta demande acceptée, tu verras les publications, les événements et les membres.",
+      "leaveText": "Tu ne verras plus les discussions ni les membres. Pour revenir, il faudra refaire une demande."
+    },
+    "requests": {
+      "title_one": "{{count}} demande à lire",
+      "title_other": "{{count}} demandes à lire",
+      "goingTo": "Va à {{city}}",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "accepted": "{{name}} fait partie du groupe.",
+      "refused": "Demande refusée.",
+      "gone": "Cette demande a été retirée.",
+      "someone": "Un étudiant"
+    }
   },
   "mentors": {
     "lang": {
@@ -1525,6 +1556,10 @@
       "community": {
         "title": "Tes messages dans la communauté",
         "text": "Visibles par les membres des groupes que tu rejoins."
+      },
+      "joinRequests": {
+        "title": "Tes demandes pour entrer dans un groupe",
+        "text": "Le mentor du groupe voit ton prénom, l’initiale de ton nom, ton pays et ta ville d’arrivée. Une demande acceptée ou annulée est effacée ; un refus est gardé jusqu’à la suppression de ton compte."
       },
       "mentor": {
         "title": "Tes conversations avec un mentor",

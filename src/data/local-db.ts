@@ -13,6 +13,9 @@ import type { Booking, CommunityEvent, Group, LocalComment, Mentor, Post } from 
  */
 type LocalDb = {
   joinedGroups: string[];
+  /** Mode démo : les groupes sur demande où ta demande attend, et les demandes auxquelles tu as répondu (mentor). */
+  askedGroups: string[];
+  answeredRequests: string[];
   createdGroups: Group[];
   posts: Post[];
   /** Mode démo : tes commentaires (avec Supabase, la base est la vérité). */
@@ -38,6 +41,8 @@ type LocalDb = {
   covers: Record<string, string>;
 
   toggleGroup: (id: string) => void;
+  toggleAsk: (id: string) => void;
+  answerRequest: (id: string) => void;
   addGroup: (g: Group) => void;
   addPost: (p: Post) => void;
   /** Mode démo : modifier ou supprimer ce que tu as écrit, sur le téléphone. */
@@ -66,6 +71,8 @@ type LocalDb = {
 
 const initial = {
   joinedGroups: [] as string[],
+  askedGroups: [] as string[],
+  answeredRequests: [] as string[],
   createdGroups: [] as Group[],
   posts: [] as Post[],
   comments: [] as LocalComment[],
@@ -92,6 +99,8 @@ export const useLocalDb = create<LocalDb>()(
     (set) => ({
       ...initial,
       toggleGroup: (id) => set((s) => ({ joinedGroups: toggleIn(s.joinedGroups, id) })),
+      toggleAsk: (id) => set((s) => ({ askedGroups: toggleIn(s.askedGroups, id) })),
+      answerRequest: (id) => set((s) => ({ answeredRequests: [...new Set([...s.answeredRequests, id])] })),
       addGroup: (g) => set((s) => ({ createdGroups: [g, ...s.createdGroups], joinedGroups: [...s.joinedGroups, g.id] })),
       addPost: (p) => set((s) => ({ posts: [p, ...s.posts] })),
       editPost: (id, body) => set((s) => ({ posts: s.posts.map((p) => (p.id === id ? { ...p, body, editedAt: new Date().toISOString() } : p)) })),

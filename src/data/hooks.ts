@@ -6,7 +6,10 @@ import {
   fetchGroups,
   fetchMentors,
   fetchMyBookings,
+  fetchGroupRequests,
   fetchMyGroupIds,
+  fetchMyJoinRequests,
+  remoteAnswerRequest,
   fetchPosts,
   remoteCancelBooking,
   remoteDeletePost,
@@ -20,11 +23,15 @@ import { notifyServer } from '@/features/notifications/push';
 import { t } from '@/i18n';
 
 import { useLocalDb } from './local-db';
-import type { CommunityEvent, Booking, Post } from './types';
+import { demoRequests } from './demo';
+import type { Booking, CommunityEvent, Group, GroupRequest, Post } from './types';
 
 const MY_BOOKINGS = ['bookings', 'mine'] as const;
 /** Tes adhésions aux groupes (base), sous la clé des groupes : actualiser les groupes les relit aussi. */
 export const MY_GROUPS = ['groups', 'mine'] as const;
+/** Tes demandes d'entrée, et celles que tu dois lire (mentor). */
+export const MY_REQUESTS = ['groups', 'my-requests'] as const;
+const TO_ANSWER = ['groups', 'to-answer'] as const;
 
 /**
  * Tes demandes et rendez-vous. Avec un compte : la base (la réponse du mentor est relue à chaque retour sur l'app, voir lib/query.ts).
@@ -70,8 +77,10 @@ export function useGroups() {
   const q = useQuery({ queryKey: ['groups', 'list'], queryFn: fetchGroups });
   // Membre ou non : la base le dit (avec un compte) ; en démo, ce qui a été rejoint sur ce téléphone.
   const mine = useQuery({ queryKey: MY_GROUPS, queryFn: fetchMyGroupIds });
+  const requests = useQuery({ queryKey: MY_REQUESTS, queryFn: fetchMyJoinRequests });
   const created = useLocalDb((s) => s.createdGroups);
   const joined = useLocalDb((s) => s.joinedGroups);
+  const asked = useLocalDb((s) => s.askedGroups);
   const covers = useLocalDb((s) => s.covers);
   const uid = useAuth((s) => s.user?.id);
   const data = useMemo(() => {
@@ -80,16 +89,56 @@ export function useGroups() {
     const all = [...created.filter((c) => !remote.some((r) => r.id === c.id)), ...remote];
     const demo = !Array.isArray(mine.data);
     const memberOf = demo ? joined : (mine.data as string[]);
+    const mineToo = (g: Group) => created.some((c) => c.id === g.id) || (!!uid && g.createdBy === uid);
     return all.map((g) => ({
       ...g,
+      // Sur demande : il faut l'accord du mentor. Son créateur, lui, entre toujours.
+      onRequest: g.privacy === 'private' && !mineToo(g) && requests.data?.available !== false,
+      request: (requests.data ? requests.data.status[g.id] : asked.includes(g.id) ? 'pending' : undefined) ?? null,
       coverUrl: (covers[g.id] as string | undefined) ?? g.coverUrl ?? null,
-      isMine: created.some((c) => c.id === g.id) || (!!uid && g.createdBy === uid),
+      isMine: mineToo(g),
       isMember: memberOf.includes(g.id),
       // Avec un compte, le nombre de membres vient de la base (déjà à jour) ; en démo, on ajoute le tien.
       members: g.members + (demo && joined.includes(g.id) && !created.some((c) => c.id === g.id) ? 1 : 0),
     }));
-  }, [q.data, mine.data, created, joined, covers, uid]);
+  }, [q.data, mine.data, requests.data, created, joined, asked, covers, uid]);
   return { ...q, data };
+}
+
+/** Peut-on créer un groupe sur demande ? Seulement si la base sait le protéger (toujours vrai en démo). */
+export function useOnRequestReady() {
+  const { data } = useQuery({ queryKey: MY_REQUESTS, queryFn: fetchMyJoinRequests });
+  return data === null || data?.available === true;
+}
+
+/** Les demandes à lire sur tes groupes, la plus ancienne d'abord. En démo : deux exemples sur ton groupe sur demande. */
+export function useGroupRequests(groupId?: string) {
+  const q = useQuery({ queryKey: TO_ANSWER, queryFn: fetchGroupRequests });
+  const created = useLocalDb((s) => s.createdGroups);
+  const answered = useLocalDb((s) => s.answeredRequests);
+  return useMemo(() => {
+    const all = q.data === null ? demoRequests(created.filter((g) => g.privacy === 'private').map((g) => g.id)).filter((r) => !answered.includes(r.id)) : (q.data ?? []);
+    return groupId ? all.filter((r) => r.groupId === groupId) : all;
+  }, [q.data, created, answered, groupId]);
+}
+
+/** Répondre à une demande : elle part tout de suite de la liste, et revient si la base refuse. */
+export function useAnswerRequest() {
+  const qc = useQueryClient();
+  const answerLocal = useLocalDb((s) => s.answerRequest);
+  return useMutation({
+    mutationFn: ({ id, accept }: { id: string; accept: boolean }) => remoteAnswerRequest(id, accept),
+    onMutate: ({ id }) => {
+      const before = qc.getQueryData<GroupRequest[] | null>(TO_ANSWER);
+      if (before) qc.setQueryData<GroupRequest[]>(TO_ANSWER, before.filter((r) => r.id !== id));
+      else answerLocal(id);
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(TO_ANSWER, ctx.before);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['groups'] }),
+  });
 }
 
 export function useGroup(id?: string) {

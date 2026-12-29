@@ -9,7 +9,7 @@ import { coverOf } from './cover';
 import { demoEvents, demoGroups, demoMentors, demoPosts } from './demo';
 import { useLocalDb } from './local-db';
 import { avatarUrls, fileName, prepareJpeg, removeFiles, signedUrls, uploadFile, type Bucket } from './media';
-import type { Booking, CommunityEvent, Group, Mentor, Post } from './types';
+import type { Booking, CommunityEvent, Group, GroupRequest, JoinRequestStatus, Mentor, Post } from './types';
 
 /* ---------- Mappers (snake_case SQL → camelCase app) ---------- */
 
@@ -230,6 +230,53 @@ export async function remoteJoinGroup(groupId: string, join: boolean) {
     ? await supabase.from('group_members').upsert({ group_id: groupId, user_id: u.user.id }, { ignoreDuplicates: true })
     : await supabase.from('group_members').delete().match({ group_id: groupId, user_id: u.user.id });
   if (error) throw error;
+}
+
+/** La table ou la fonction n'existe pas encore dans la base (migration `groupes_sur_demande` pas appliquée). */
+const notDeployed = (e: { code?: string }) => ['42P01', '42883', 'PGRST202', 'PGRST205'].includes(e.code ?? '');
+
+/**
+ * Tes demandes pour entrer dans un groupe sur demande. `null` en mode démo (le téléphone s'en souvient).
+ * `available: false` tant que la base ne sait pas protéger ces groupes : l'app ne propose alors pas d'en créer.
+ */
+export async function fetchMyJoinRequests(): Promise<{ available: boolean; status: Record<string, JoinRequestStatus> } | null> {
+  if (!supabase || (await noSession())) return null;
+  const { data, error } = await supabase.from('group_requests').select('group_id, status');
+  if (error && notDeployed(error)) return { available: false, status: {} };
+  if (error) throw error;
+  return { available: true, status: Object.fromEntries((data ?? []).map((r) => [r.group_id, r.status])) };
+}
+
+/** Demander à entrer, ou retirer sa demande. Rend l'état de la demande (`null` : retirée, ou mode démo). */
+export async function remoteAskToJoin(groupId: string, ask: boolean): Promise<JoinRequestStatus | null> {
+  if (!supabase) return null;
+  const { data: s } = await supabase.auth.getSession();
+  if (!s.session) return null;
+  if (!ask) {
+    const { error } = await supabase.from('group_requests').delete().match({ group_id: groupId, user_id: s.session.user.id });
+    if (error) throw error;
+    return null;
+  }
+  const { data, error } = await supabase.rpc('ask_to_join', { p_group: groupId });
+  if (error) throw error;
+  return data as JoinRequestStatus;
+}
+
+/** Les demandes en attente sur les groupes que tu as créés. `null` en mode démo. */
+export async function fetchGroupRequests(): Promise<GroupRequest[] | null> {
+  if (!supabase || (await noSession())) return null;
+  const { data, error } = await supabase.rpc('group_requests_to_answer');
+  if (error && notDeployed(error)) return [];
+  if (error) throw error;
+  return ((data ?? []) as Row[]).map((r) => ({ id: r.id, groupId: r.group_id, name: r.name ?? '', country: r.country ?? null, city: r.city ?? null, createdAt: r.created_at }));
+}
+
+/** Accepter ou refuser. `false` : la demande n'est plus là (retirée entre-temps). */
+export async function remoteAnswerRequest(id: string, accept: boolean): Promise<boolean> {
+  if (!supabase || (await noSession())) return true;
+  const { data, error } = await supabase.rpc('answer_group_request', { p_request: id, p_accept: accept });
+  if (error) throw error;
+  return data === true;
 }
 
 /**

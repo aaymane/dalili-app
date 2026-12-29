@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Trash2 } from '@/components/icons';
+import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Users, Trash2 } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -23,6 +23,7 @@ const KEPT = [
   { icon: Map, key: 'profile' },
   { icon: ImageIcon, key: 'photo' },
   { icon: MessageCircle, key: 'community' },
+  { icon: Users, key: 'joinRequests' },
   { icon: ImageIcon, key: 'groupPhotos' },
   { icon: MessageCircle, key: 'mentor' },
   { icon: Paperclip, key: 'attachments' },

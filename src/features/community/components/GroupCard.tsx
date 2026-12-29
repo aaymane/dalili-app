@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Check } from '@/components/icons';
+import { Check, Hourglass } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 
 import { toast } from '@/components/feedback/Toast';
@@ -9,9 +9,10 @@ import { GlassCard, GlassTicket } from '@/components/material/SoftGlass';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { remoteJoinGroup } from '@/data/api';
-import { MY_GROUPS, type EventWithState, type GroupWithState } from '@/data/hooks';
+import { remoteAskToJoin, remoteJoinGroup } from '@/data/api';
+import { MY_GROUPS, MY_REQUESTS, type EventWithState, type GroupWithState } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
+import type { JoinRequestStatus } from '@/data/types';
 import { t, useT } from '@/i18n';
 import { formatTime, monthShort, relativeDays, weekdayName } from '@/lib/date';
 import { usePhotoColors } from '@/lib/usePhotoColors';
@@ -26,12 +27,43 @@ const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 /**
  * Rejoindre ou quitter un groupe. Avec un compte, la base est la vérité : l'écran change tout de suite, puis relit
  * la base (et revient en arrière si elle refuse). En démo, c'est ce téléphone qui s'en souvient.
+ * Dans un groupe sur demande, le même geste envoie la demande, ou la retire si elle attend.
  */
 export function useJoinGroup() {
   const toggle = useLocalDb((s) => s.toggleGroup);
   const qc = useQueryClient();
-  return (g: { id: string; name: string; isMember: boolean }) => {
+  const toggleAsk = useLocalDb((s) => s.toggleAsk);
+  type Requests = { available: boolean; status: Record<string, JoinRequestStatus> } | null;
+
+  const ask = (g: Joinable) => {
+    if (g.request === 'refused') return;
+    const sending = g.request !== 'pending';
+    const before = qc.getQueryData<Requests>(MY_REQUESTS);
+    const show = (status: JoinRequestStatus | null) => {
+      const now = qc.getQueryData<Requests>(MY_REQUESTS);
+      if (!now) return;
+      const { [g.id]: _gone, ...others } = now.status;
+      const next: Requests = { ...now, status: status ? { ...others, [g.id]: status } : others };
+      qc.setQueryData(MY_REQUESTS, next);
+    };
+    if (before) show(sending ? 'pending' : null);
+    else toggleAsk(g.id);
+    remoteAskToJoin(g.id, sending)
+      .then((status) => {
+        if (before) show(status);
+        toast(t(!sending ? 'community.ask.cancelled' : status === 'refused' ? 'community.ask.refused' : 'community.ask.sentTitle'), sending && status !== 'refused' ? 'success' : 'info');
+        return qc.invalidateQueries({ queryKey: ['groups'] });
+      })
+      .catch(() => {
+        if (before) qc.setQueryData(MY_REQUESTS, before);
+        else toggleAsk(g.id);
+        toast(t('community.joinFailed'), 'info');
+      });
+  };
+
+  return (g: Joinable) => {
     const join = !g.isMember;
+    if (join && g.onRequest) return ask(g);
     const before = qc.getQueryData<string[] | null>(MY_GROUPS);
     if (Array.isArray(before)) qc.setQueryData<string[]>(MY_GROUPS, join ? [...new Set([...before, g.id])] : before.filter((id) => id !== g.id));
     else toggle(g.id);
@@ -46,6 +78,8 @@ export function useJoinGroup() {
       });
   };
 }
+
+type Joinable = Pick<GroupWithState, 'id' | 'name' | 'isMember' | 'onRequest' | 'request'>;
 
 const openGroup = (id: string) => router.push({ pathname: '/(app)/groupe/[id]', params: { id } });
 const openEvent = (id: string) => router.push({ pathname: '/(app)/evenement/[id]', params: { id } });
@@ -93,8 +127,9 @@ export function GroupRow({ g }: { g: GroupWithState }) {
   );
 }
 
-/** « Rejoindre », en relief : bleu tant que tu n'y es pas, coche turquoise ensuite. */
+/** « Rejoindre » (ou « Demander »), en relief : bleu tant que tu n'y es pas, coche turquoise ensuite. */
 function JoinPill({ g }: { g: GroupWithState }) {
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const join = useJoinGroup();
@@ -107,13 +142,23 @@ function JoinPill({ g }: { g: GroupWithState }) {
         </Text>
       </View>
     );
+  // La demande est partie (ou a été refusée) : la suite se lit sur la page du groupe.
+  if (g.onRequest && g.request)
+    return (
+      <View style={styles.waiting}>
+        <Hourglass size={13} color={c.subtle} />
+        <Text variant="caption" color={c.subtle}>
+          {t(g.request === 'pending' ? 'community.ask.waiting' : 'community.ask.closed')}
+        </Text>
+      </View>
+    );
   return (
-    <PressableScale haptic="select" hitSlop={6} onPress={() => join(g)} accessibilityRole="button" accessibilityLabel={t('community.joinA11y', { name: g.name })}>
+    <PressableScale haptic="select" hitSlop={6} onPress={() => join(g)} accessibilityRole="button" accessibilityLabel={t(g.onRequest ? 'community.ask.a11y' : 'community.joinA11y', { name: g.name })}>
       <View style={styles.join}>
         <LinearGradient colors={tactile.electric.face} style={StyleSheet.absoluteFill} />
         <View style={[StyleSheet.absoluteFill, styles.joinEdge]} />
         <Text variant="smallStrong" color="#fff">
-          {t('community.join')}
+          {t(g.onRequest ? 'community.ask.short' : 'community.join')}
         </Text>
       </View>
     </PressableScale>
@@ -246,6 +291,7 @@ const useStyles = makeStyles(({ c }) => ({
   join: { height: 36, paddingHorizontal: 18, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   joinEdge: { borderRadius: 18, boxShadow: 'inset 0px 1px 1px rgba(255,255,255,0.6), inset 0px -3px 5px rgba(6,20,90,0.25)' },
   member: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: '#CFF5EA' },
+  waiting: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.fill },
   poster: { flex: 1, paddingHorizontal: 20, paddingTop: PLATE - 22 },
   posterJoin: { position: 'absolute', start: 20, bottom: 20 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },

@@ -33,6 +33,8 @@ import { useAppearance, type Preference } from '@/theme/scheme';
  * /dev-profil?p=salma&faites=tout → même profil, tout le parcours coché (écran « tout est fait »).
  * /dev-profil?p=salma&coffre=1 → même profil, coffre de démo rempli (titre de séjour qui expire dans 20 jours, passeport
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
+ * /dev-profil?p=salma&demandes=1 → étudiante : sa demande attend sur « Tech Étudiants Lyon ». Avec role=mentor : son groupe
+ *   sur demande `g-dev`, et deux demandes à lire.
  * /dev-profil?sortie=1 → déconnecte (écran de bienvenue). `theme=light|dark|system` → apparence, avec n'importe quel profil.
  * /dev-profil?p=salma&depuis=30 → même profil, parcours commencé il y a 30 jours (pour voir une étape en retard).
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
@@ -78,7 +80,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -94,6 +96,7 @@ export default function DevProfil() {
     sortie?: string;
     depuis?: string;
     appel?: string;
+    demandes?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -133,6 +136,15 @@ export default function DevProfil() {
         ...s.bookings.filter((b) => b.id !== 'dev-appel'),
       ],
     }));
+    useLocalDb.setState((s) => ({
+      answeredRequests: [],
+      askedGroups: demandes && role !== 'mentor' ? ['g-tech-lyon'] : [],
+      joinedGroups: [...s.joinedGroups.filter((id) => id !== 'g-dev'), ...(demandes && role === 'mentor' ? ['g-dev'] : [])],
+      createdGroups: [
+        ...(demandes && role === 'mentor' ? [{ id: 'g-dev', name: 'Algériens à Lyon', city: 'Lyon', description: 'On s’entraide avant et après l’arrivée.', tags: [], members: 1, privacy: 'private' as const, cover: ['#38BDF8', '#065F46'] as const, emoji: '🌿' }] : []),
+        ...s.createdGroups.filter((g) => g.id !== 'g-dev'),
+      ],
+    }));
     if (langue) useLanguage.getState().setPreference(langue);
     if (coffre) {
       // Des fiches sans fichier (PDF) : assez pour voir la liste, les badges et la date d'expiration.
@@ -154,7 +166,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

@@ -18,6 +18,7 @@ import { Chip } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { useEvents, useGroups, type EventWithState } from '@/data/hooks';
 import { EventInvite, EventRow, GroupPoster, GroupRow, INVITE_W } from '@/features/community/components/GroupCard';
+import { RequestsNotice } from '@/features/community/components/JoinRequests';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { daysFromToday } from '@/lib/date';
@@ -129,6 +130,11 @@ export default function Communaute() {
         </SchemeContext>
 
         <ArcSheet style={{ gap: 30, minHeight: 480 }}>
+          {isMentor ? (
+            <View style={[styles.gutter, { paddingTop: 10 }]}>
+              <RequestsNotice groups={groups} onOpen={(id) => router.push({ pathname: '/(app)/groupe/[id]', params: { id } })} />
+            </View>
+          ) : null}
           <Animated.View entering={rise()} style={{ gap: 12 }}>
             <Text variant="h2" style={styles.gutter}>
               {home ? elide(t('community.eventsIn', { city: home })) : t('community.upcoming')}

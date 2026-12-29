@@ -39,6 +39,7 @@ export type Group = {
   description: string;
   tags: string[];
   members: number;
+  /** `private` = sur demande : l'étudiant demande, le mentor qui a créé le groupe accepte (la base le garantit). */
   privacy: 'public' | 'private';
   cover: readonly [string, string];
   emoji: string;
@@ -48,6 +49,12 @@ export type Group = {
   /** Le compte qui l'a créé : lui seul change la photo. */
   createdBy?: string | null;
 };
+
+/** Ta demande pour entrer dans un groupe sur demande. Acceptée, elle disparaît : tu es membre. */
+export type JoinRequestStatus = 'pending' | 'refused';
+
+/** Une demande à lire, côté mentor : juste de quoi décider. */
+export type GroupRequest = { id: string; groupId: string; name: string; country: string | null; city: string | null; createdAt: string };
 
 export type Post = {
   id: string;

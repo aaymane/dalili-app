@@ -1442,6 +1442,76 @@ select tests.must_count('publication effacée : le signalement garde la copie du
   $q$select * from public.mentorat_reports where post_id is null and content_excerpt = 'Message choquant'$q$, 1);
 rollback;
 
+-- ───────────── groupes sur demande : l'étudiant demande, le mentor du groupe répond ─────────────
+begin;
+insert into public.mentors (id, user_id, first_name, last_name, city, is_active) values
+  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-00000000000c', 'Yassine', 'Kadiri', 'Lyon', true) on conflict do nothing;
+insert into public.groups (id, name, city, privacy, created_by) values
+  ('00000000-0000-0000-0000-0000000000d1', 'Sur demande', 'Lyon', 'private', '00000000-0000-0000-0000-00000000000c'),
+  ('00000000-0000-0000-0000-0000000000d2', 'Ouvert', 'Lyon', 'public', '00000000-0000-0000-0000-00000000000c');
+update public.profiles set first_name = 'Aymen', last_name = 'Alaoui', country = 'MA', destination_city = 'Lyon' where id = '00000000-0000-0000-0000-00000000000a';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select tests.must_count('le créateur est membre de ses deux groupes', 'select * from public.group_members where user_id = auth.uid()', 2);
+insert into public.posts (group_id, body) values ('00000000-0000-0000-0000-0000000000d1', 'Entre nous');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select tests.must_count('A voit que le groupe existe', $q$select * from public.groups where id = '00000000-0000-0000-0000-0000000000d1'$q$, 1);
+select tests.must_count('A ne voit pas ses membres', $q$select * from public.group_members where group_id = '00000000-0000-0000-0000-0000000000d1'$q$, 0);
+select tests.must_count('A voit les membres du groupe ouvert', $q$select * from public.group_members where group_id = '00000000-0000-0000-0000-0000000000d2'$q$, 1);
+select tests.must_fail('A s''ajoute seul au groupe sur demande', $q$insert into public.group_members (group_id) values ('00000000-0000-0000-0000-0000000000d1')$q$);
+select tests.must_fail('A s''ajoute seul, comme le fait l''app', $q$insert into public.group_members (group_id, user_id) values ('00000000-0000-0000-0000-0000000000d1', auth.uid()) on conflict do nothing$q$);
+select tests.must_fail('A écrit une demande à la main', $q$insert into public.group_requests (group_id, user_id) values ('00000000-0000-0000-0000-0000000000d1', auth.uid())$q$);
+select tests.must_fail('A demande à entrer dans un groupe ouvert', $q$select public.ask_to_join('00000000-0000-0000-0000-0000000000d2')$q$);
+select tests.must_count('A demande', $q$select 1 where public.ask_to_join('00000000-0000-0000-0000-0000000000d1') = 'pending'$q$, 1);
+select tests.must_count('A redemande : toujours une seule demande', $q$select 1 where public.ask_to_join('00000000-0000-0000-0000-0000000000d1') = 'pending'$q$, 1);
+select tests.must_count('A lit sa demande', 'select * from public.group_requests', 1);
+select tests.must_fail('A change le statut de sa demande', $q$update public.group_requests set status = 'refused'$q$);
+select tests.must_count('A ne peut pas accepter sa propre demande', $q$select 1 where public.answer_group_request((select id from public.group_requests), true)$q$, 0);
+select tests.must_count('A, en attente, ne lit rien du groupe', 'select * from public.posts_with_author', 0);
+select tests.must_count('A n''a aucune demande à traiter', 'select * from public.group_requests_to_answer()', 0);
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.must_count('B ne voit pas la demande de A', 'select * from public.group_requests', 0);
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select tests.must_count('le mentor lit « Prénom N. », le pays et la ville, rien de plus',
+  $q$select * from public.group_requests_to_answer() where name = 'Aymen A.' and country = 'MA' and city = 'Lyon'$q$, 1);
+select tests.must_count('le mentor ne lit pas la table des demandes', 'select * from public.group_requests', 0);
+select tests.must_count('le mentor accepte', $q$select 1 where public.answer_group_request((select id from public.group_requests_to_answer()), true)$q$, 1);
+select tests.must_count('plus de demande en attente', 'select * from public.group_requests_to_answer()', 0);
+select tests.must_count('le groupe compte deux membres', $q$select * from public.groups where id = '00000000-0000-0000-0000-0000000000d1' and members_count = 2$q$, 1);
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select tests.must_count('A, accepté, lit le groupe', 'select * from public.posts_with_author', 1);
+select tests.must_count('… et voit ses membres', $q$select * from public.group_members where group_id = '00000000-0000-0000-0000-0000000000d1'$q$, 2);
+delete from public.group_members where group_id = '00000000-0000-0000-0000-0000000000d1' and user_id = auth.uid();
+select tests.must_fail('A est parti : il ne revient pas sans demander', $q$insert into public.group_members (group_id) values ('00000000-0000-0000-0000-0000000000d1')$q$);
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+delete from public.group_requests;
+select tests.must_count('A retire sa demande', 'select * from public.group_requests', 0);
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select public.answer_group_request((select id from public.group_requests_to_answer()), false);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select tests.must_count('refusé : redemander tout de suite ne change rien', $q$select 1 where public.ask_to_join('00000000-0000-0000-0000-0000000000d1') = 'refused'$q$, 1);
+delete from public.group_requests;
+select tests.must_count('… et A n''efface pas le refus', $q$select * from public.group_requests where status = 'refused'$q$, 1);
+reset role;
+update public.group_requests set answered_at = now() - interval '31 days';
+set local role authenticated;
+select tests.must_count('30 jours plus tard, A peut redemander', $q$select 1 where public.ask_to_join('00000000-0000-0000-0000-0000000000d1') = 'pending'$q$, 1);
+reset role;
+insert into public.mentorat_blocks (blocker_id, blocked_id) values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select tests.must_count('une personne bloquée n''apparaît pas dans les demandes', 'select * from public.group_requests_to_answer()', 0);
+set local role anon;
+select tests.must_fail('anon demande', $q$select public.ask_to_join('00000000-0000-0000-0000-0000000000d1')$q$);
+select tests.must_fail('anon lit les demandes', 'select * from public.group_requests');
+rollback;
+
 -- ───────────── carnet du mentor ─────────────
 begin;
 insert into public.mentors (id, user_id, first_name, last_name, city, is_active) values

@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { useEvents, useGroup, usePosts } from '@/data/hooks';
 import { EventRow, useJoinGroup } from '@/features/community/components/GroupCard';
 import { Artwork, Emblem } from '@/features/community/components/Artwork';
+import { AskToJoin, JoinRequests } from '@/features/community/components/JoinRequests';
 import { Poster } from '@/features/community/components/Poster';
 import { AddCoverRow, useChangeCover } from '@/features/community/cover';
 import { PostCard } from '@/features/community/components/PostCard';
@@ -112,10 +113,14 @@ export default function GroupPage() {
                 <MoreHorizontal size={20} color={c.navy} />
               </PressableScale>
             </View>
+          ) : g.onRequest ? (
+            <AskToJoin g={g} />
           ) : (
             <Button label={t('community.group.join')} icon={<Plus size={16} color={c.white} strokeWidth={3} />} onPress={() => join(g)} />
           )}
         </Animated.View>
+
+        {g.isMine ? <JoinRequests groupId={g.id} /> : null}
 
         <Segmented
           kind="track"
@@ -135,7 +140,7 @@ export default function GroupPage() {
               {t('community.group.lockedTitle')}
             </Text>
             <Text variant="small" color={c.muted} align="center">
-              {t('community.group.lockedText')}
+              {t(g.onRequest ? 'community.ask.lockedText' : 'community.group.lockedText')}
             </Text>
           </Animated.View>
         ) : tab === 'feed' ? (
@@ -205,7 +210,7 @@ export default function GroupPage() {
         <View style={{ gap: 14 }}>
           <Text variant="h2">{t('community.group.leaveTitle', { name: g.name })}</Text>
           <Text variant="body" color={c.subtle}>
-            {t('community.group.leaveText')}
+            {t(g.onRequest ? 'community.ask.leaveText' : 'community.group.leaveText')}
           </Text>
           <Button
             label={t('community.group.leave')}

@@ -33,7 +33,7 @@ Dalili IA est une intelligence artificielle qui répond à partir de nos guides.
 
 ## 7. La communauté
 Est interdit : le harcèlement, la haine, les contenus sexuels ou violents, l'arnaque, le faux profil, la publicité, la demande d'argent, la publication des données d'une autre personne, et tout ce que la loi interdit.
-- Tout étudiant DALILI peut rejoindre un groupe : ne publie rien que tu ne dirais pas en public.
+- Tout étudiant DALILI peut rejoindre un groupe ouvert. Pour un groupe « sur demande », le mentor qui l'a créé accepte ou refuse. Dans les deux cas, ne publie rien que tu ne dirais pas en public.
 - Les événements sont organisés par les mentors, pas par DALILI. `[À DÉCIDER : responsabilité et règles pour les événements payants]`
 
 ## 8. Signaler, bloquer, sanctionner
