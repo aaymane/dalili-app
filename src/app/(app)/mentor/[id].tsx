@@ -30,7 +30,7 @@ import { avatarTone } from '@/features/mentors/tone';
 import { useConversationWithMentor } from '@/features/messages/hooks';
 import { useProfile } from '@/features/profile/store';
 import { SafetySheet } from '@/features/safety/components/SafetySheet';
-import { useIsRTL, useT } from '@/i18n';
+import { formatDecimal, useIsRTL, useT } from '@/i18n';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
@@ -110,7 +110,7 @@ export default function MentorProfile() {
 
   const book = (topic?: string) => bookMentor(m.id, { topic });
   const facts = [
-    { value: m.rating.toFixed(1), label: t('mentors.profile.rating'), star: true },
+    { value: formatDecimal(m.rating), label: t('mentors.profile.rating'), star: true },
     { value: String(m.sessions), label: t('mentors.profile.sessions') },
     { value: t('mentors.profile.hours', { n: m.responseHours }), label: t('mentors.profile.response') },
   ];

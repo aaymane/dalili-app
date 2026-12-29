@@ -127,7 +127,7 @@ export default function Budget() {
         <View style={{ gap: 8 }}>
           <Text variant="h2">{t('tools.budget.visaTitle')}</Text>
           <Text variant="body" color={c.subtle}>
-            <Trans i18nKey="tools.budget.visa" values={{ amount: resources.display, gross: b.gross, city: cityName }} components={{ strong: <Text variant="bodyStrong" /> }} />
+            <Trans t={t} i18nKey="tools.budget.visa" values={{ amount: resources.display, gross: b.gross, city: cityName }} components={{ strong: <Text variant="bodyStrong" /> }} />
           </Text>
           <PressableScale onPress={() => openLink(resources.current.source)} accessibilityRole="link" accessibilityLabel={t('tools.budget.source', { label: resources.current.sourceLabel })} style={styles.link}>
             <Text variant="smallStrong" color={c.electric}>

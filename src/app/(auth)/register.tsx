@@ -204,7 +204,7 @@ export default function Register() {
                 {cgu && <Check size={14} color="#fff" strokeWidth={3} />}
               </View>
               <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
-                <Trans
+                <Trans t={t}
                   i18nKey="auth.register.cgu"
                   components={{ terms: <Text variant="smallStrong" />, privacy: <Text variant="smallStrong" color={c.electric} accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${env.siteUrl}/confidentialite`)} /> }}
                 />

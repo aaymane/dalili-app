@@ -295,7 +295,8 @@ const useStyles = makeStyles(({ c, shadow }) => ({
     backgroundColor: c.electricSoft,
   },
   badgeDark: {
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    // Assez sombre pour se lire sur n'importe quelle photo d'école, même claire.
+    backgroundColor: 'rgba(6,14,48,0.62)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.22)',
   },

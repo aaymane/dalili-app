@@ -6,7 +6,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
 import type { Mentor } from '@/data/types';
-import { useT } from '@/i18n';
+import { formatDecimal, useT } from '@/i18n';
 import { formatTime } from '@/lib/date';
 import { makeStyles, useTheme } from '@/theme/scheme';
 
@@ -41,7 +41,7 @@ export function MentorRow({ m, match, why, next, keep }: { m: Mentor; match?: Ma
             {m.sessions > 0 ? (
               <>
                 <Star size={12} color={c.warning} fill={c.warning} style={{ marginStart: 4 }} />
-                <Text variant="smallStrong">{m.rating.toFixed(1)}</Text>
+                <Text variant="smallStrong">{formatDecimal(m.rating)}</Text>
               </>
             ) : null}
           </View>

@@ -90,7 +90,7 @@ function VerifyNight() {
             {t('auth.verify.title')}
           </Text>
           <Text variant="body" color={c.subtle} align="center">
-            <Trans i18nKey="auth.verify.sent" values={{ email }} components={{ strong: <Text variant="bodyStrong" /> }} />
+            <Trans t={t} i18nKey="auth.verify.sent" values={{ email }} components={{ strong: <Text variant="bodyStrong" /> }} />
           </Text>
         </Animated.View>
 

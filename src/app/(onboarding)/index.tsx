@@ -66,7 +66,7 @@ function WelcomeNight() {
             </Text>
           </Text>
           <Text variant="body" color={c.subtle} align="center" style={{ maxWidth: 300 }}>
-            <Trans i18nKey="onboarding.welcome.intro" components={{ brand: <Text variant="bodyStrong" color={aurora.glacier} /> }} />
+            <Trans t={t} i18nKey="onboarding.welcome.intro" components={{ brand: <Text variant="bodyStrong" color={aurora.glacier} /> }} />
           </Text>
         </Animated.View>
         <Animated.View entering={rise(320)} style={{ marginTop: 8 }}>

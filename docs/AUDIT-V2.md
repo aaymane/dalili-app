@@ -161,9 +161,16 @@ mode sombre et de l'arabe.
 - **Mentor** : « Qui peut entrer ? » à la création (tout le monde, ou sur demande). Les demandes se lisent dans l'onglet Communauté et sur la page du groupe : prénom, pays, ville, puis Accepter ou Refuser.
 - **Étudiant** : « Demander à entrer », avec ce que le mentor verra écrit avant l'envoi. Il peut annuler. Après un refus, il peut redemander au bout de 30 jours.
 - **Base** : migration `20261229120000_groupes_sur_demande.sql`, testée dans une base jetable, puis appliquée en ligne le 29/12.
-- **Alertes sur le téléphone** (demande reçue, demande acceptée) : prêtes. À mettre en ligne : la branche `feat/alertes-groupes` du site, puis la migration `20261229180000_alertes_groupes.sql`.
+- **Alertes sur le téléphone** (demande reçue, demande acceptée) : migration `20261229180000_alertes_groupes.sql` appliquée le 29/12. Reste à fusionner la branche `feat/alertes-groupes` du site.
+
+## Vague 11 : les écrans jamais vus (29/12)
+
+Vus en français clair : onglets Guides, Écoles et Hôtes, vues Chemin et Calendrier, « Découvrir » et fiche d'une école, documents, lexique, agenda, fiche publique, créneaux, profil et page d'un étudiant (mentor).
+
+- **Corrigé** : après un changement de langue, le titre de l'accueil restait dans l'ancienne langue (même protection ajoutée aux 4 autres textes du même type).
+- **Corrigé** : badge « École partenaire » illisible sur une photo claire ; écoles présentées pour « le Maghreb » seulement ; heures « 08:00 » au lieu de « 08h00 » ; note « 5.0 » au lieu de « 5,0 ».
 
 ## Pas encore vérifié
-iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et
-Hôtes, vues Chemin et Calendrier, page « Découvrir » d'une école, tableau du jour J, page d'un étudiant (mentor).
+iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, tableau du jour J,
+document ouvert en plein écran, animations réduites.
 Mémoire : 1,1 à 1,3 Go en développement ; à mesurer sur une version de production avant de conclure.

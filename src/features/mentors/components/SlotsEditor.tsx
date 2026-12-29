@@ -10,7 +10,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
-import { useT } from '@/i18n';
+import { currentLanguage, useT } from '@/i18n';
 import { weekdayName } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import type { WeeklySlot } from '@/lib/paris';
@@ -140,7 +140,7 @@ export function SlotsEditor({ mentorId, initial }: { mentorId: string; initial: 
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: selected }}>
                   <Text variant="bodyStrong" color={selected ? c.bg : c.navy}>
-                    {tm}
+                    {currentLanguage() === 'fr' ? tm.replace(':', 'h') : tm}
                   </Text>
                 </PressableScale>
               );
