@@ -10,7 +10,7 @@ import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { ListRow } from '@/components/ui/ListRow';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -81,7 +81,7 @@ export default function VaultDocument() {
         <Animated.View entering={rise()}>
           {isPdf ? (
             <PressableScale onPress={open} scaleTo={0.98} style={[styles.preview, styles.pdf]} accessibilityLabel={t('vault.openA11y', { name: doc.title })}>
-              <IconTile icon={FileText} tone={CATEGORY_LOOK[doc.category].tone} size={72} />
+              <IconGlass icon={FileText} tone={CATEGORY_LOOK[doc.category].tone} size={72} />
               <Text variant="smallStrong" color={c.muted}>
                 {docMeta(doc)}
               </Text>

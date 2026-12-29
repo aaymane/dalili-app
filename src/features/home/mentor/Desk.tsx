@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { RingPortrait } from '@/components/ui/RingPortrait';
 import { Text } from '@/components/ui/Text';
@@ -43,7 +43,7 @@ export function TodoCard({ requests, slots, open }: { requests: MentorRequest[];
     <View style={styles.card}>
       {nudges.map((n) => (
         <PressableScale key={n.id} scaleTo={0.985} onPress={() => go(n)} style={styles.nudge}>
-          <IconTile icon={LOOK[n.kind].icon} tone={LOOK[n.kind].tone} size={36} />
+          <IconGlass icon={LOOK[n.kind].icon} tone={LOOK[n.kind].tone} size={36} />
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t(`mentorDesk.nudge.${n.kind}`, { name: n.request?.student ?? t('mentorHome.thisStudent') })}</Text>
             <Text variant="small" color={c.subtle} numberOfLines={1}>
@@ -105,7 +105,7 @@ export function RepliesRow() {
   return (
     <>
       <PressableScale onPress={() => setOpen(true)} scaleTo={0.985} style={[styles.card, styles.replies]}>
-        <IconTile icon={MessageSquareReply} tone="blue" size={44} />
+        <IconGlass icon={MessageSquareReply} tone="blue" size={44} />
         <View style={{ flex: 1 }}>
           <Text variant="bodyStrong">{t('mentorDesk.replies.title')}</Text>
           <Text variant="small" color={c.subtle}>

@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import { countryOf } from '@/features/journey/steps';
 import { useProfile } from '@/features/profile/store';
@@ -57,7 +57,7 @@ export function AnalyticsConsentSheet() {
   return (
     <BottomSheet visible={visible} onClose={() => answer(false)}>
       <View style={{ gap: 16 }}>
-        <IconTile icon={BarChart3} tone="blue" size={52} radius={17} />
+        <IconGlass icon={BarChart3} tone="blue" size={52} />
         <View style={{ gap: 6 }}>
           <Text variant="h2">{t('consent.title')}</Text>
           <Text variant="body" color={c.subtle}>

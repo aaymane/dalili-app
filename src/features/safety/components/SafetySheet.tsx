@@ -8,7 +8,7 @@ import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { toast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Chip } from '@/components/ui/Tag';
@@ -189,7 +189,7 @@ function Choice({ icon, tone, title, text, onPress }: { icon: Icon; tone: Tone; 
   const styles = useStyles();
   return (
     <PressableScale onPress={onPress} style={styles.choice} accessibilityRole="button" accessibilityLabel={title}>
-      <IconTile icon={icon} tone={tone} size={42} radius={14} />
+      <IconGlass icon={icon} tone={tone} size={42} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{title}</Text>
         <Text variant="small" color={c.subtle}>
@@ -210,7 +210,7 @@ function Danger({ onClose }: { onClose: () => void }) {
   if (!inFrance) {
     return (
       <View style={styles.danger}>
-        <IconTile icon={ShieldAlert} tone="red" size={36} radius={12} />
+        <IconGlass icon={ShieldAlert} tone="red" size={36} />
         <Text variant="small" style={{ flex: 1 }}>
           {t('safety.dangerAbroad')}
         </Text>
@@ -225,7 +225,7 @@ function Danger({ onClose }: { onClose: () => void }) {
       }}
       style={styles.danger}
       accessibilityLabel={t('safety.dangerA11y')}>
-      <IconTile icon={ShieldAlert} tone="red" size={36} radius={12} />
+      <IconGlass icon={ShieldAlert} tone="red" size={36} />
       <Text variant="small" style={{ flex: 1 }}>
         {t('safety.danger')}
       </Text>

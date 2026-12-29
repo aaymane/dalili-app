@@ -13,7 +13,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ChevronLeft } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { MAX_ATTACHMENT_BYTES } from '@/data/media';
@@ -160,7 +160,7 @@ export default function Thread() {
           </View>
         }>
         <Animated.View entering={rise()} style={styles.missing}>
-          <IconTile icon={MessageCircleOff} size={56} />
+          <IconGlass icon={MessageCircleOff} size={56} />
           <Text variant="h3" align="center">
             {t('messages.missingTitle')}
           </Text>

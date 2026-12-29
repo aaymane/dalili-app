@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { toast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Input } from '@/components/ui/Input';
 import { Text } from '@/components/ui/Text';
 import { setMyMentorName } from '@/features/mentors/api';
@@ -50,7 +50,7 @@ export function NameCard() {
   return (
     <Animated.View entering={rise(40)} style={styles.card}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconTile icon={UserRound} tone="blue" size={44} radius={14} />
+        <IconGlass icon={UserRound} tone="blue" size={44} />
         <View style={{ flex: 1 }}>
           <Text variant="h3">{t('nameCard.title')}</Text>
           <Text variant="small" color={c.subtle}>

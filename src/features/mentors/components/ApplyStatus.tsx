@@ -7,7 +7,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { isDemoMode } from '@/features/auth/store';
@@ -29,7 +29,7 @@ export function ApplyLocked() {
     <Screen sky="mentor" padded={false} header={<AppHeader back hideActions />}>
       <View style={styles.center}>
         <Animated.View entering={pop()}>
-          <IconTile icon={PlaneLanding} tone="green" size={84} radius={28} />
+          <IconGlass icon={PlaneLanding} tone="green" size={84} />
         </Animated.View>
         <Animated.View entering={rise(80)} style={{ gap: 10 }}>
           <Text variant="hero" align="center">

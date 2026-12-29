@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useScrollY } from '@/components/motion/scroll';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { readMinutes } from '@/data/content';
@@ -21,7 +21,7 @@ import { coverOf } from '../covers';
 export function GuideThumb({ slug, category }: { slug: string; category: string }) {
   const cover = coverOf(slug);
   const look = CATEGORY_ICON[categoryOf(category)];
-  if (!cover) return <IconTile icon={look.icon} tone={look.tone} size={64} radius={18} />;
+  if (!cover) return <IconGlass icon={look.icon} tone={look.tone} size={64} />;
   return <Image source={cover} style={styles.thumb} contentFit="cover" contentPosition="top" transition={160} accessible={false} />;
 }
 

@@ -6,7 +6,7 @@ import { Hourglass, Users } from '@/components/icons';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useAnswerRequest, useGroupRequests, type GroupWithState } from '@/data/hooks';
@@ -101,7 +101,7 @@ export function RequestsNotice({ groups, onOpen }: { groups: GroupWithState[]; o
   if (!first) return null;
   return (
     <PressableScale scaleTo={0.985} onPress={() => onOpen(first.id)} style={[styles.card, styles.who]} accessibilityRole="button">
-      <IconTile icon={Users} tone="green" size={44} radius={15} />
+      <IconGlass icon={Users} tone="green" size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="h3">{t('community.requests.title', { count: list.length })}</Text>
         <Text variant="small" color={c.subtle} numberOfLines={1}>
@@ -129,7 +129,7 @@ export function AskToJoin({ g }: { g: GroupWithState }) {
     return (
       <Animated.View key="pending" entering={rise()} style={[styles.card, { gap: 14 }]}>
         <View style={styles.who}>
-          <IconTile icon={Hourglass} tone="blue" size={44} radius={15} />
+          <IconGlass icon={Hourglass} tone="blue" size={44} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="h3">{t('community.ask.sentTitle')}</Text>
             <Text variant="small" color={c.subtle}>

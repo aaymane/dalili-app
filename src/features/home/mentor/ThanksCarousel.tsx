@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { Avatar } from '@/components/ui/Avatar';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import type { Mentor } from '@/data/types';
 import { useT } from '@/i18n';
@@ -78,7 +78,7 @@ export function ThanksCarousel({ reviews }: { reviews: Review[] }) {
   if (!reviews.length)
     return (
       <View style={[styles.card, styles.empty]}>
-        <IconTile icon={Heart} tone="green" size={44} radius={14} />
+        <IconGlass icon={Heart} tone="green" size={44} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong">{t('mentorHome.thanks.emptyTitle')}</Text>
           <Text variant="small" color={c.subtle}>

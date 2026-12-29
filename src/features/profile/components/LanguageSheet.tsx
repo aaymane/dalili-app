@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { toast } from '@/components/feedback/Toast';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { OptionCard } from '@/components/ui/OptionCard';
 import { Text } from '@/components/ui/Text';
 import { i18n, LANGUAGE_NAMES, LANGUAGES, resolveLanguage, systemLanguage, useLanguage, useT, type LanguagePreference } from '@/i18n';
@@ -46,7 +46,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
               key={o.value}
               title={o.title}
               subtitle={o.subtitle}
-              icon={o.value === 'system' ? <IconTile icon={Smartphone} tone="slate" size={38} radius={12} /> : undefined}
+              icon={o.value === 'system' ? <IconGlass icon={Smartphone} tone="slate" size={38} /> : undefined}
               selected={preference === o.value}
               onPress={() => choose(o.value)}
             />

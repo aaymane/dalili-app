@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { CalendarDays, Link2, MapPin, Ticket, Users } from '@/components/icons';
+import { CalendarDays, Link2, MapPin, Ticket, Users, type Icon } from '@/components/icons';
 import { useState, type ReactNode } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -13,6 +13,7 @@ import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
 import { Button } from '@/components/ui/Button';
 import { ArrowRight, ArrowUpRight } from '@/components/ui/DirIcons';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -39,12 +40,12 @@ const openMaps = (query: string) => {
 };
 
 /** Une ligne d'information : une icône, ce qu'il faut savoir, et parfois une action à droite. */
-function Fact({ icon, title, sub, right, children }: { icon: ReactNode; title: string; sub?: string; right?: ReactNode; children?: ReactNode }) {
+function Fact({ icon, title, sub, right, children }: { icon: Icon; title: string; sub?: string; right?: ReactNode; children?: ReactNode }) {
   const { c } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.fact}>
-      <View style={styles.factIcon}>{icon}</View>
+      <IconGlass icon={icon} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{title}</Text>
         {sub ? (
@@ -139,10 +140,10 @@ export default function EventPage() {
 
         <Animated.View entering={rise(80)}>
           <ListGroup>
-            <Fact icon={<CalendarDays size={18} color={c.subtle} />} title={upperFirst(formatLong(d))} sub={t('community.event.at', { time: formatTime(d) })} />
+            <Fact icon={CalendarDays} title={upperFirst(formatLong(d))} sub={t('community.event.at', { time: formatTime(d) })} />
             <PressableScale onPress={() => openMaps(`${e.place}, ${e.address}`)} scaleTo={0.985} accessibilityRole="link" accessibilityLabel={t('community.event.directionsA11y', { place: e.place })}>
               <Fact
-                icon={<MapPin size={18} color={c.subtle} />}
+                icon={MapPin}
                 title={e.place}
                 sub={e.address}
                 right={
@@ -152,15 +153,15 @@ export default function EventPage() {
                 }
               />
             </PressableScale>
-            <Fact icon={<Users size={18} color={c.subtle} />} title={full ? t('community.event.full') : t('community.event.spotsLeft', { count: left })}>
+            <Fact icon={Users} title={full ? t('community.event.full') : t('community.event.spotsLeft', { count: left })}>
               <View style={{ marginTop: 6 }}>
                 <SeatsBar attendees={e.attendees} capacity={e.capacity} />
               </View>
             </Fact>
-            <Fact icon={<Ticket size={18} color={c.subtle} />} title={e.price === 'free' ? t('community.event.free') : t('community.event.paid')} />
+            <Fact icon={Ticket} title={e.price === 'free' ? t('community.event.free') : t('community.event.paid')} />
             {e.link ? (
               <PressableScale onPress={() => WebBrowser.openBrowserAsync(e.link!)} scaleTo={0.985} accessibilityRole="link">
-                <Fact icon={<Link2 size={18} color={c.subtle} />} title={e.link.replace(/^https?:\/\//, '').replace(/\/$/, '')} sub={t('community.event.moreInfo')} right={<ArrowUpRight size={18} color={c.electric} />} />
+                <Fact icon={Link2} title={e.link.replace(/^https?:\/\//, '').replace(/\/$/, '')} sub={t('community.event.moreInfo')} right={<ArrowUpRight size={18} color={c.electric} />} />
               </PressableScale>
             ) : null}
           </ListGroup>
@@ -195,5 +196,4 @@ const useStyles = makeStyles(({ c }) => ({
   soon: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: 'rgba(6,14,48,0.5)' },
   day: { fontFamily: fonts.displayBold, fontSize: 132, lineHeight: 138, color: c.white, letterSpacing: -7 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 14 },
-  factIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
 }));

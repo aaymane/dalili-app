@@ -5,7 +5,7 @@ import { create } from 'zustand';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import { useStep } from '@/features/journey/steps';
 import { useT } from '@/i18n';
@@ -34,7 +34,7 @@ export function GlossarySheetHost() {
       {entry ? (
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconTile icon={BookOpen} tone="blue" />
+            <IconGlass icon={BookOpen} size={44} />
             <View style={{ flex: 1 }}>
               <Text variant="h1">{entry.term}</Text>
               {entry.full ? (

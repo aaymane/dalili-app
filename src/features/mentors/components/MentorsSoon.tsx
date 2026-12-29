@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Sparkles, UsersRound } from '@/components/icons';
 import { View } from 'react-native';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
@@ -16,7 +16,7 @@ export function MentorsSoon() {
   const styles = useStyles();
   return (
     <View style={styles.card}>
-      <IconTile icon={UsersRound} tone="green" size={46} radius={23} />
+      <IconGlass icon={UsersRound} tone="green" size={46} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text variant="bodyStrong">{t('mentors.soon.title')}</Text>
         <Text variant="small" color={c.muted}>

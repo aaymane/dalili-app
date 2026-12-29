@@ -8,7 +8,7 @@ import { toast } from '@/components/feedback/Toast';
 import { Screen } from '@/components/layout/Screen';
 import { StepHeader } from '@/components/layout/StepHeader';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useProfile } from '@/features/profile/store';
@@ -138,7 +138,7 @@ export function DocumentsScreen({ step, total, birthYear, onBack, onSent }: Prop
           return (
             <Animated.View key={kind} entering={enter(i + 1)} layout={reflow} style={[styles.card, done && styles.cardDone]}>
               <View style={styles.head} accessible accessibilityLabel={t('mentorApply.docA11y', { doc: label, state: done ? t('mentorApply.added') : t('mentorApply.toAdd') })}>
-                <IconTile icon={DOC_ICON[kind]} tone="green" size={48} radius={16} />
+                <IconGlass icon={DOC_ICON[kind]} tone="green" size={48} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text variant="h3">{label}</Text>
                   <Text variant="small" color={c.subtle}>

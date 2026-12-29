@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 
 import { Button } from '@/components/ui/Button';
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useContent } from '@/data/hooks';
@@ -31,7 +31,7 @@ export function DocumentRow({ doc, onPress }: { doc: VaultDoc; onPress: () => vo
       scaleTo={0.985}
       style={styles.row}
       accessibilityLabel={[t('vault.openA11y', { name: doc.title }), badge?.label].filter(Boolean).join('. ')}>
-      <IconTile icon={doc.type === 'application/pdf' ? FileText : ImageIcon} tone={CATEGORY_LOOK[doc.category].tone} size={40} />
+      <IconGlass icon={doc.type === 'application/pdf' ? FileText : ImageIcon} tone={CATEGORY_LOOK[doc.category].tone} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong" numberOfLines={1}>
           {doc.title}

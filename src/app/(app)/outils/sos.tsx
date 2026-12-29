@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import { Flame, HandHeart, HeartHandshake, HeartPulse, Landmark, MessagesIcon, Phone, Pill, ShieldAlert, Stethoscope, type Icon } from '@/components/icons';
 import { NightScreen } from '@/components/layout/NightScreen';
 import { TouchLight, useTouchLight } from '@/components/motion/TouchLight';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -63,7 +63,7 @@ export default function Sos() {
         <ListGroup>
           {USEFUL.map((u) => (
             <PressableScale key={u.n} scaleTo={0.985} onPress={() => call(u.n)} style={styles.row} accessibilityLabel={a11y(u)}>
-              <IconTile icon={u.icon} tone={u.tone} size={44} />
+              <IconGlass icon={u.icon} tone={u.tone} size={44} />
               <View style={{ flex: 1 }}>
                 <Text variant="bodyStrong">{t(`tools.sos.${u.key}.name`)}</Text>
                 <Text variant="small" color={c.subtle}>
@@ -78,7 +78,7 @@ export default function Sos() {
         </ListGroup>
       </Animated.View>
       <View style={styles.consulate}>
-        <IconTile icon={Landmark} tone="slate" size={44} />
+        <IconGlass icon={Landmark} tone="slate" size={44} />
         <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
           {t('tools.sos.consulate')}
         </Text>

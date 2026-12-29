@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ArrowRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Text } from '@/components/ui/Text';
@@ -106,7 +106,7 @@ export function NextStepCard() {
         {links.map((l, i) => (
           <Animated.View key={l.view} entering={pop(260 + i * 60)} style={{ flex: 1 }}>
             <PressableScale onPress={() => open(l.view)} style={styles.link} accessibilityLabel={l.label}>
-              <IconTile icon={l.icon} tone={l.tone} size={34} radius={11} />
+              <IconGlass icon={l.icon} tone={l.tone} size={34} />
               <Text variant="smallStrong" numberOfLines={1}>
                 {l.label}
               </Text>

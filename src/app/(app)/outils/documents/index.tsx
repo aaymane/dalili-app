@@ -8,7 +8,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Button } from '@/components/ui/Button';
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { AddFlow } from '@/features/documents/components/AddFlow';
@@ -86,7 +86,7 @@ export default function Vault() {
           </Text>
         ) : docs && docs.length === 0 ? (
           <Animated.View entering={rise(100)} style={styles.empty}>
-            <IconTile icon={FolderLock} tone="blue" size={48} />
+            <IconGlass icon={FolderLock} tone="blue" size={48} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="h3">{t('vault.emptyTitle')}</Text>
               <Text variant="small" color={c.muted}>

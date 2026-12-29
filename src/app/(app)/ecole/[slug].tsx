@@ -23,7 +23,7 @@ import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
 import { ChevronLeft, ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { openLink } from '@/features/guides/components/RichText';
@@ -254,7 +254,7 @@ export default function SchoolScreen() {
               </Text>
               <View style={styles.group}>
                 <PressableScale scaleTo={0.985} onPress={openMaps} style={styles.row} accessibilityLabel={t('schools.addressA11y', { address: school.address })}>
-                  <IconTile icon={MapPin} tone="blue" size={38} radius={12} />
+                  <IconGlass icon={MapPin} tone="blue" size={38} />
                   <Text variant="small" style={{ flex: 1 }}>
                     {school.address}
                   </Text>
@@ -262,7 +262,7 @@ export default function SchoolScreen() {
                 </PressableScale>
                 {school.transport.map((line) => (
                   <View key={line} style={[styles.row, styles.sep]}>
-                    <IconTile icon={transportIcon(line)} tone="slate" size={38} radius={12} />
+                    <IconGlass icon={transportIcon(line)} tone="slate" size={38} />
                     <Text variant="small" style={{ flex: 1 }}>
                       {line}
                     </Text>
@@ -273,7 +273,7 @@ export default function SchoolScreen() {
           ) : null}
 
           <Animated.View entering={enter(i++)} style={styles.intl}>
-            <IconTile icon={Globe} tone="violet" size={44} radius={14} />
+            <IconGlass icon={Globe} tone="violet" size={44} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text variant="h3">{t('schools.abroadTitle')}</Text>
               <Text variant="small" color={c.subtle}>

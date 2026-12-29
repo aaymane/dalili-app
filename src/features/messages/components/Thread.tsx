@@ -9,6 +9,7 @@ import { PhotoViewer } from '@/components/feedback/PhotoViewer';
 import { toast } from '@/components/feedback/Toast';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
@@ -74,9 +75,7 @@ function AttachmentView({ m, onLongPress }: { m: Message; onLongPress?: () => vo
       style={[styles.file, m.mine && styles.fileMine, (m.pending || m.failed) && { opacity: 0.6 }]}
       accessibilityRole="link"
       accessibilityLabel={t('messages.pdfA11y', { name: a.name })}>
-      <View style={styles.fileIcon}>
-        <FileText size={18} color={c.electric} />
-      </View>
+      <IconGlass icon={FileText} size={38} />
       <View style={{ flexShrink: 1 }}>
         <Text variant="smallStrong" numberOfLines={1}>
           {a.name}
@@ -304,5 +303,4 @@ const useStyles = makeStyles(({ c, scheme }) => ({
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: '82%', padding: 10, paddingEnd: 14, borderRadius: 18, backgroundColor: c.card, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line },
   fileMine: { borderColor: c.electricSoft },
   fileExpired: { backgroundColor: c.surface },
-  fileIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: c.electricSoft, alignItems: 'center', justifyContent: 'center' },
 }));

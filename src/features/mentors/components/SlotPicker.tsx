@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
@@ -33,7 +33,7 @@ export function SlotPicker({ slots, busy, value, onChange }: Props) {
   if (!free.length) {
     return (
       <Animated.View entering={enter(0)} style={[styles.card, styles.empty]}>
-        <IconTile icon={CalendarX2} tone="amber" size={48} radius={16} />
+        <IconGlass icon={CalendarX2} tone="amber" size={48} />
         <Text variant="bodyStrong" align="center">
           {t('mentors.book.noSlotTitle')}
         </Text>

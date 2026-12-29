@@ -1,7 +1,6 @@
 import { BadgeCheck, Bus, CreditCard, FileText, GraduationCap, Handshake, HeartPulse, House, Landmark, Languages, Plane, Receipt, ShieldCheck, Smartphone, Stethoscope, Wallet, type Icon } from '@/components/icons';
 
-import { IconTile } from '@/components/ui/IconTile';
-import type { Tone } from '@/theme/tokens';
+import { IconGlass } from '@/components/ui/IconGlass';
 
 import type { StepIcon as StepIconName } from '../steps';
 
@@ -30,19 +29,7 @@ export function StepIcon({ name, size = 20, color }: { name: StepIconName; size?
   return <I size={size} color={color} />;
 }
 
-const TONES: Partial<Record<StepIconName, Tone>> = {
-  languages: 'violet',
-  passport: 'amber',
-  file: 'amber',
-  receipt: 'amber',
-  wallet: 'amber',
-  bank: 'amber',
-  card: 'amber',
-  handshake: 'green',
-  health: 'green',
-  heart: 'green',
-};
-
-export function StepIconTile({ name, size = 42 }: { name: StepIconName; size?: number }) {
-  return <IconTile icon={MAP[name] ?? FileText} tone={TONES[name] ?? 'blue'} size={size} />;
+/** L'icône d'une étape dans son rond. `lit` : sur la carte bleue. */
+export function StepIconTile({ name, size = 42, lit }: { name: StepIconName; size?: number; lit?: boolean }) {
+  return <IconGlass icon={MAP[name] ?? FileText} lit={lit} size={size} />;
 }

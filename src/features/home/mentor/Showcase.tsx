@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { CalendarClock, Eye, PenLine, Star, type Icon } from '@/components/icons';
 import { View } from 'react-native';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Avatar } from '@/components/ui/Avatar';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -77,7 +77,7 @@ function Action({ icon, label, onPress }: { icon: Icon; label: string; onPress: 
   const styles = useStyles();
   return (
     <PressableScale onPress={onPress} style={styles.action} accessibilityLabel={label}>
-      <IconTile icon={icon} tone="green" size={34} />
+      <IconGlass icon={icon} tone="green" size={34} />
       <Text variant="smallStrong" color={tones.green.ink} align="center">
         {label}
       </Text>

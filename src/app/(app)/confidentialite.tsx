@@ -1,12 +1,13 @@
 import * as WebBrowser from 'expo-web-browser';
-import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Users, Trash2 } from '@/components/icons';
-import { useState, type ReactNode } from 'react';
+import { BadgeCheck, ExternalLink, Flag, FolderLock, GraduationCap, IdCard, Image as ImageIcon, KeyRound, Lock, Map, MessageCircle, Paperclip, Sparkles, Users, Trash2, type Icon } from '@/components/icons';
+import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ChevronRight } from '@/components/ui/DirIcons';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { DeleteAccountSheet } from '@/features/auth/components/DeleteAccountSheet';
@@ -40,12 +41,12 @@ const NEVER = [
   { icon: KeyRound, key: 'delete' },
 ] as const;
 
-function Item({ icon, title, text }: { icon: ReactNode; title?: string; text: string }) {
+function Item({ icon, title, text }: { icon: Icon; title?: string; text: string }) {
   const { c } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.item}>
-      <View style={styles.icon}>{icon}</View>
+      <IconGlass icon={icon} size={38} />
       <View style={{ flex: 1, gap: 2 }}>
         {title ? <Text variant="bodyStrong">{title}</Text> : null}
         <Text variant={title ? 'caption' : 'small'} color={title ? c.muted : c.navy}>
@@ -73,8 +74,8 @@ export default function Confidentialite() {
             <Text variant="overline" color={c.muted}>
               {t('privacy.kept')}
             </Text>
-            {KEPT.map(({ icon: Icon, key }) => (
-              <Item key={key} icon={<Icon size={16} color={c.electric} />} title={t(`privacy.items.${key}.title`)} text={t(`privacy.items.${key}.text`)} />
+            {KEPT.map(({ icon, key }) => (
+              <Item key={key} icon={icon} title={t(`privacy.items.${key}.title`)} text={t(`privacy.items.${key}.text`)} />
             ))}
           </Animated.View>
         )}
@@ -83,8 +84,8 @@ export default function Confidentialite() {
           <Text variant="overline" color={c.muted}>
             {t('privacy.promises')}
           </Text>
-          {NEVER.map(({ icon: Icon, key }) => (
-            <Item key={key} icon={<Icon size={16} color={c.electric} />} text={t(`privacy.never.${key}`)} />
+          {NEVER.map(({ icon, key }) => (
+            <Item key={key} icon={icon} text={t(`privacy.never.${key}`)} />
           ))}
         </Animated.View>
 
@@ -132,7 +133,6 @@ export default function Confidentialite() {
 const useStyles = makeStyles(({ c, shadow }) => ({
   card: { padding: 16, gap: 14, borderRadius: radius.xl, backgroundColor: c.surface, ...shadow.sm },
   item: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  icon: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.electricSoft, alignItems: 'center', justifyContent: 'center' },
   group: { borderRadius: radius.xl, backgroundColor: c.surface, paddingVertical: 4, ...shadow.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 52 },
   stats: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },

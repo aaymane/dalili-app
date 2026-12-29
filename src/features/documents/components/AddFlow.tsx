@@ -7,7 +7,7 @@ import Animated from 'react-native-reanimated';
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { toast } from '@/components/feedback/Toast';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Input } from '@/components/ui/Input';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -130,7 +130,7 @@ export function AddFlow({ visible, preset, onClose }: { visible: boolean; preset
             {SOURCES.map(({ source, icon }, i) => (
               <Animated.View key={source} entering={enter(i)}>
                 <PressableScale onPress={() => choose(source)} disabled={!!busy} scaleTo={0.985} style={styles.source}>
-                  <IconTile icon={icon} tone={source === 'scan' ? 'blue' : 'slate'} size={40} />
+                  <IconGlass icon={icon} tone={source === 'scan' ? 'blue' : 'slate'} size={40} />
                   <View style={{ flex: 1 }}>
                     <Text variant="bodyStrong">{t(`vault.sources.${source}`)}</Text>
                     <Text variant="caption" color={c.muted}>
@@ -156,7 +156,7 @@ export function AddFlow({ visible, preset, onClose }: { visible: boolean; preset
             {file.preview ? (
               <Image source={{ uri: file.preview }} style={styles.thumb} contentFit="cover" cachePolicy="none" accessibilityIgnoresInvertColors />
             ) : (
-              <IconTile icon={FileText} tone="blue" size={56} />
+              <IconGlass icon={FileText} tone="blue" size={56} />
             )}
             <Text variant="small" color={c.muted} style={{ flex: 1 }}>
               {file.type === 'application/pdf'

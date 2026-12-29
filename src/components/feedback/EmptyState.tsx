@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import { EASE_OUT, rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
@@ -27,7 +27,7 @@ export function EmptyState({ icon, tone = 'blue', title, text, children }: { ico
       <View style={styles.scene}>
         <View style={styles.clip}>
           <Animated.View style={sun}>
-            <IconTile icon={icon} tone={tone} size={56} radius={19} />
+            <IconGlass icon={icon} tone={tone} size={56} delay={0} />
           </Animated.View>
         </View>
         <Svg width={W} height={24}>

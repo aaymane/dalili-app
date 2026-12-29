@@ -12,7 +12,7 @@ import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
 import { NightSky } from '@/components/material/NightSky';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { OptionCard } from '@/components/ui/OptionCard';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -175,7 +175,7 @@ export default function ProfilIA() {
                   key={k}
                   kind="check"
                   title={concernLabel(k)}
-                  icon={<IconTile icon={CONCERN_ICON[k]} tone="blue" size={36} radius={11} />}
+                  icon={<IconGlass icon={CONCERN_ICON[k]} tone="blue" size={36} />}
                   selected={profile.concerns.includes(k)}
                   onPress={() => update({ concerns: profile.concerns.includes(k) ? profile.concerns.filter((c) => c !== k) : [...profile.concerns, k] })}
                 />

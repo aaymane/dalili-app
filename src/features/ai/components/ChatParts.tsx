@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { Input } from '@/components/ui/Input';
 import { Chip } from '@/components/ui/Tag';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -23,7 +23,7 @@ import { useT } from '@/i18n';
 import { relativeDays } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { iconDisc, radius } from '@/theme/tokens';
 import { rise } from '@/theme/motion';
 
 import { slugOf, type AssistantAction, type FeedbackReason, type SourceRef } from '../api';
@@ -98,7 +98,7 @@ export function SourcePills({ sources: all }: { sources: SourceRef[] }) {
  * Une étape qui ne concerne pas ton profil n'apparaît pas.
  */
 export function StepActions({ actions }: { actions: AssistantAction[] }) {
-  const { c, tones } = useTheme();
+  const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
   const j = useJourney();
@@ -115,9 +115,9 @@ export function StepActions({ actions }: { actions: AssistantAction[] }) {
             style={styles.action}
             accessibilityRole="button"
             accessibilityLabel={item.done ? t('ai.openStepDoneA11y', { title: item.step.title }) : t('ai.openStepA11y', { title: item.step.title })}>
-            <IconTile tone={item.done ? 'green' : 'blue'} size={40} radius={13}>
-              {item.done ? <Check size={20} color={tones.green.ink} strokeWidth={2.6} /> : <StepIcon name={item.step.icon} size={20} color={tones.blue.ink} />}
-            </IconTile>
+            <IconGlass tone={item.done ? 'green' : 'blue'} size={40}>
+              {item.done ? <Check size={20} color={iconDisc.done} strokeWidth={2.6} /> : <StepIcon name={item.step.icon} size={20} color={iconDisc.ink} />}
+            </IconGlass>
             <View style={{ flex: 1 }}>
               <Text variant="caption" color={c.muted}>
                 {item.done ? t('ai.stepDone') : t('ai.yourStep', { when: relativeDays(item.date) })}

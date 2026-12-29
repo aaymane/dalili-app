@@ -5,7 +5,7 @@ import { Alert, View } from 'react-native';
 
 import { toast } from '@/components/feedback/Toast';
 import { Avatar } from '@/components/ui/Avatar';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useCancelBooking } from '@/data/hooks';
@@ -50,7 +50,7 @@ export function BookingCard({ booking, mentor }: { booking: Booking; mentor: Men
     return (
       <View style={styles.pending} accessible accessibilityLabel={t('mentors.booking.pendingA11y', { name: mentor.firstName, when })}>
         <View style={styles.row}>
-          <IconTile icon={Hourglass} tone="amber" size={46} radius={15} />
+          <IconGlass icon={Hourglass} tone="amber" size={46} />
           <View style={{ flex: 1 }}>
             <Text variant="h3">{t('mentors.booking.sentTo', { name: mentor.firstName })}</Text>
             <Text variant="small" color={c.subtle}>

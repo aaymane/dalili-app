@@ -246,6 +246,16 @@ export const shadow = {
 
 export type ShadowSet = { [K in keyof typeof shadow]: (typeof shadow)[K] | { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number } };
 
+/** Le rond des icônes, pris sur l'en-tête : `night` sur la nuit, `day` sur une page claire, `lit` sur une plaque bleue allumée. */
+export const iconDisc = {
+  night: { backgroundColor: 'rgba(30,44,92,0.55)', borderColor: 'rgba(170,205,255,0.24)' },
+  day: { backgroundColor: '#141F4C', borderColor: 'rgba(120,150,235,0.55)' },
+  lit: { backgroundColor: 'rgba(255,255,255,0.20)', borderColor: 'rgba(255,255,255,0.42)' },
+  ink: '#FFFFFF',
+  danger: '#FF9A93',
+  done: '#8FF0CF',
+} as const;
+
 /** Un champ de verre posé sur la nuit : voile clair, arête haute lumineuse, lueur prise dans le bord bas. */
 export const nightGlass = {
   backgroundColor: 'rgba(130,165,255,0.15)',

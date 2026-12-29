@@ -11,7 +11,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useGroup, usePosts } from '@/data/hooks';
@@ -103,7 +103,7 @@ export default function PostScreen() {
         ListHeaderComponent={
           gone ? (
             <Animated.View entering={rise()} style={styles.gone}>
-              <IconTile icon={MessageSquareOff} size={56} />
+              <IconGlass icon={MessageSquareOff} size={56} />
               <Text variant="h3" align="center">
                 {t('community.post.goneTitle')}
               </Text>

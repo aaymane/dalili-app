@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -56,7 +56,7 @@ export function HostsSoon({ onMentors }: { onMentors: () => void }) {
         <ListGroup>
           {rows.map((r) => (
             <PressableScale key={r.title} scaleTo={0.985} onPress={r.go} style={styles.row} accessibilityRole="button">
-              <IconTile icon={r.icon} tone={r.tone} size={42} radius={13} />
+              <IconGlass icon={r.icon} tone={r.tone} size={42} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="bodyStrong">{r.title}</Text>
                 <Text variant="small" color={c.subtle}>

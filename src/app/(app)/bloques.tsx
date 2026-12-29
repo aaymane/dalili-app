@@ -6,7 +6,7 @@ import { toast } from '@/components/feedback/Toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { isDemoMode } from '@/features/auth/store';
@@ -59,7 +59,7 @@ export default function Bloques() {
           </Animated.View>
         ) : !blocks.isPending && !list.length ? (
           <Animated.View entering={rise()} style={[styles.card, styles.state]}>
-            <IconTile icon={ShieldCheck} tone="green" size={44} radius={14} />
+            <IconGlass icon={ShieldCheck} tone="green" size={44} />
             <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
               {isDemoMode ? t('blocked.emptyDemo') : t('blocked.empty')}
             </Text>

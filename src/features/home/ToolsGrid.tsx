@@ -3,7 +3,7 @@ import { BudgetIcon, DocumentsIcon, GuidesIcon, LexiconIcon, SosIcon, type Icon 
 import { ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useContent } from '@/data/hooks';
@@ -32,7 +32,7 @@ export function ToolsGrid({ except }: { except?: 'Guides' }) {
       {TOOLS.filter((x) => x.id !== except).map((tool, i) => (
         <Animated.View key={tool.id} entering={rise(i * 60)}>
           <PressableScale onPress={() => router.push(tool.href)} style={styles.tool}>
-            <IconTile icon={tool.icon} tone={tool.tone} size={40} radius={13} />
+            <IconGlass icon={tool.icon} tone={tool.tone} size={40} />
             <Text variant="smallStrong" style={{ marginTop: 8 }}>
               {t(`home.tool${tool.id}`)}
             </Text>

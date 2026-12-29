@@ -9,7 +9,7 @@ import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
 import { Reveal } from '@/components/motion/Reveal';
 import { ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Text } from '@/components/ui/Text';
@@ -119,7 +119,7 @@ function CharterCard() {
   const styles = useStyles();
   return (
     <PressableScale onPress={() => router.push('/(app)/charte-mentor')} style={[styles.surface, styles.charter]} accessibilityRole="button">
-      <IconTile icon={ShieldCheck} tone="green" size={44} radius={14} />
+      <IconGlass icon={ShieldCheck} tone="green" size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{t('mentorHome.charter')}</Text>
         <Text variant="small" color={c.subtle}>
@@ -137,7 +137,7 @@ function OfflineCard({ onRetry }: { onRetry: () => void }) {
   const styles = useStyles();
   return (
     <View style={[styles.surface, styles.row]}>
-      <IconTile icon={WifiOff} tone="slate" size={44} radius={14} />
+      <IconGlass icon={WifiOff} tone="slate" size={44} />
       <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
         {t('common.offline')}
       </Text>

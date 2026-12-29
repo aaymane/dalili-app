@@ -12,7 +12,7 @@ import { NightSky } from '@/components/material/NightSky';
 import { SpatialCard } from '@/components/material/SpatialCard';
 import { SwipeAway } from '@/components/motion/SwipeAway';
 import { ArrowRight, ChevronRight } from '@/components/ui/DirIcons';
-import { IconTile } from '@/components/ui/IconTile';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { ListGroup } from '@/components/ui/ListGroup';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -75,7 +75,7 @@ function Row({ n, fresh }: { n: FeedItem; fresh: boolean }) {
   const { icon, tone } = LOOK[n.kind];
   return (
     <PressableScale scaleTo={0.985} onPress={() => open(n)} style={styles.row} accessibilityRole="button" accessibilityLabel={[fresh ? t('notifications.news') : '', n.title, n.sub].filter(Boolean).join('. ')}>
-      <IconTile icon={icon} tone={tone} size={44} radius={14} />
+      <IconGlass icon={icon} tone={tone} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong" numberOfLines={2}>
           {n.title}

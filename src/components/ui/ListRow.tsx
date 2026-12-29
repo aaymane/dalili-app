@@ -7,12 +7,13 @@ import { rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 
 import { ChevronRight } from './DirIcons';
+import { IconGlass } from './IconGlass';
 import { ListGroup } from './ListGroup';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 /**
- * Une ligne de liste (réglages, raccourcis) : une icône sobre dans un rond neutre, le libellé, une précision,
+ * Une ligne de liste (réglages, raccourcis) : une icône maison dans son rond de nuit, le libellé, une précision,
  * et une flèche, un interrupteur ou rien. `danger` : action qui sort ou supprime (rouge).
  */
 export function ListRow({ icon: Icon, label, sub, onPress, right, danger }: { icon: Icon; label: string; sub?: string; onPress?: () => void; right?: ReactNode; danger?: boolean }) {
@@ -37,14 +38,8 @@ export function ListRow({ icon: Icon, label, sub, onPress, right, danger }: { ic
 }
 
 /** L'icône d'une ligne, seule (pour une ligne au contenu particulier, comme « Apparence »). */
-export function ListIcon({ icon: Icon, danger }: { icon: Icon; danger?: boolean }) {
-  const { c } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={[styles.icon, danger && { backgroundColor: c.dangerSoft }]}>
-      <Icon size={18} color={danger ? c.danger : c.navy} />
-    </View>
-  );
+export function ListIcon({ icon, danger }: { icon: Icon; danger?: boolean }) {
+  return <IconGlass icon={icon} size={40} tone={danger ? 'red' : undefined} />;
 }
 
 /** Une section de lignes : un titre discret (facultatif) au-dessus d'une liste. Elle monte avec `delay`. */
@@ -62,7 +57,6 @@ export function ListSection({ title, children, delay = 0 }: { title?: string; ch
   );
 }
 
-const useStyles = makeStyles(({ c }) => ({
+const useStyles = makeStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
-  icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' },
 }));
