@@ -16,7 +16,7 @@ import { isDemoMode, useAuth } from '@/features/auth/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
-import { aurora, radius, studentNight } from '@/theme/tokens';
+import { aurora, nightGlass, radius, studentNight } from '@/theme/tokens';
 import { pop, rise } from '@/theme/motion';
 
 const LEN = 6;
@@ -166,16 +166,16 @@ function DigitBox({ index, state, children }: { index: number; state: BoxState; 
   const { c } = useTheme();
   const styles = useStyles();
   const box = useAnimatedStyle(() => {
-    const border = { idle: c.line, active: c.electric, filled: c.electricLight, ok: c.success, error: c.danger }[state];
+    const border = { idle: 'rgba(168,199,255,0.22)', active: c.electric, filled: c.electricLight, ok: c.success, error: c.danger }[state];
     const wait = state === 'ok' ? index * 55 : 0;
     return {
       borderColor: withDelay(wait, withTiming(border, { duration: 180 })),
-      backgroundColor: withDelay(wait, withTiming(state === 'ok' ? c.successSoft : state === 'filled' ? c.cardSelected : c.card, { duration: 180 })),
+      backgroundColor: withDelay(wait, withTiming(state === 'ok' ? c.successSoft : state === 'filled' ? 'rgba(92,134,255,0.42)' : nightGlass.backgroundColor, { duration: 180 })),
       transform: [{ translateY: withDelay(wait, withTiming(state === 'active' || state === 'ok' ? -3 : 0, { duration: 200, reduceMotion: ReduceMotion.System })) }],
     };
   });
   return (
-    <Animated.View pointerEvents="none" style={[styles.box, state === 'active' && { boxShadow: `0px 0px 0px 4px ${c.electric}2E` }, box]}>
+    <Animated.View pointerEvents="none" style={[styles.box, state === 'active' && { boxShadow: `0px 0px 0px 4px ${c.electric}2E, ${nightGlass.boxShadow}` }, box]}>
       {children}
     </Animated.View>
   );
@@ -184,7 +184,7 @@ function DigitBox({ index, state, children }: { index: number; state: BoxState; 
 const useStyles = makeStyles(({ c }) => ({
   wrap: { alignItems: 'center', gap: 20, paddingTop: 12 },
   boxes: { flexDirection: 'row', direction: 'ltr', gap: 9, marginTop: 8 },
-  box: { width: 48, height: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
+  box: { width: 48, height: 60, ...nightGlass, borderRadius: radius.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   caret: { width: 2, height: 24, backgroundColor: c.electric, borderRadius: 1 },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },

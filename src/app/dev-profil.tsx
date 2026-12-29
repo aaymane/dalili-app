@@ -21,7 +21,10 @@ import { useAppearance, type Preference } from '@/theme/scheme';
  * ⚠️ Écran TEMPORAIRE, mode développement uniquement : charge un profil de test pour les captures.
  * /dev-profil?p=aymen → Casablanca → Paris, rien commencé.
  * /dev-profil?p=salma → Alger → Lyon, visa obtenu, logement trouvé, arrivée dans 12 jours.
+ * /dev-profil?p=yassine → Rabat, L3, sept choix envoyés sur Campus France, réponses attendues : aucune ville.
+ * /dev-profil?p=yassine&pays=SN → même profil, d'un autre pays.
  * /dev-profil?p=aymen&onboarding=1 → même profil, mais ouvre le questionnaire d'onboarding.
+ * /dev-profil?p=aymen&onboarding=1&ici=1 → même questionnaire, pour un étudiant qui vient d'arriver en France.
  * /dev-profil?p=salma&role=mentor → même profil, en mode Mentor.
  * /dev-profil?p=salma&jours=0 → même profil, arrivée dans 0 jour (billet « Bienvenue à … »).
  * /dev-profil?p=salma&langue=ar → même profil, app en arabe (fr, ar, en ou system).
@@ -44,6 +47,10 @@ import { useAppearance, type Preference } from '@/theme/scheme';
 const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = !__DEV__
   ? {}
   : {
+      yassine: {
+        profile: { firstName: 'Yassine', country: 'MA', originCity: 'Rabat', situation: 'abroad', studyLevel: 'licence', campusStatus: 'in_progress', concerns: ['housing'], roles: ['student'], activeRole: 'student' },
+        done: ['tcf', 'ecole', 'documents'],
+      },
       aymen: {
         profile: {
           firstName: 'Aymen',
@@ -81,7 +88,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes, ici, pays } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -99,6 +106,8 @@ export default function DevProfil() {
     appel?: string;
     demandes?: string;
     gestes?: string;
+    ici?: string;
+    pays?: NonNullable<Profile['country']>;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -115,7 +124,7 @@ export default function DevProfil() {
     // Oubliée, pas seulement périmée : sinon la fiche du profil précédent rebascule l'app en mentor pendant l'ouverture.
     void queryClient.resetQueries({ queryKey: ['mentor'] });
     const arrival: Partial<Profile> = jours != null ? { arrivalDate: toISODate(addDays(new Date(), Number(jours))) } : {};
-    useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(nom ? { firstName: nom } : {}) }, onboardingDone: !onboarding });
+    useProfile.setState({ profile: { ...emptyProfile, ...preset.profile, ...mentor, ...arrival, ...(ici ? { situation: 'in_france' as const, campusStatus: null } : {}), ...(nom ? { firstName: nom } : {}), ...(pays ? { country: pays, originCity: '' } : {}) }, onboardingDone: !onboarding });
     useJourneyStore.getState().reset();
     useFeedStore.getState().reset();
     useJourneyStore.setState({ startedAt: addDays(new Date(), -Number(depuis ?? 0)).toISOString() });
@@ -169,7 +178,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes, ici, pays]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

@@ -6,10 +6,11 @@ import Animated from 'react-native-reanimated';
 
 import { CrystalLogo } from '@/components/brand/CrystalLogo';
 import { toast } from '@/components/feedback/Toast';
+import { BackOrb } from '@/components/ui/BackOrb';
 import { Screen } from '@/components/layout/Screen';
 import { NightSky } from '@/components/material/NightSky';
 import { Button } from '@/components/ui/Button';
-import { ArrowRight, ChevronLeft } from '@/components/ui/DirIcons';
+import { ArrowRight } from '@/components/ui/DirIcons';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -70,9 +71,7 @@ function LoginNight() {
       keyboard
       header={
         <View style={{ paddingHorizontal: 22 }}>
-          <PressableScale onPress={() => router.back()} style={styles.back} accessibilityLabel={t('common.back')}>
-            <ChevronLeft size={20} color="#fff" />
-          </PressableScale>
+          <BackOrb onPress={() => router.back()} />
         </View>
       }
       footer={
@@ -99,6 +98,7 @@ function LoginNight() {
       </Animated.View>
       <Animated.View entering={rise(120)} style={{ gap: 12 }}>
         <Input
+            glass
           label={t('auth.email')}
           icon={<Mail size={16} color={aurora.glacier} />}
           value={email}
@@ -115,6 +115,7 @@ function LoginNight() {
           error={errors.email}
         />
         <Input
+            glass
           ref={pass}
           label={t('auth.password')}
           icon={<Lock size={16} color={aurora.glacier} />}
@@ -139,7 +140,6 @@ function LoginNight() {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(143,208,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   link: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   hero: { alignItems: 'center', gap: 10, marginBottom: 28, maxWidth: 300, alignSelf: 'center' },
 });

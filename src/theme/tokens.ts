@@ -246,6 +246,12 @@ export const shadow = {
 
 export type ShadowSet = { [K in keyof typeof shadow]: (typeof shadow)[K] | { shadowColor: string; shadowOpacity: number; shadowRadius: number; shadowOffset: { width: number; height: number }; elevation: number } };
 
+/** Un champ de verre posé sur la nuit : voile clair, arête haute lumineuse, lueur prise dans le bord bas. */
+export const nightGlass = {
+  backgroundColor: 'rgba(130,165,255,0.15)',
+  boxShadow: 'inset 0px 1px 1px rgba(221,241,255,0.55), inset 0px -8px 14px -9px rgba(168,199,255,0.45)',
+} as const;
+
 /** Ombres en mode sombre : noires et plus marquées (sur un fond nuit, une ombre bleue ne se voit pas). */
 export const darkShadow: ShadowSet = {
   sm: { ...shadow.sm, shadowColor: '#000000', shadowOpacity: 0.35 },

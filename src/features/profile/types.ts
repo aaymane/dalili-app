@@ -72,7 +72,7 @@ export const countries: { id: Country; flag: string; city: string }[] = [
   { id: 'CI', flag: '🇨🇮', city: 'Abidjan' },
   { id: 'CM', flag: '🇨🇲', city: 'Douala' },
   { id: 'LB', flag: '🇱🇧', city: 'Beyrouth' },
-  { id: 'other', flag: '🌍', city: 'chez toi' },
+  { id: 'other', flag: '🌍', city: '' },
 ];
 
 // Les libellés sont lus dans la langue en cours, au moment de l'affichage (src/i18n/locales).

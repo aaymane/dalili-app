@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,6 +28,8 @@ const SOCIAL = isDemoMode || env.socialLogin;
 export default function Welcome() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  // Petit écran : la Terre monte et le titre tient sur deux lignes, les trajets ne passent plus derrière les mots.
+  const short = useWindowDimensions().height < 740;
   const signInWithProvider = useAuth((s) => s.signInWithProvider);
   const [loading, setLoading] = useState<'google' | 'apple' | null>(null);
   const t = useT();
@@ -45,7 +47,7 @@ export default function Welcome() {
 
   return (
     <View style={styles.fill}>
-      <GlobeStage intro={play} />
+      <GlobeStage intro={play} at={short ? 0.2 : undefined} />
       {play && <SplashCover />}
       {/* Entre le logo et les textes, le doigt atteint le globe. */}
       <View
@@ -70,10 +72,10 @@ export default function Welcome() {
             </Animated.View>
           )}
           <Animated.View entering={at(200, 0)} pointerEvents="none">
-            <Text variant="hero" color="#fff" style={styles.title}>
+            <Text variant="hero" color="#fff" style={[styles.title, short && styles.titleShort]}>
               {t('auth.welcomeA')}
               {'\n'}
-              <Text variant="hero" color={aurora.glacier} style={styles.title}>
+              <Text variant="hero" color={aurora.glacier} style={[styles.title, short && styles.titleShort]}>
                 {t('auth.welcomeB')}
               </Text>
             </Text>
@@ -146,6 +148,7 @@ const styles = StyleSheet.create({
   hero: { flex: 1, justifyContent: 'space-between', paddingTop: 18, paddingBottom: 24 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 36, lineHeight: 42, letterSpacing: -0.8 },
+  titleShort: { fontSize: 31, lineHeight: 37 },
   wordmark: {
     fontFamily: fonts.displayBlack,
     letterSpacing: 2,

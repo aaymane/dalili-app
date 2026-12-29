@@ -23,11 +23,12 @@ type Props = {
   highlight?: Date | null;
   initialMonth?: Date;
   minDate?: Date;
+  maxDate?: Date;
   accent?: string;
 };
 
 /** Calendrier mensuel (semaine commençant le lundi). Flèches ou balayage horizontal pour changer de mois. */
-export function Calendar({ selected, onSelect, marked = [], highlight, initialMonth, minDate, accent }: Props) {
+export function Calendar({ selected, onSelect, marked = [], highlight, initialMonth, minDate, maxDate, accent }: Props) {
   const styles = useStyles();
   const { c } = useTheme();
   accent ??= c.electric;
@@ -98,7 +99,7 @@ export function Calendar({ selected, onSelect, marked = [], highlight, initialMo
             const isSel = selected && isSameDay(d, selected);
             const isHi = highlight && isSameDay(d, highlight);
             const hasMark = marked.some((m) => isSameDay(m, d));
-            const disabled = minDate ? startOfDay(d) < startOfDay(minDate) : false;
+            const disabled = (!!minDate && startOfDay(d) < startOfDay(minDate)) || (!!maxDate && startOfDay(d) > startOfDay(maxDate));
             const today = isSameDay(d, new Date());
             return (
               <View key={i} style={styles.cell}>

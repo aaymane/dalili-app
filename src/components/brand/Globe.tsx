@@ -101,10 +101,29 @@ export const PLACES: Record<string, Place> = {
   Rennes: { lon: -1.68, lat: 48.11 },
   Grenoble: { lon: 5.72, lat: 45.19 },
   Nice: { lon: 7.27, lat: 43.7 },
+  Rabat: { lon: -6.84, lat: 34.02 },
+  Fès: { lon: -5.0, lat: 34.03 },
+  Marrakech: { lon: -8.0, lat: 31.63 },
+  Tanger: { lon: -5.83, lat: 35.77 },
+  Agadir: { lon: -9.6, lat: 30.42 },
+  Oran: { lon: -0.64, lat: 35.7 },
+  Constantine: { lon: 6.61, lat: 36.37 },
+  Annaba: { lon: 7.77, lat: 36.9 },
+  Béjaïa: { lon: 5.08, lat: 36.75 },
+  Tlemcen: { lon: -1.32, lat: 34.88 },
+  Sfax: { lon: 10.76, lat: 34.74 },
+  Sousse: { lon: 10.64, lat: 35.83 },
+  Monastir: { lon: 10.83, lat: 35.77 },
+  Bizerte: { lon: 9.87, lat: 37.27 },
+  Gabès: { lon: 10.1, lat: 33.88 },
+  Dakar: { lon: -17.45, lat: 14.7 },
+  Abidjan: { lon: -4.0, lat: 5.35 },
+  Douala: { lon: 9.7, lat: 4.05 },
+  Beyrouth: { lon: 35.5, lat: 33.9 },
 };
 /** La ville connue, sinon le repli. */
 export const placeFor = (city: string | null | undefined, fallback: string): Place => (city && PLACES[city]) || PLACES[fallback];
-const FROM: Record<string, string> = { MA: 'Casablanca', DZ: 'Alger', TN: 'Tunis' };
+const FROM: Record<string, string> = { MA: 'Casablanca', DZ: 'Alger', TN: 'Tunis', SN: 'Dakar', CI: 'Abidjan', CM: 'Douala', LB: 'Beyrouth' };
 /** Le départ : la ville d'origine si on la connaît, sinon la grande ville du pays. */
 export const startOf = (country: string | null | undefined, city?: string | null) => placeFor(city, FROM[country ?? 'MA'] ?? 'Casablanca');
 const RAD = Math.PI / 180;

@@ -10,6 +10,7 @@ import { GlobeStage } from '@/components/brand/GlobeStage';
 import { celebrate } from '@/components/feedback/Confetti';
 import { Text } from '@/components/ui/Text';
 import { syncProfile } from '@/features/profile/api';
+import { useJourney } from '@/features/journey/store';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
@@ -25,6 +26,7 @@ export default function Loading() {
   const insets = useSafeAreaInsets();
   const profile = useProfile((s) => s.profile);
   const complete = useProfile((s) => s.completeOnboarding);
+  const steps = useJourney().total;
   const [done, setDone] = useState(-1);
   const t = useT();
 
@@ -33,7 +35,7 @@ export default function Loading() {
   const items =
     role === 'mentor'
       ? [t('onboarding.loading.mentor1'), t('onboarding.loading.mentor2', { city: city ?? t('onboarding.loading.yourCity') }), t('onboarding.loading.mentor3'), t('onboarding.loading.space')]
-      : [t('onboarding.loading.student1'), t('onboarding.loading.student2'), t('onboarding.loading.student3'), t('onboarding.loading.space')];
+      : [t('onboarding.loading.student1'), t('onboarding.loading.student2', { count: steps }), t('onboarding.loading.student3'), t('onboarding.loading.space')];
 
   // Le vrai trajet : du départ connu vers la ville choisie. Il avance avec les étapes de la préparation.
   const [routes] = useState(() => [{ from: startOf(profile.country, profile.originCity), to: placeFor(city, 'Paris') }]);

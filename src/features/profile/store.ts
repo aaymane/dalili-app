@@ -58,12 +58,12 @@ export const useProfile = create<ProfileState>()(
   ),
 );
 
-/** Date d'arrivée effective : celle saisie, sinon la prochaine rentrée (1er septembre). */
+/** Date d'arrivée effective : celle saisie, sinon la prochaine rentrée (1er septembre), ou la dernière si on est déjà en France. */
 export function effectiveArrival(profile: Profile): Date {
   if (profile.arrivalDate) return new Date(profile.arrivalDate);
   const now = new Date();
   const year = now.getMonth() >= 8 ? now.getFullYear() + 1 : now.getFullYear();
-  return new Date(year, 8, 1);
+  return new Date(profile.situation === 'in_france' ? year - 1 : year, 8, 1);
 }
 
 /** L'étudiant est-il déjà en France ? (Les numéros français comme le 3114 ne marchent que là.) */

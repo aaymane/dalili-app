@@ -24,6 +24,7 @@ import { useJourney, useJourneyStore } from '@/features/journey/store';
 import { useMorningCountdown, useTicket } from '@/features/journey/ticket';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
+import { hasPlace } from '@/features/profile/questions';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { makeStyles, SchemeContext } from '@/theme/scheme';
@@ -132,10 +133,10 @@ function Home() {
         {ticket.onHome ? (
           <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} />
         ) : (
-          <PressableScale onPress={() => (city ? setArrivalOpen(true) : router.push('/(app)/(tabs)/profil'))} scaleTo={0.98} style={styles.arrival} accessibilityLabel={t('ticket.hint')}>
+          <PressableScale onPress={() => (city ? setArrivalOpen(true) : router.push(hasPlace(profile) ? '/(app)/(tabs)/profil' : '/(app)/ma-reponse'))} scaleTo={0.98} style={styles.arrival} accessibilityLabel={t('ticket.hint')}>
             {city ? <Plane size={18} color={aurora.dawn} /> : <MapPin size={18} color={aurora.dawn} />}
             <Text variant="bodyStrong" color="#fff" style={{ flex: 1 }}>
-              {!city ? t('voyage.chooseCity') : ticket.data.dateKnown ? t('thread.arrival', { date: ticket.data.date }) : t('thread.arrivalUnknown')}
+              {!city ? t(hasPlace(profile) ? 'voyage.chooseCity' : 'voyage.gotAnswer') : ticket.data.dateKnown ? t('thread.arrival', { date: ticket.data.date }) : t('thread.arrivalUnknown')}
             </Text>
             <ChevronRight size={18} color={aurora.glacier} />
           </PressableScale>
