@@ -4,10 +4,10 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
-import { Check, Search } from '@/components/icons';
-import { GlassIcon } from '@/components/material/GlassIcon';
+import { Check, ExploreIcon, Search } from '@/components/icons';
 import { TouchLight, useTouchLight } from '@/components/motion/TouchLight';
 import { GlassChoice } from '@/components/ui/GlassChoice';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Input } from '@/components/ui/Input';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
@@ -67,7 +67,7 @@ export function CityPicker({ value, onChange, allowUnknown = true, accent }: { a
           shape="row"
           title={t('cityPicker.unknown')}
           text={t('cityPicker.unknownText')}
-          icon={(lit) => <GlassIcon name="compass" size={52} color={lit ? aurora.electric : '#6D4DFF'} onMatter={lit} lit={lit} assemble={140} />}
+          icon={(lit) => <IconGlass icon={ExploreIcon} lit={lit} delay={140} />}
           selected={value === null}
           onPress={() => onChange(null)}
         />

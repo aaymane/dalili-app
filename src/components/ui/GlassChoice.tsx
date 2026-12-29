@@ -85,7 +85,7 @@ export function GlassChoice({ title, text, icon, selected, onPress, shape = 'til
         {/* Allumée, la plaque est bombée : claire en haut, dense en bas. */}
         <LinearGradient colors={['rgba(255,255,255,0.20)', 'rgba(255,255,255,0.07)', 'rgba(8,26,130,0.16)']} locations={[0, 0.5, 1]} style={[StyleSheet.absoluteFill, { borderRadius: pill ? 27 : radius.xl }]} />
       </Animated.View>
-      {icon ? <Animated.View style={lift}>{typeof icon === 'function' ? icon(selected) : icon}</Animated.View> : null}
+      {icon ? <Animated.View style={[!row && !center && { alignSelf: 'flex-start' }, lift]}>{typeof icon === 'function' ? icon(selected) : icon}</Animated.View> : null}
       <View style={row ? styles.words : styles.wordsTile}>
         <Text variant="bodyStrong" color={day && !selected ? c.navy : '#fff'} align={center ? 'center' : undefined} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
           {title}

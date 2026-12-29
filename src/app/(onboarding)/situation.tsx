@@ -5,16 +5,15 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlobeStage } from '@/components/brand/GlobeStage';
-import { GlassIcon } from '@/components/material/GlassIcon';
-import type { GlyphName } from '@/components/material/glass-icon-shapes';
+import { HeartHandshake, MapPin, Plane, type Icon } from '@/components/icons';
 import { ChevronRight } from '@/components/ui/DirIcons';
 import { GlassChoice } from '@/components/ui/GlassChoice';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import { useProfile } from '@/features/profile/store';
 import type { Profile } from '@/features/profile/types';
 import { useT } from '@/i18n';
 import { rise } from '@/theme/motion';
-import { aurora } from '@/theme/tokens';
 
 type Case = 'leaving' | 'arrived' | 'helping';
 
@@ -42,24 +41,24 @@ export default function Situation() {
   const past = !!arrivalDate && new Date(arrivalDate) <= new Date();
   const student = { activeRole: 'student', roles: ['student'] } satisfies Partial<Profile>;
 
-  const cases: { id: Case; icon: GlyphName; title: string; text: string; onPress: () => void }[] = [
+  const cases: { id: Case; icon: Icon; title: string; text: string; onPress: () => void }[] = [
     {
       id: 'leaving',
-      icon: 'plane',
+      icon: Plane,
       title: t('onboarding.situation.abroad'),
       text: t('onboarding.situation.abroadText'),
       onPress: () => go('leaving', { ...student, situation: 'abroad', ...(past ? { arrivalDate: null } : {}) }, '/(onboarding)/student-setup'),
     },
     {
       id: 'arrived',
-      icon: 'pin',
+      icon: MapPin,
       title: t('onboarding.situation.arrived'),
       text: t('onboarding.situation.arrivedText'),
       onPress: () => go('arrived', { ...student, situation: 'in_france', campusStatus: null, ...(past ? {} : { arrivalDate: null }) }, '/(onboarding)/student-setup'),
     },
     {
       id: 'helping',
-      icon: 'people',
+      icon: HeartHandshake,
       title: t('onboarding.situation.inFrance'),
       text: t('onboarding.situation.inFranceText'),
       onPress: () => go('helping', { situation: 'in_france' }, '/(onboarding)/mentor-setup'),
@@ -86,7 +85,7 @@ export default function Situation() {
                 shape="row"
                 title={x.title}
                 text={x.text}
-                icon={(lit) => <GlassIcon name={x.icon} size={58} color={aurora.electric} onMatter lit={lit} assemble={320 + i * 90} />}
+                icon={(lit) => <IconGlass icon={x.icon} size={54} night lit={lit} delay={300 + i * 80} />}
                 right={<ChevronRight size={18} color="rgba(255,255,255,0.6)" />}
                 selected={picked === x.id}
                 onPress={x.onPress}

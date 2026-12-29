@@ -13,7 +13,6 @@ const mockBack = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: () => mockBack(), replace: (x: unknown) => mockReplace(x) }, useLocalSearchParams: () => ({}) }));
 // Le dessin (Skia, Terre) n'a rien à faire ici : on teste les réponses.
-jest.mock('@/components/material/GlassIcon', () => ({ GlassIcon: () => null }));
 jest.mock('react-native-gesture-handler', () => ({}));
 jest.mock('@/components/ui/Calendar', () => ({ Calendar: () => null }));
 jest.mock('../components/CityPicker', () => ({ CityPicker: () => null }));

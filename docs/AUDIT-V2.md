@@ -193,7 +193,7 @@ Aymane a donné son accord pour la faire évoluer. Les deux formes (née de la c
 - **La ville n'est demandée qu'à ceux qui ont une réponse.** « Je me renseigne », « Dossier en cours » et « J'attends » : 5 questions, ni ville, ni date, ni logement. « J'attends » coche TCF, choix d'école et documents. Pas de nouvelle valeur en base : c'est `in_progress`.
 - **« Tu as une réponse ? »** en bas de l'accueil ouvre `/ma-reponse` : ville, date, logement.
 - **Inscription en deux étapes** : genre, date de naissance et pays ne sont plus demandés.
-- **Matière** : icônes en deux pièces de verre (`GlassIcon`), plaques `GlassChoice`, champs `glass`, bouton à lentille. L'espace mentor suit le même gabarit (`QuestionScreen`).
+- **Matière** : les icônes au trait de l'accueil dans leur carré de verre (`IconGlass`, choix d'Aymane : elles sont préférées aux objets colorés `GlassIcon`), plaques `GlassChoice`, champs `glass`, bouton à lentille. L'espace mentor suit le même gabarit (`QuestionScreen`).
 - **Corrigé** : sur petit iPhone, les trajets passaient derrière le titre de bienvenue.
 
 ## Pas encore vérifié

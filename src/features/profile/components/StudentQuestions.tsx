@@ -5,19 +5,18 @@ import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { celebrate } from '@/components/feedback/Confetti';
-import { BellRing } from '@/components/icons';
-import { GlassIcon } from '@/components/material/GlassIcon';
-import type { GlyphName } from '@/components/material/glass-icon-shapes';
+import { BadgeCheck, BellRing, DocumentsIcon, ExploreIcon, GraduationCap, GuidesIcon, Hourglass, KeyRound, Microscope, Search, Sprout, type Icon } from '@/components/icons';
 import { Button } from '@/components/ui/Button';
 import { Calendar } from '@/components/ui/Calendar';
 import { ArrowRight } from '@/components/ui/DirIcons';
 import { GlassChoice } from '@/components/ui/GlassChoice';
+import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
 import { useJourney, useJourneyStore } from '@/features/journey/store';
 import { CityPicker } from '@/features/profile/components/CityPicker';
 import { CountryPicker, HomeCityPicker } from '@/features/profile/components/HomePicker';
 import { QuestionScreen } from '@/features/profile/components/QuestionScreen';
-import { CONCERN_GLYPH } from '@/features/profile/concern-icons';
+import { CONCERN_ICON } from '@/features/profile/concern-icons';
 import { ANSWER_QUESTIONS, questionsFor, WAITING_DONE, type Question } from '@/features/profile/questions';
 import { useProfile } from '@/features/profile/store';
 import { concernLabel, CONCERNS, type CampusStatus, type Concern, type HousingStatus, type Profile, type StudyLevel } from '@/features/profile/types';
@@ -26,13 +25,10 @@ import { relativeDays, toISODate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { enter, rise } from '@/theme/motion';
 import { useTheme } from '@/theme/scheme';
-import { aurora, radius } from '@/theme/tokens';
+import { radius } from '@/theme/tokens';
 
 /** Le temps de voir son choix se poser avant la question suivante. */
 const ADVANCE_MS = 420;
-/** Une teinte par réponse : on la reconnaît avant de lire. Choisie, elle passe au bleu de DALILI. */
-const HUES = { blue: '#245BFF', violet: '#6D4DFF', green: '#12A877', amber: '#F08A12', rose: '#E8467C' } as const;
-const CONCERN_HUE: Record<Concern, keyof typeof HUES> = { visa: 'blue', housing: 'green', money: 'amber', loneliness: 'violet', health: 'rose', admin: 'blue', job: 'amber', language: 'violet' };
 
 /** Clés des textes de chaque question ; `here` quand l'étudiant est déjà en France. */
 const COPY = {
@@ -203,10 +199,10 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
           value={profile.studyLevel}
           onChange={(v) => choose({ studyLevel: v })}
           options={[
-            ['bac', t('onboarding.student.bac'), t('onboarding.student.bacText'), 'leaf', 'green'],
-            ['licence', t('onboarding.student.licence'), t('onboarding.student.licenceText'), 'book', 'blue'],
-            ['master', t('onboarding.student.master'), t('onboarding.student.masterText'), 'cap', 'violet'],
-            ['doctorat', t('onboarding.student.doctorat'), t('onboarding.student.doctoratText'), 'flask', 'amber'],
+            ['bac', t('onboarding.student.bac'), t('onboarding.student.bacText'), Sprout],
+            ['licence', t('onboarding.student.licence'), t('onboarding.student.licenceText'), GuidesIcon],
+            ['master', t('onboarding.student.master'), t('onboarding.student.masterText'), GraduationCap],
+            ['doctorat', t('onboarding.student.doctorat'), t('onboarding.student.doctoratText'), Microscope],
           ]}
         />
       )}
@@ -221,10 +217,10 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
             choose(answer || v === 'accepted' ? { campusStatus } : { campusStatus, destinationCity: null, arrivalDate: null, housing: null });
           }}
           options={[
-            ['not_started', t('onboarding.student.notStarted'), t('onboarding.student.notStartedText'), 'compass', 'blue'],
-            ['in_progress', t('onboarding.student.inProgress'), t('onboarding.student.inProgressText'), 'book', 'violet'],
-            ['waiting', t('onboarding.student.waiting'), t('onboarding.student.waitingText'), 'hourglass', 'amber'],
-            ['accepted', t('onboarding.student.accepted'), t('onboarding.student.acceptedText'), 'star', 'green'],
+            ['not_started', t('onboarding.student.notStarted'), t('onboarding.student.notStartedText'), ExploreIcon],
+            ['in_progress', t('onboarding.student.inProgress'), t('onboarding.student.inProgressText'), DocumentsIcon],
+            ['waiting', t('onboarding.student.waiting'), t('onboarding.student.waitingText'), Hourglass],
+            ['accepted', t('onboarding.student.accepted'), t('onboarding.student.acceptedText'), BadgeCheck],
           ]}
         />
       )}
@@ -248,7 +244,7 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
               shape="row"
               title={t('cityPicker.unknown')}
               text={t('onboarding.student.unknownDateText')}
-              icon={(lit) => <GlassIcon name="compass" size={52} color={lit ? aurora.electric : HUES.violet} onMatter={lit} lit={lit} assemble={160} />}
+              icon={(lit) => <IconGlass icon={ExploreIcon} lit={lit} delay={160} />}
               selected={unknownDate && !profile.arrivalDate}
               onPress={() => {
                 setUnknownDate(true);
@@ -265,9 +261,9 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
           value={profile.housing}
           onChange={(v) => choose({ housing: v })}
           options={[
-            ['none', t('housingStatus.none'), t('onboarding.student.noneText'), 'compass', 'blue'],
-            ['searching', t('housingStatus.searching'), t('onboarding.student.searchingText'), 'lens', 'amber'],
-            ['found', t('onboarding.student.found'), t('onboarding.student.foundText'), 'home', 'green'],
+            ['none', t('housingStatus.none'), t('onboarding.student.noneText'), ExploreIcon],
+            ['searching', t('housingStatus.searching'), t('onboarding.student.searchingText'), Search],
+            ['found', t('onboarding.student.found'), t('onboarding.student.foundText'), KeyRound],
           ]}
         />
       )}
@@ -279,7 +275,7 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
               key={c}
               multiple
               title={concernLabel(c)}
-              icon={(lit) => <GlassIcon name={CONCERN_GLYPH[c]} size={50} color={lit ? aurora.electric : HUES[CONCERN_HUE[c]]} onMatter={lit} lit={lit} assemble={120 + k * 45} />}
+              icon={(lit) => <IconGlass icon={CONCERN_ICON[c]} size={46} lit={lit} delay={80 + k * 35} />}
               selected={profile.concerns.includes(c)}
               onPress={() => toggleConcern(c)}
               style={[styles.half, { minHeight: 112 }]}
@@ -292,7 +288,7 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
       {q === 'reminders' &&
         upcoming.map((item, k) => (
           <Animated.View key={item.step.id} entering={rise(160 + k * 90)} style={[styles.next, { backgroundColor: c.card, borderColor: c.line }]}>
-            <GlassIcon name="bell" size={46} color={HUES.amber} assemble={260 + k * 110} />
+            <IconGlass icon={BellRing} size={44} delay={240 + k * 90} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="caption" color={c.electric}>
                 {relativeDays(item.date)}
@@ -305,19 +301,19 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
   );
 }
 
-type TilesProps<V extends string> = { value: V | null; onChange: (v: V) => void; options: [V, string, string, GlyphName, keyof typeof HUES][]; shape?: 'tile' | 'row' };
+type TilesProps<V extends string> = { value: V | null; onChange: (v: V) => void; options: [V, string, string, Icon][]; shape?: 'tile' | 'row' };
 
 /** Un choix unique : deux plaques par ligne, ou une par ligne. */
 function Tiles<V extends string>({ value, onChange, options, shape = 'tile' }: TilesProps<V>) {
   return (
     <View style={styles.grid} accessibilityRole="radiogroup">
-      {options.map(([v, title, text, glyph, hue], k) => (
+      {options.map(([v, title, text, Icon], k) => (
         <Animated.View key={v} entering={enter(k + 1)} style={shape === 'row' ? { width: '100%' } : styles.half}>
           <GlassChoice
             shape={shape}
             title={title}
             text={text}
-            icon={(lit) => <GlassIcon name={glyph} size={shape === 'row' ? 56 : 62} color={lit ? aurora.electric : HUES[hue]} onMatter={lit} lit={lit} assemble={140 + k * 70} />}
+            icon={(lit) => <IconGlass icon={Icon} lit={lit} delay={120 + k * 60} />}
             selected={value === v}
             onPress={() => onChange(v)}
             style={shape === 'row' ? undefined : { flex: 1 }}
