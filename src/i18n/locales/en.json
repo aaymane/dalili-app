@@ -915,8 +915,6 @@
     "createSomething": "Create something",
     "createGroup": "Create a group",
     "createEvent": "Create an event",
-    "groupBadge": "GROUP",
-    "eventBadge": "EVENT",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
     "member": "Member",
@@ -924,9 +922,6 @@
     "going": "Going",
     "welcome": "Welcome to “{{name}}” 🎉",
     "description": "Description",
-    "privacy": "Privacy",
-    "public": "Public",
-    "private": "Private",
     "publish": "Post",
     "group": {
       "membersCity_one": "{{count}} member · {{city}}",
@@ -986,7 +981,7 @@
       "likeFailed": "Your like didn’t go through. Check your connection and try again."
     },
     "newPost": {
-      "title": "Create a post",
+      "title": "New post",
       "tooShort": "Write a few words or add a photo ✍️",
       "published": "Posted in the group 🎉",
       "me": "Me",
@@ -1001,7 +996,6 @@
       "removePhoto": "Remove photo"
     },
     "newGroup": {
-      "required": "Name and city are required.",
       "failed": "Couldn’t create it. Try again.",
       "coverA11y": "Cover {{n}}",
       "name": "Group name",
@@ -1009,11 +1003,12 @@
       "city": "Group city",
       "cityPlaceholder": "Paris",
       "descPlaceholder": "Describe what your group is for and what it does…",
-      "publicSub": "Anyone can see the members and posts.",
-      "privateSub": "Only members can see the members and posts.",
       "successTitle": "Group created!",
-      "successText": "Well done! Your group is ready. You can now invite members.",
-      "successCta": "See the group"
+      "successText": "Students can now join it.",
+      "successCta": "See the group",
+      "needName": "Give your group a name.",
+      "needCity": "In which city?",
+      "who": "Any DALILI student can join this group. Posts can be read once you’re a member."
     },
     "event": {
       "leave": "Cancel my spot",
@@ -1034,28 +1029,30 @@
       "byGroup": "Organized by “{{name}}”"
     },
     "newEvent": {
-      "required": "Name and place are required.",
       "failed": "Couldn’t post it. Try again.",
       "name": "Event name",
       "namePlaceholder": "E.g. welcome party, CAF workshop…",
-      "date": "Date",
-      "hour": "Time",
       "place": "Place",
       "placePlaceholder": "An address or a place…",
       "descPlaceholder": "Describe what it’s for and what you’ll do…",
       "link": "Link",
       "linkPlaceholder": "Website, social media…",
-      "publicSub": "Anyone can see the event.",
-      "privateSub": "Only group members can see it.",
+      "publicSub": "All DALILI students can see it.",
+      "privateSub": "Only members of this group can see it.",
       "pricing": "Price",
-      "pricingQuestion": "Is the event free or paid?",
       "free": "Free",
       "paid": "Paid",
-      "approval": "Approve participants",
-      "approvalSub": "You accept each sign-up by hand",
       "successTitle": "Event posted!",
-      "successText": "Your event is live. It’s already in your calendar: share it with your group.",
-      "successCta": "See the event"
+      "successText": "Your event is live. Share it with your group.",
+      "successCta": "See the event",
+      "needName": "Give your event a name.",
+      "needPlace": "Where does it take place?",
+      "needFuture": "That time has already passed.",
+      "change": "Change",
+      "seats": "Number of places",
+      "who": "Who is it for?",
+      "everyone": "Everyone",
+      "city": "City"
     },
     "byMentors": "Groups and events are run by verified mentors.",
     "mentorIntro": "Create a group or an event for students in your city.",
@@ -1085,7 +1082,8 @@
     "elsewhere": "Elsewhere in France",
     "quietCity": "Nothing planned in {{city}} yet",
     "quietCityText": "Join a group in your city: that’s where outings are planned.",
-    "cityGroups": "Groups in your city"
+    "cityGroups": "Groups in your city",
+    "previewA11y": "Preview of the card students will see"
   },
   "mentors": {
     "lang": {

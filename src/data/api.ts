@@ -319,6 +319,7 @@ export async function remoteCreateEvent(e: Omit<CommunityEvent, 'id' | 'attendee
       capacity: e.capacity,
       price: e.price,
       link: e.link,
+      privacy: e.privacy ?? 'public',
       cover_from: e.cover[0],
       cover_to: e.cover[1],
       emoji: e.emoji,

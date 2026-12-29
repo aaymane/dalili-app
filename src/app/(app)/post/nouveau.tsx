@@ -20,6 +20,7 @@ import { useLocalDb } from '@/data/local-db';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { pickPhoto } from '@/lib/pick';
+import { useRoleTheme } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
@@ -28,6 +29,7 @@ export default function NewPost() {
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
+  const theme = useRoleTheme();
   const qc = useQueryClient();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { data: g } = useGroup(groupId);
@@ -73,11 +75,11 @@ export default function NewPost() {
 
   return (
     <Screen
-      sky="student"
+      sky={theme.role}
       keyboard
       padded={false}
       header={<AppHeader back title={t('community.newPost.title')} hideActions />}
-      footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color={c.white} />} loading={sending} onPress={publish} />}>
+      footer={<Button label={t('community.publish')} accent={theme.gradient} icon={<ArrowRight size={18} color={c.white} />} loading={sending} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={42} />

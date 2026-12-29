@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
-import { CalendarDays, Clock, Globe, Lock, MapPin } from '@/components/icons';
+import { CalendarDays, Globe, MapPin, Users } from '@/components/icons';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { SuccessModal } from '@/components/feedback/SuccessModal';
@@ -18,18 +18,25 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { DEFAULT_COVER } from '@/data/cover';
 import { remoteCreateEvent, uploadCover } from '@/data/api';
+import { useGroups } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
-import { Cover } from '@/features/community/components/Cover';
+import { EventInvite } from '@/features/community/components/GroupCard';
 import { CoverPicker } from '@/features/community/cover';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
-import { formatDayMonth, toISODate } from '@/lib/date';
+import { formatDayMonth, formatTime } from '@/lib/date';
+import { haptics } from '@/lib/haptics';
+import { useRoleTheme } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
 
 const HOURS = ['10:00', '13:00', '18:00', '19:30', '20:00', '21:00'];
+const SEATS = [10, 20, 30, 50, 100];
 
-/** Création d'événement : nom, date/heure, lieu, description, lien, confidentialité, tarif, approbation. */
+/**
+ * Création d'événement. En haut, le vrai billet que verront les étudiants : il se remplit pendant que tu écris.
+ * Pour qui : tout le monde, ou les membres d'un de tes groupes (la base cache alors l'événement aux autres).
+ */
 /** Seuls les mentors validés créent les événements (la base le garantit aussi) : un étudiant revient à la Communauté. */
 export default function NewEventRoute() {
   const isMentor = useProfile((s) => s.profile.activeRole === 'mentor');
@@ -41,6 +48,10 @@ function NewEvent() {
   const { c } = useTheme();
   const t = useT();
   const styles = useStyles();
+  const theme = useRoleTheme();
+  const { width } = useWindowDimensions();
+  const { data: groups } = useGroups();
+  const mine = groups.filter((g) => g.isMine || g.isMember);
   const profile = useProfile((s) => s.profile);
   const addEvent = useLocalDb((s) => s.addEvent);
   const [title, setTitle] = useState('');
@@ -49,27 +60,49 @@ function NewEvent() {
   const [place, setPlace] = useState('');
   const [desc, setDesc] = useState('');
   const [link, setLink] = useState('');
-  const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
+  /** Réservé à ce groupe ; `null` = tout le monde. */
+  const [groupId, setGroupId] = useState<string | null>(null);
+  const [city, setCity] = useState(profile.mentorCity ?? profile.destinationCity ?? '');
+  const [capacity, setCapacity] = useState(30);
+  const [errors, setErrors] = useState<{ title?: string; city?: string; place?: string; when?: string }>({});
+  const [loading, setLoading] = useState(false);
   const [price, setPrice] = useState<'free' | 'paid'>('free');
-  const [approval, setApproval] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
   // Photo facultative : envoyée une fois l'événement créé (son dossier porte son identifiant).
   const [photo, setPhoto] = useState<string | null>(null);
 
-  const publish = async () => {
-    if (!title.trim() || !place.trim()) return toast(t('community.newEvent.required'), 'info');
-    const [h, m] = hour.split(':').map(Number);
+  const at = (h: string) => {
+    const [hh, mm] = h.split(':').map(Number);
     const d = new Date(date);
-    d.setHours(h, m, 0, 0);
+    d.setHours(hh, mm, 0, 0);
+    return d;
+  };
+  const startsAt = at(hour);
+
+  const publish = async () => {
+    const e = {
+      title: title.trim().length < 2 ? t('community.newEvent.needName') : undefined,
+      city: city.trim() ? undefined : t('community.newGroup.needCity'),
+      place: place.trim() ? undefined : t('community.newEvent.needPlace'),
+      when: startsAt <= new Date() ? t('community.newEvent.needFuture') : undefined,
+    };
+    setErrors(e);
+    if (Object.values(e).some(Boolean)) {
+      haptics.warning();
+      return toast(Object.values(e).find(Boolean)!, 'info');
+    }
+    setLoading(true);
     const base = {
       title: title.trim(),
-      city: profile.destinationCity ?? profile.mentorCity ?? 'Paris',
+      city: city.trim(),
+      groupId: groupId ?? undefined,
+      privacy: groupId ? ('private' as const) : ('public' as const),
       place: place.trim(),
       address: place.trim(),
-      startsAt: d.toISOString(),
+      startsAt: startsAt.toISOString(),
       description: desc.trim(),
-      capacity: 30,
+      capacity,
       price,
       link: link.trim() || undefined,
       cover: DEFAULT_COVER,
@@ -83,68 +116,59 @@ function NewEvent() {
       setCreated(e.id);
     } catch {
       toast(t('community.newEvent.failed'), 'info');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <Screen sky="student" keyboard padded={false} header={<AppHeader back title={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} icon={<ArrowRight size={18} color="#fff" />} onPress={publish} />}>
+    <Screen sky={theme.role} keyboard padded={false} header={<AppHeader back title={t('community.createEvent')} hideActions />} footer={<Button label={t('community.publish')} accent={theme.gradient} icon={<ArrowRight size={18} color="#fff" />} loading={loading} onPress={publish} />}>
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
-        {photo ? null : <Cover city={profile.destinationCity ?? profile.mentorCity ?? 'Paris'} at={`${toISODate(date)}T${hour}:00`} colors={DEFAULT_COVER} emoji="🎉" height={130} label={t('community.eventBadge')} labelColor="#1D5BFF" />}
-        <CoverPicker uri={photo} onChange={setPhoto} />
-        <Input label={t('community.newEvent.name')} placeholder={t('community.newEvent.namePlaceholder')} value={title} onChangeText={setTitle} />
+        <View style={{ alignItems: 'center' }} pointerEvents="none" accessible accessibilityLabel={t('community.previewA11y')}>
+          <EventInvite
+            width={Math.min(width - 40, 380)}
+            e={{
+              id: 'draft', title: title.trim() || t('community.newEvent.name'), city: city.trim(), place: place.trim() || t('community.newEvent.place'), address: '', startsAt: startsAt.toISOString(),
+              description: '', capacity, attendees: 1, price, cover: DEFAULT_COVER, emoji: '🎉', coverUrl: photo, isMine: false, isGoing: false, hostUrl: null, hostPath: null,
+            }}
+          />
+        </View>
+        <Input label={t('community.newEvent.name')} placeholder={t('community.newEvent.namePlaceholder')} value={title} onChangeText={setTitle} maxLength={100} error={errors.title} />
         <View style={styles.box}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <PressableScale onPress={() => setDateOpen(true)} style={styles.pick}>
-              <CalendarDays size={16} color={c.electric} />
-              <View>
-                <Text variant="caption" color={c.muted}>
-                  {t('community.newEvent.date')}
-                </Text>
-                <Text variant="bodyStrong">{formatDayMonth(date)}</Text>
-              </View>
-            </PressableScale>
-            <View style={[styles.pick, { flex: 1 }]}>
-              <Clock size={16} color={c.electric} />
-              <View>
-                <Text variant="caption" color={c.muted}>
-                  {t('community.newEvent.hour')}
-                </Text>
-                <Text variant="bodyStrong">{hour}</Text>
-              </View>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            {HOURS.map((h) => (
-              <PressableScale key={h} haptic="select" onPress={() => setHour(h)} style={[styles.hour, hour === h && { backgroundColor: c.electric }]}>
-                <Text variant="smallStrong" color={hour === h ? '#fff' : c.navy}>
-                  {h}
-                </Text>
-              </PressableScale>
-            ))}
-          </View>
-          <Input label={t('community.newEvent.place')} icon={<MapPin size={16} color={c.electric} />} placeholder={t('community.newEvent.placePlaceholder')} value={place} onChangeText={setPlace} />
+          <PressableScale onPress={() => setDateOpen(true)} style={[styles.pick, errors.when && { borderColor: c.danger }]}>
+            <CalendarDays size={18} color={theme.accent} />
+            <Text variant="bodyStrong" style={{ flex: 1 }}>
+              {formatDayMonth(date)}
+            </Text>
+            <Text variant="smallStrong" color={theme.accent}>
+              {t('community.newEvent.change')}
+            </Text>
+          </PressableScale>
+          <Chips items={HOURS} value={hour} onChange={setHour} label={(h) => formatTime(at(h).toISOString())} accent={theme.accent} />
+        </View>
+        <Input label={t('community.newEvent.place')} icon={<MapPin size={16} color={theme.accent} />} placeholder={t('community.newEvent.placePlaceholder')} value={place} onChangeText={setPlace} error={errors.place} />
+        <Input label={t('community.newEvent.city')} placeholder={t('community.newGroup.cityPlaceholder')} value={city} onChangeText={setCity} error={errors.city} />
+        <View style={styles.box}>
+          <Text variant="bodyStrong">{t('community.newEvent.seats')}</Text>
+          <Chips items={SEATS} value={capacity} onChange={setCapacity} label={String} accent={theme.accent} />
         </View>
         <Input label={t('community.description')} placeholder={t('community.newEvent.descPlaceholder')} value={desc} onChangeText={setDesc} multiline />
+        <CoverPicker uri={photo} onChange={setPhoto} />
         <Input label={t('community.newEvent.link')} placeholder={t('community.newEvent.linkPlaceholder')} value={link} onChangeText={setLink} autoCapitalize="none" keyboardType="url" />
-        <Text variant="h3">{t('community.privacy')}</Text>
-        <OptionCard title={t('community.public')} subtitle={t('community.newEvent.publicSub')} icon={<Globe size={20} color={c.navy} />} selected={privacy === 'public'} onPress={() => setPrivacy('public')} />
-        <OptionCard title={t('community.private')} subtitle={t('community.newEvent.privateSub')} icon={<Lock size={20} color={c.navy} />} selected={privacy === 'private'} onPress={() => setPrivacy('private')} />
         <View style={styles.box}>
           <Text variant="bodyStrong">{t('community.newEvent.pricing')}</Text>
-          <Text variant="small" color={c.muted}>
-            {t('community.newEvent.pricingQuestion')}
-          </Text>
           <Segmented kind="track" value={price} onChange={setPrice} options={[{ value: 'free', label: t('community.newEvent.free') }, { value: 'paid', label: t('community.newEvent.paid') }]} />
         </View>
-        <View style={[styles.box, { flexDirection: 'row', alignItems: 'center' }]}>
-          <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{t('community.newEvent.approval')}</Text>
-            <Text variant="small" color={c.muted}>
-              {t('community.newEvent.approvalSub')}
-            </Text>
+        {/* Sans groupe, il n'y a rien à choisir : l'événement est pour tout le monde. */}
+        {mine.length ? (
+          <View style={{ gap: 10 }}>
+            <Text variant="h3">{t('community.newEvent.who')}</Text>
+            <OptionCard title={t('community.newEvent.everyone')} subtitle={t('community.newEvent.publicSub')} icon={<Globe size={20} color={c.navy} />} selected={!groupId} onPress={() => setGroupId(null)} />
+            {mine.map((g) => (
+              <OptionCard key={g.id} title={g.name} subtitle={t('community.newEvent.privateSub')} icon={<Users size={20} color={c.navy} />} selected={groupId === g.id} onPress={() => setGroupId(g.id)} />
+            ))}
           </View>
-          <Switch accessibilityLabel={t('community.newEvent.approval')} value={approval} onValueChange={setApproval} trackColor={{ true: c.electric, false: c.lineStrong }} thumbColor="#fff" />
-        </View>
+        ) : null}
       </View>
       <BottomSheet visible={dateOpen} onClose={() => setDateOpen(false)}>
         <Calendar selected={date} minDate={new Date()} onSelect={(d) => { setDate(d); setTimeout(() => setDateOpen(false), 150); }} />
@@ -168,8 +192,25 @@ function NewEvent() {
   );
 }
 
+/** Des valeurs à toucher, sur trois colonnes ou plus. */
+function Chips<T extends string | number>({ items, value, onChange, label, accent }: { items: T[]; value: T; onChange: (v: T) => void; label: (v: T) => string; accent: string }) {
+  const { c } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {items.map((v) => (
+        <PressableScale key={v} haptic="select" onPress={() => onChange(v)} accessibilityState={{ selected: v === value }} style={[styles.chip, { flexBasis: items.length > 5 ? '30%' : 48 }, v === value && { backgroundColor: accent }]}>
+          <Text variant="smallStrong" color={v === value ? c.white : c.navy}>
+            {label(v)}
+          </Text>
+        </PressableScale>
+      ))}
+    </View>
+  );
+}
+
 const useStyles = makeStyles(({ c, shadow }) => ({
   box: { gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: c.card, ...shadow.sm },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, flex: 1 },
-  hour: { flexBasis: '30%', flexGrow: 1, alignItems: 'center', height: 44, borderRadius: 14, backgroundColor: c.fill, justifyContent: 'center' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line },
+  chip: { flexGrow: 1, alignItems: 'center', height: 44, borderRadius: 14, backgroundColor: c.fill, justifyContent: 'center' },
 }));

@@ -82,7 +82,7 @@ export function useGroups() {
     const memberOf = demo ? joined : (mine.data as string[]);
     return all.map((g) => ({
       ...g,
-      coverUrl: covers[g.id] ?? g.coverUrl ?? null,
+      coverUrl: (covers[g.id] as string | undefined) ?? g.coverUrl ?? null,
       isMine: created.some((c) => c.id === g.id) || (!!uid && g.createdBy === uid),
       isMember: memberOf.includes(g.id),
       // Avec un compte, le nombre de membres vient de la base (déjà à jour) ; en démo, on ajoute le tien.
@@ -113,7 +113,7 @@ export function useEvents() {
     return all.map((e) => ({
       ...e,
       ...hostLook(groups.find((g) => g.id === e.groupId), e.cover),
-      coverUrl: covers[e.id] ?? e.coverUrl ?? null,
+      coverUrl: (covers[e.id] as string | undefined) ?? e.coverUrl ?? null,
       isMine: created.some((c) => c.id === e.id) || (!!uid && e.createdBy === uid),
       isGoing: joined.includes(e.id),
       attendees: e.attendees + (joined.includes(e.id) && !created.some((c) => c.id === e.id) ? 1 : 0),

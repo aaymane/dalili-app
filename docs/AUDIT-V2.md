@@ -148,6 +148,14 @@ mode sombre et de l'arabe.
 - **Connexion** : tout sur la nuit ; chaque erreur sous son champ. **Inscription** : l'étape 2 t'accueille par ton prénom ; aucun genre coché d'avance ; « politique de confidentialité » s'ouvre vraiment.
 - Pour les captures : `/dev-appel?etat=early|waiting|offline|ended`, et `appel=20` sur `/dev-profil` (appel confirmé dans 20 minutes).
 
+## Vague 9 : créer, sans fausse promesse (29/12)
+
+- **Événement et groupe** : la vraie carte que verront les étudiants se remplit pendant que le mentor écrit. Écrans à la couleur du mentor.
+- **Corrigé** : « Privé » n'était jamais envoyé pour un événement (il restait public). Le choix devient « Tout le monde » ou « un de mes groupes », et la base le garantit.
+- **Retiré** : « Valider les participants » (sans effet) et le groupe « Privé » (tout étudiant pouvait le rejoindre). De vrais groupes privés demandent une migration (demande, puis accord du mentor).
+- Nombre de places au choix (30 imposé avant), ville modifiable, heure passée refusée, un double appui ne publie plus deux fois.
+- **Conditions d'utilisation** : brouillon dans `docs/legal/CGU-brouillon.md`. La page n'existe pas encore sur le site.
+
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et
 Hôtes, vues Chemin et Calendrier, page « Découvrir » d'une école, tableau du jour J, page d'un étudiant (mentor).

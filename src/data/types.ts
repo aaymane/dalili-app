@@ -87,6 +87,8 @@ export type CommunityEvent = {
   attendees: number;
   price: 'free' | 'paid';
   link?: string;
+  /** `private` : réservé aux membres du groupe `groupId` (la base le garantit). Absent = tout le monde. */
+  privacy?: 'public' | 'private';
   cover: readonly [string, string];
   emoji: string;
   coverPath?: string | null;

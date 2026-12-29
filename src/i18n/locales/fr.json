@@ -915,8 +915,6 @@
     "createSomething": "Créer quelque chose",
     "createGroup": "Créer un groupe",
     "createEvent": "Créer un événement",
-    "groupBadge": "GROUPE",
-    "eventBadge": "ÉVÉNEMENT",
     "members_one": "{{count}} membre",
     "members_other": "{{count}} membres",
     "member": "Membre",
@@ -924,9 +922,6 @@
     "going": "Inscrit·e",
     "welcome": "Bienvenue dans « {{name}} » 🎉",
     "description": "Description",
-    "privacy": "Confidentialité",
-    "public": "Public",
-    "private": "Privé",
     "publish": "Publier",
     "group": {
       "membersCity_one": "{{count}} membre · {{city}}",
@@ -986,7 +981,7 @@
       "likeFailed": "Ton cœur n’est pas passé. Vérifie ta connexion et réessaie."
     },
     "newPost": {
-      "title": "Créer un post",
+      "title": "Nouvelle publication",
       "tooShort": "Écris quelques mots ou ajoute une photo ✍️",
       "published": "Publié dans le groupe 🎉",
       "me": "Moi",
@@ -1001,7 +996,6 @@
       "removePhoto": "Retirer la photo"
     },
     "newGroup": {
-      "required": "Le nom et la ville sont obligatoires.",
       "failed": "Création impossible. Réessaie.",
       "coverA11y": "Couverture {{n}}",
       "name": "Nom du groupe",
@@ -1009,11 +1003,12 @@
       "city": "Ville du groupe",
       "cityPlaceholder": "Paris",
       "descPlaceholder": "Décris le but et les activités de ton groupe…",
-      "publicSub": "Tout le monde peut voir les membres et les posts.",
-      "privateSub": "Seuls les membres peuvent voir les membres et les posts.",
       "successTitle": "Groupe créé !",
-      "successText": "Bravo ! Ton groupe est créé. Tu peux maintenant inviter des membres.",
-      "successCta": "Voir le groupe"
+      "successText": "Les étudiants peuvent maintenant le rejoindre.",
+      "successCta": "Voir le groupe",
+      "needName": "Donne un nom à ton groupe.",
+      "needCity": "Dans quelle ville ?",
+      "who": "Tout étudiant DALILI peut rejoindre ce groupe. Les publications se lisent une fois membre."
     },
     "event": {
       "leave": "Se désinscrire",
@@ -1034,28 +1029,30 @@
       "byGroup": "Organisé par « {{name}} »"
     },
     "newEvent": {
-      "required": "Le nom et le lieu sont obligatoires.",
       "failed": "Publication impossible. Réessaie.",
       "name": "Nom de l’événement",
       "namePlaceholder": "Ex : soirée d’intégration, atelier CAF…",
-      "date": "Date",
-      "hour": "Heure",
       "place": "Lieu",
       "placePlaceholder": "Une adresse ou un lieu…",
       "descPlaceholder": "Décris le but et les activités…",
       "link": "Lien",
       "linkPlaceholder": "Site internet, réseaux sociaux…",
-      "publicSub": "Tout le monde peut voir l’événement.",
-      "privateSub": "Seuls les membres du groupe le voient.",
+      "publicSub": "Tous les étudiants DALILI le voient.",
+      "privateSub": "Seuls les membres de ce groupe le voient.",
       "pricing": "Tarif",
-      "pricingQuestion": "L’événement est-il gratuit ou payant ?",
       "free": "Gratuit",
       "paid": "Payant",
-      "approval": "Valider les participants",
-      "approvalSub": "Tu acceptes chaque inscription à la main",
       "successTitle": "Événement publié !",
-      "successText": "Ton événement est en ligne. Il est déjà dans ton calendrier : partage-le à ton groupe.",
-      "successCta": "Voir l’événement"
+      "successText": "Ton événement est en ligne. Partage-le à ton groupe.",
+      "successCta": "Voir l’événement",
+      "needName": "Donne un nom à ton événement.",
+      "needPlace": "Où est-ce que ça se passe ?",
+      "needFuture": "Cette heure est déjà passée.",
+      "change": "Changer",
+      "seats": "Nombre de places",
+      "who": "Pour qui ?",
+      "everyone": "Tout le monde",
+      "city": "Ville"
     },
     "byMentors": "Les groupes et les événements sont animés par des mentors vérifiés.",
     "mentorIntro": "Crée un groupe ou un événement pour les étudiants de ta ville.",
@@ -1085,7 +1082,8 @@
     "elsewhere": "Ailleurs en France",
     "quietCity": "Rien de prévu à {{city}} pour l’instant",
     "quietCityText": "Rejoins un groupe de ta ville : c’est là que les sorties se préparent.",
-    "cityGroups": "Les groupes de ta ville"
+    "cityGroups": "Les groupes de ta ville",
+    "previewA11y": "Aperçu de la carte que verront les étudiants"
   },
   "mentors": {
     "lang": {

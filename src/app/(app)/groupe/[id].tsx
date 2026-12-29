@@ -79,7 +79,7 @@ export default function GroupPage() {
                 {g.name}
               </Text>
               <Text variant="small" color={c.subtle} align="center">
-                {t('community.group.membersCity', { count: g.members, city: g.city })} · {g.privacy === 'private' ? t('community.private') : t('community.public')}
+                {t('community.group.membersCity', { count: g.members, city: g.city })}
               </Text>
             </View>
           </View>
