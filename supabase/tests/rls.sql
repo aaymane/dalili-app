@@ -1526,6 +1526,48 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","r
 select tests.must_count('A ne lit pas le carnet de B', 'select * from public.mentor_notebook', 0);
 rollback;
 
+-- ───────────── alertes des groupes sur demande ─────────────
+begin;
+insert into vault.decrypted_secrets values ('notify_webhook_url', 'https://site.test/api/hooks/notify'), ('notify_webhook_secret', 'secret-test')
+  on conflict (name) do update set decrypted_secret = excluded.decrypted_secret;
+delete from tests.webhook_calls;
+insert into public.groups (id, name, city, privacy, created_by) values
+  ('00000000-0000-0000-0000-0000000000d1', 'Sur demande', 'Lyon', 'private', '00000000-0000-0000-0000-00000000000c');
+select tests.must_count('le créateur qui entre dans son groupe ne prévient personne', 'select * from tests.webhook_calls', 0);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+select tests.must_count('A demande : une seule alerte, le groupe et A, rien d''autre',
+  $q$select * from tests.webhook_calls where body = '{"event":"group_request_created","id":"00000000-0000-0000-0000-0000000000d1","by":"00000000-0000-0000-0000-00000000000a"}' and headers ->> 'x-webhook-secret' = 'secret-test'$q$, 1);
+delete from public.group_requests;
+select tests.must_count('A retire sa demande : personne n''est prévenu', 'select * from tests.webhook_calls', 1);
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select public.answer_group_request((select id from public.group_requests_to_answer()), true);
+select tests.must_count('le mentor accepte : A est prévenu',
+  $q$select * from tests.webhook_calls where body = '{"event":"group_request_accepted","id":"00000000-0000-0000-0000-0000000000d1","by":"00000000-0000-0000-0000-00000000000a"}'$q$, 1);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select public.answer_group_request((select id from public.group_requests_to_answer()), false);
+select tests.must_count('un refus ne fait sonner personne (3 demandes et 1 accord en tout)', 'select * from tests.webhook_calls', 4);
+select tests.must_fail('appeler le signal à la main', 'select public.notify_group_request()');
+rollback;
+
+-- Le signal en panne ne bloque ni la demande ni la réponse.
+begin;
+insert into vault.decrypted_secrets values ('notify_webhook_url', 'x'), ('notify_webhook_secret', 'x') on conflict do nothing;
+drop function net.http_post(text, jsonb, jsonb, int);
+insert into public.groups (id, name, city, privacy, created_by) values
+  ('00000000-0000-0000-0000-0000000000d1', 'Sur demande', 'Lyon', 'private', '00000000-0000-0000-0000-00000000000c');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select public.ask_to_join('00000000-0000-0000-0000-0000000000d1');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
+select tests.must_count('signal en panne : le mentor accepte quand même', $q$select 1 where public.answer_group_request((select id from public.group_requests_to_answer()), true)$q$, 1);
+rollback;
+
 -- ───────────── serveur du site (clé service) ─────────────
 begin;
 set local role service_role;

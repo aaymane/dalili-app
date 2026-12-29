@@ -15,6 +15,7 @@ import { Linking, Platform } from 'react-native';
 
 import { useProfile } from '@/features/profile/store';
 import { env } from '@/lib/env';
+import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 
 // Une alerte qui arrive pendant qu'on utilise l'app s'affiche quand même, en bannière.
@@ -170,6 +171,8 @@ export function openFromNotification(response: Notifications.NotificationRespons
   const { profile, setActiveRole } = useProfile.getState();
   if (data.role && profile.roles.includes(data.role)) setActiveRole(data.role);
   if (path && SHEETS_TO_CLOSE.some((sheet) => sheet.test(path)) && router.canGoBack()) router.back();
+  // Une demande reçue ou acceptée : le groupe est relu, sinon l'écran s'ouvrirait sur l'état d'avant.
+  if (data.url.startsWith('/(app)/groupe/')) void queryClient.invalidateQueries({ queryKey: ['groups'] });
   router.push(data.url as Href);
   Notifications.clearLastNotificationResponse();
 }

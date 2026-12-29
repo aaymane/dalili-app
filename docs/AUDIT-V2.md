@@ -161,7 +161,7 @@ mode sombre et de l'arabe.
 - **Mentor** : « Qui peut entrer ? » à la création (tout le monde, ou sur demande). Les demandes se lisent dans l'onglet Communauté et sur la page du groupe : prénom, pays, ville, puis Accepter ou Refuser.
 - **Étudiant** : « Demander à entrer », avec ce que le mentor verra écrit avant l'envoi. Il peut annuler. Après un refus, il peut redemander au bout de 30 jours.
 - **Base** : migration `20261229120000_groupes_sur_demande.sql`, testée dans une base jetable, puis appliquée en ligne le 29/12.
-- **Reste** : l'alerte sur le téléphone (demande reçue, demande acceptée) demande un changement sur le site.
+- **Alertes sur le téléphone** (demande reçue, demande acceptée) : prêtes. À mettre en ligne : la branche `feat/alertes-groupes` du site, puis la migration `20261229180000_alertes_groupes.sql`.
 
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et

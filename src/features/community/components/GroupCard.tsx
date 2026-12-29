@@ -13,6 +13,7 @@ import { remoteAskToJoin, remoteJoinGroup } from '@/data/api';
 import { MY_GROUPS, MY_REQUESTS, type EventWithState, type GroupWithState } from '@/data/hooks';
 import { useLocalDb } from '@/data/local-db';
 import type { JoinRequestStatus } from '@/data/types';
+import { askNotifications } from '@/features/notifications/push';
 import { t, useT } from '@/i18n';
 import { formatTime, monthShort, relativeDays, weekdayName } from '@/lib/date';
 import { usePhotoColors } from '@/lib/usePhotoColors';
@@ -51,6 +52,8 @@ export function useJoinGroup() {
     remoteAskToJoin(g.id, sending)
       .then((status) => {
         if (before) show(status);
+        // Le bon moment pour proposer les alertes : la réponse du mentor arrive plus tard.
+        if (sending && status === 'pending') void askNotifications();
         toast(t(!sending ? 'community.ask.cancelled' : status === 'refused' ? 'community.ask.refused' : 'community.ask.sentTitle'), sending && status !== 'refused' ? 'success' : 'info');
         return qc.invalidateQueries({ queryKey: ['groups'] });
       })
