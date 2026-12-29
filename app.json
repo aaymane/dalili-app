@@ -10,6 +10,7 @@
     "ios": {
       "bundleIdentifier": "study.dalili.app",
       "supportsTablet": false,
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -57,6 +58,7 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
+      "expo-apple-authentication",
       [
         "expo-secure-store",
         {

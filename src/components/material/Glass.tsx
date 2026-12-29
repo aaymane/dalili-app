@@ -160,11 +160,15 @@ export function GlassLight({ radius, material, light, touch, dawn = 0.3 }: Layer
   });
   if (!glassEffect) return null;
   return (
-    <Canvas style={StyleSheet.absoluteFill} onSize={size} pointerEvents="none">
-      <Fill>
-        <Shader source={glassEffect} uniforms={uniforms} />
-      </Fill>
-    </Canvas>
+    // `onLayout` et pas `onSize` : Skia mesure la taille à l'écran, donc rétrécie quand un parent est réduit (la barre du
+    // bas qui se tasse au défilement). Le contour se dessinait alors plus petit que le verre.
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => size.set({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Fill>
+          <Shader source={glassEffect} uniforms={uniforms} />
+        </Fill>
+      </Canvas>
+    </View>
   );
 }
 const DEEP = rgb(aurora.abyss);

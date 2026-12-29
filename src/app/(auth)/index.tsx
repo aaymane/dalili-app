@@ -13,6 +13,7 @@ import { ArrowRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { FlyingMark, INTRO, MarkSlot, SplashCover, useLaunchIntro, Wordmark } from '@/features/auth/components/LaunchIntro';
+import { appleAvailable } from '@/features/auth/apple';
 import { isDemoMode, useAuth } from '@/features/auth/store';
 import { useT } from '@/i18n';
 import { env } from '@/lib/env';
@@ -21,8 +22,9 @@ import { rise } from '@/theme/motion';
 import { fonts, aurora } from '@/theme/tokens';
 
 const MARK = 52;
-/** Google et Apple : seulement quand ils sont branchés dans Supabase (ou en mode démo, où ils ouvrent un compte local). */
-const SOCIAL = isDemoMode || env.socialLogin;
+/** Apple : sur iPhone, dès que l'app installée contient sa fenêtre native. Google : seulement une fois branché dans Supabase. */
+const APPLE = Platform.OS === 'ios' && (isDemoMode || appleAvailable);
+const GOOGLE = env.socialLogin;
 
 /** Écran d'accueil : Google, Apple ou email. Au lancement, il prend le relais de l'écran natif (LaunchIntro). */
 export default function Welcome() {
@@ -42,7 +44,7 @@ export default function Welcome() {
     setLoading(p);
     const res = await signInWithProvider(p);
     setLoading(null);
-    if (!res.ok) toast(res.error, 'info');
+    if (!res.ok && res.error) toast(res.error, 'info');
   };
 
   return (
@@ -86,7 +88,7 @@ export default function Welcome() {
         </View>
 
         <View style={styles.actions}>
-          {SOCIAL && (
+          {GOOGLE && (
           <Animated.View entering={at(380, 120)}>
             <Button
               label={t('auth.google')}
@@ -97,7 +99,7 @@ export default function Welcome() {
             />
           </Animated.View>
           )}
-          {SOCIAL && Platform.OS !== 'android' && (
+          {APPLE && (
             <Animated.View entering={at(460, 180)}>
               <Button
                 label={t('auth.apple')}
@@ -108,7 +110,7 @@ export default function Welcome() {
               />
             </Animated.View>
           )}
-          {SOCIAL && (
+          {(APPLE || GOOGLE) && (
             <Animated.View entering={at(540, 240)} style={styles.or}>
               <View style={styles.line} />
               <Text variant="caption" color="rgba(255,255,255,0.65)">

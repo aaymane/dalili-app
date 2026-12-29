@@ -12,9 +12,9 @@ export const env = {
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
   posthogHost: (process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com').replace(/\/$/, ''),
   /**
-   * Boutons « Continuer avec Google / Apple » sur l'écran d'accueil. Éteints tant que les deux fournisseurs ne sont
-   * pas activés dans Supabase (Authentication › Providers) : un bouton qui finit en erreur est pire qu'aucun bouton.
-   * Pour les allumer : `EXPO_PUBLIC_SOCIAL_LOGIN=1` dans `.env` et dans les environnements EAS. En mode démo, ils marchent toujours.
+   * Bouton « Continuer avec Google ». Éteint tant que Google n'est pas activé dans Supabase (Authentication ›
+   * Providers) : un bouton qui finit en erreur est pire qu'aucun bouton. Pour l'allumer : `EXPO_PUBLIC_SOCIAL_LOGIN=1`
+   * dans `.env` et dans les environnements EAS. Apple n'en dépend pas (voir `features/auth/apple.ts`).
    */
   socialLogin: process.env.EXPO_PUBLIC_SOCIAL_LOGIN === '1',
   /** API de contenu du site (guides, parcours, chiffres). */

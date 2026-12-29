@@ -102,7 +102,8 @@ Plan gratuit : **Supabase ne fait aucune sauvegarde automatique.**
 1. **Auth** (Dashboard → Authentication) :
    - template d'email avec `{{ .Token }}` (code à 6 chiffres) ;
    - URL de redirection `dalili://auth/callback` ;
-   - Google et Apple, si on les garde.
+   - Apple : activer le fournisseur, « Client IDs » = `study.dalili.app`, clé secrète vide (connexion native, rien à renouveler).
+   - Google : plus tard, avec le compte Play Store.
 2. **App** : `.env` avec `EXPO_PUBLIC_SUPABASE_URL` et la clé **publique** (`sb_publishable_…`) dans `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Jamais la clé secrète.
 3. **Test avec un vrai compte sur iPhone**, dont `/api/v1/assistant`. Ensuite seulement : suppression de `supabase/functions/dalili-ia` (jamais déployée sur `dalili.web`).
 4. **Vercel** : les déploiements Preview utilisent les clés de Production et écrivent dans la vraie base. Décocher Preview pour `SUPABASE_SECRET_KEY`, `RESEND_API_KEY` et `ANTHROPIC_API_KEY`.

@@ -7,7 +7,7 @@ import { Camera, Share2 } from '@/components/icons';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Platform, Share, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { LogoMark } from '@/components/brand/Logo';
@@ -33,6 +33,9 @@ const ROWS = 3;
 const PER_PAGE = COLS * ROWS;
 const EDGE = 6;
 const RADIUS = 18;
+const LENS = depth.perspective * 1.6;
+/** L'espace entre l'en-tête et le livret, en haut de page (voir `StudentProfile`). */
+const TOP_GAP = 6;
 /** Le livret ne s'ouvre sous les yeux qu'une fois par lancement ; ensuite, il est déjà ouvert. */
 let opened = false;
 
@@ -221,7 +224,7 @@ function StampPage({ i, count, pos, dir, front, slots, w, h, stamped }: { i: num
 
 /**
  * Ton passeport, ouvert à plat : en haut qui tu es, en bas une case par étape de ton parcours. Il s'ouvre à la
- * première visite, se referme quand on descend vers les réglages et se rouvre quand on remonte. La page du bas se
+ * première visite ; quand on descend, la page d'identité se couche et laisse monter les tampons. La page du bas se
  * tourne au doigt. On peut en partager l'image.
  */
 export function PassportBook({ onPhoto }: { onPhoto: () => void }) {
@@ -282,18 +285,23 @@ export function PassportBook({ onPhoto }: { onPhoto: () => void }) {
       pos.set(reduce ? withTiming(to, { duration: 1 }) : withSpring(to, { ...motion.springFirm, velocity: v }));
     });
 
-  // La couverture : 1 = livret ouvert à plat, 0 = refermé sur la page des tampons.
-  const lid = (y: number, o: number) => {
-    'worklet';
-    return o * (1 - Math.max(0, Math.min(1, (y - 70) / (h * 1.05))));
-  };
+  // Au défilement, la page d'identité se couche vers le fond : son bord haut reste posé juste sous l'en-tête pendant que
+  // les tampons montent. Elle n'est jamais coupée, et rien ne dépasse de l'écran. L'angle est la solution exacte de
+  // « hauteur vue en perspective = place qui reste ».
   const upper = useAnimatedStyle(() => {
-    const k = reduce ? 1 : lid(scrollY?.get() ?? 0, open.get());
-    return { opacity: k > 0.5 ? 1 : 0, transform: [{ perspective: depth.perspective * 1.6 }, { rotateX: `${-(1 - k) * 180}deg` }] };
+    const o = open.get();
+    if (o < 1) return { opacity: o > 0.5 ? 1 : 0, transform: [{ perspective: LENS }, { rotateX: `${-(1 - o) * 180}deg` }] };
+    const left = reduce ? 1 : 1 - Math.max(0, Math.min(1, ((scrollY?.get() ?? 0) - TOP_GAP) / (h + EDGE)));
+    const q = (left * (h + EDGE)) / LENS;
+    const angle = Math.acos(left / Math.sqrt(1 + q * q)) - Math.atan(q);
+    return { opacity: left > 0.01 ? 1 : 0, transform: [{ perspective: LENS }, { rotateX: `${angle}rad` }] };
   });
+  // Plus la page se couche, moins elle prend la lumière.
+  const dusk = useAnimatedStyle(() => ({ opacity: reduce ? 0 : interpolate(scrollY?.get() ?? 0, [TOP_GAP, h], [0, 0.55], 'clamp') }));
+  // La couverture ne sert qu'à l'ouverture du livret, à la première visite.
   const cover = useAnimatedStyle(() => {
-    const k = reduce ? 1 : lid(scrollY?.get() ?? 0, open.get());
-    return { opacity: k > 0.5 ? 0 : 1, transform: [{ perspective: depth.perspective * 1.6 }, { rotateX: `${k * 180}deg` }] };
+    const o = open.get();
+    return { opacity: o > 0.5 ? 0 : 1, transform: [{ perspective: LENS }, { rotateX: `${o * 180}deg` }] };
   });
 
   const share = async () => {
@@ -349,6 +357,7 @@ export function PassportBook({ onPhoto }: { onPhoto: () => void }) {
           <View style={{ width: w, height: h, overflow: 'hidden', borderTopLeftRadius: RADIUS - EDGE, borderTopRightRadius: RADIUS - EDGE }}>
             <Paper w={w} h={h} spine="bottom" />
             <IdentityPage h={h} onPhoto={onPhoto} posing={posing} />
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: P.coverLow }, dusk]} />
           </View>
         </Animated.View>
         {/* Le dessus de la couverture : ce qu'on voit quand le livret est fermé. */}

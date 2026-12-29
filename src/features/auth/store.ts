@@ -12,6 +12,7 @@ import { unregisterPush } from '@/features/notifications/push';
 import { cancelCallReminders, cancelReminders, cancelVaultReminders } from '@/features/notifications/reminders';
 import { useProfile } from '@/features/profile/store';
 
+import { signInWithApple } from './apple';
 import { deleteOnlineAccount, forgetAccountQueries, refreshFromServer, resetLocalData, restoreFromServer, watchProfile } from './account';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -156,6 +157,12 @@ export const useAuth = create<AuthState>()(
           const user = { id: demoId(), email: `${provider}@demo.dalili.study` };
           set({ demoUser: user, user, status: 'signedIn' });
           return { ok: true };
+        }
+        if (provider === 'apple') {
+          const res = await signInWithApple();
+          if (res.status === 'ok') return { ok: true };
+          // Fenêtre refermée par l'étudiant : rien à lui expliquer.
+          return { ok: false, error: res.status === 'cancelled' ? '' : frError(res.message) };
         }
         const redirectTo = Linking.createURL('auth/callback');
         const { data, error } = await supabase.auth.signInWithOAuth({

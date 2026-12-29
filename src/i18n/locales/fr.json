@@ -565,7 +565,7 @@
       "waitingHint": "Leurs demandes sont juste en dessous.",
       "helped_one": "{{count}} étudiant accompagné ce mois",
       "helped_other": "{{count}} étudiants accompagnés ce mois",
-      "quiet": "Ta porte est ouverte. Les demandes arrivent ici, avec une notification.",
+      "quiet": "Les demandes arrivent ici, avec une notification.",
       "pausedHint": "Tu es en pause : personne ne peut te demander d’appel.",
       "waitingUnit_one": "étudiant attend ta réponse",
       "waitingUnit_other": "étudiants attendent ta réponse",
