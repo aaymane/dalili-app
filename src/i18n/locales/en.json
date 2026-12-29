@@ -4,6 +4,18 @@
     "text": "The link may be out of date. Your journey hasn’t moved.",
     "cta": "Back to home"
   },
+  "missing": {
+    "loading": "Looking…",
+    "mentor": "This mentor is no longer on DALILI.",
+    "group": "This group no longer exists.",
+    "event": "This event no longer exists.",
+    "text": "The link may be out of date. There are others for you.",
+    "offline": "We can’t load this page.",
+    "offlineText": "Check your connection, then try again.",
+    "retry": "Try again",
+    "seeMentors": "See mentors",
+    "seeCommunity": "See the community"
+  },
   "common": {
     "back": "Back",
     "close": "Close",
@@ -607,7 +619,7 @@
       "startAnon": "Your departure",
       "startDetail": "This is where it all begins",
       "projet": "Your study plan",
-      "campus": "Your Campus France application",
+      "campus": "Your Campus France file",
       "visa": "Your visa",
       "logement": "Your housing",
       "inscription": "Your enrolment",

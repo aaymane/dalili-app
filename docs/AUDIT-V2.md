@@ -170,7 +170,15 @@ Vus en français clair : onglets Guides, Écoles et Hôtes, vues Chemin et Calen
 - **Corrigé** : après un changement de langue, le titre de l'accueil restait dans l'ancienne langue (même protection ajoutée aux 4 autres textes du même type).
 - **Corrigé** : badge « École partenaire » illisible sur une photo claire ; écoles présentées pour « le Maghreb » seulement ; heures « 08:00 » au lieu de « 08h00 » ; note « 5.0 » au lieu de « 5,0 ».
 
+## Vague 12 : petit iPhone et animations réduites (29/12)
+
+- **Animations réduites** : 5 écrans mesurés (accueil, Dalili, Chemin, école, attente d'appel), aucun pixel ne bouge entre deux captures.
+- **iPhone SE, corrigé** : le ciel de l'accueil mentor s'arrêtait au milieu des boutons « Décliner / Accepter » ; le trait du Chemin traversait les titres ; l'aperçu d'un PDF poussait « Ouvrir » trop bas.
+- **Corrigé** : mentor, groupe ou événement disparu = page blanche sans retour. Écran commun `Missing` (chargement, panne de réseau, introuvable).
+- **À surveiller** : une fois, juste après le premier démarrage du simulateur SE (machine très chargée), le Chemin est resté sans trait. Pas reproduit ensuite.
+- **Reste** : `etape/[id]` a la même page blanche pour une étape inconnue (écran protégé, accord à demander).
+
 ## Pas encore vérifié
-iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, tableau du jour J,
-document ouvert en plein écran, animations réduites.
+iPhone réel, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, tableau du jour J,
+document ouvert dans la visionneuse, panne de réseau de l'écran `Missing`.
 Mémoire : 1,1 à 1,3 Go en développement ; à mesurer sur une version de production avant de conclure.

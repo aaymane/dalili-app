@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
+import { Missing } from '@/components/feedback/Missing';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
@@ -89,7 +90,8 @@ export default function MentorProfile() {
   const t = useT();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: listed } = useMentor(id);
+  const query = useMentor(id);
+  const listed = query.data;
   // Ta propre fiche n'est pas dans la liste des mentors : tu la vois quand même, en aperçu.
   const { data: mine } = useMyMentor();
   const [reporting, setReporting] = useState(false);
@@ -101,7 +103,7 @@ export default function MentorProfile() {
   const { current } = useJourney();
   const reason = useReasonLabel();
   const moments = useMoments(m && !own && m.availableThisWeek ? [m.id] : []);
-  if (!m) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (!m) return <Missing what="mentor" query={query} />;
   const name = `${m.firstName} ${m.lastName}`.trim();
   // Ce que vous avez en commun, d'après vos deux profils (rien sur ta propre fiche).
   const match = own ? null : matchMentor(m, profile, wantedForStep(current?.step.id));

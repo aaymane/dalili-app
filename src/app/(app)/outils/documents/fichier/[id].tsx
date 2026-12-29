@@ -151,7 +151,8 @@ export default function VaultDocument() {
 const useStyles = makeStyles(({ c, shadow }) => ({
   page: { paddingHorizontal: 20, gap: 20, paddingBottom: 24 },
   preview: { height: 320, borderRadius: radius.xl, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...shadow.sm },
-  pdf: { gap: 14 },
+  // Un PDF n'a pas d'aperçu : un cadre plus court laisse « Ouvrir » et la suite visibles, même sur un petit iPhone.
+  pdf: { gap: 12, height: 180 },
   photo: { width: '100%', height: '100%' },
   tags: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
 }));

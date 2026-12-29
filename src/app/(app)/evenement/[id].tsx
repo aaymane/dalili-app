@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 
 import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
+import { Missing } from '@/components/feedback/Missing';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
@@ -64,7 +65,8 @@ export default function EventPage() {
   const t = useT();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: e } = useEvent(id);
+  const query = useEvent(id);
+  const e = query.data;
   // Le groupe qui l'organise, quand il y en a un : on sait qui sera là.
   const { data: group } = useGroup(e?.groupId);
   const toggle = useLocalDb((s) => s.toggleEvent);
@@ -72,7 +74,7 @@ export default function EventPage() {
   const removeCustom = useJourneyStore((s) => s.removeCustom);
   const [done, setDone] = useState(false);
   const cover = useChangeCover('events', id);
-  if (!e) return null;
+  if (!e) return <Missing what="event" query={query} />;
   const full = e.attendees >= e.capacity && !e.isGoing;
   const left = Math.max(0, e.capacity - e.attendees);
   const d = new Date(e.startsAt);

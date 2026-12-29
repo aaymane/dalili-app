@@ -22,11 +22,11 @@ function Dawn({ k }: { k: number }) {
   );
 }
 
-/** Le ciel des écrans « nuit puis feuille courbe », à la couleur du rôle. Fixe, derrière l'en-tête. */
-export function NightSky({ role = 'student', part = 0.78, dawn = 0 }: { role?: 'student' | 'mentor' | 'sos'; part?: number; dawn?: number }) {
+/** Le ciel des écrans « nuit puis feuille courbe », à la couleur du rôle. Fixe, derrière l'en-tête. `min` : hauteur que le contenu occupe, pour les petits écrans. */
+export function NightSky({ role = 'student', part = 0.78, min = 0, dawn = 0 }: { role?: 'student' | 'mentor' | 'sos'; part?: number; min?: number; dawn?: number }) {
   const { height } = useWindowDimensions();
   return (
-    <View style={[StyleSheet.absoluteFill, { height: height * part }]} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { height: Math.min(height, Math.max(height * part, min)) }]} pointerEvents="none">
       <NightStatusBar />
       <LinearGradient colors={role === 'mentor' ? mentorNight : role === 'sos' ? sosNight : studentNight} locations={[0, 0.34, 0.74, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.55, y: 1 }} style={StyleSheet.absoluteFill} />
       {dawn > 0 ? <Dawn k={dawn} /> : null}

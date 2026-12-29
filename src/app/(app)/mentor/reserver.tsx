@@ -7,6 +7,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { SuccessModal } from '@/components/feedback/SuccessModal';
 import { toast } from '@/components/feedback/Toast';
+import { Missing } from '@/components/feedback/Missing';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
@@ -58,7 +59,8 @@ export default function Reserve() {
   // `topic` et `at` : le sujet et le moment touchés avant d'arriver ici sont déjà remplis.
   const params = useLocalSearchParams<{ id: string; topic?: string; at?: string }>();
   const id = params.id;
-  const { data: m } = useMentor(id);
+  const query = useMentor(id);
+  const m = query.data;
   const qc = useQueryClient();
   const addBooking = useLocalDb((s) => s.addBooking);
   const [topic, setTopic] = useState(params.topic ?? '');
@@ -121,7 +123,7 @@ export default function Reserve() {
   };
 
   const minHeight = useWindowDimensions().height - 300;
-  if (!m) return null;
+  if (!m) return <Missing what="mentor" query={query} />;
   const paused = !m.availableThisWeek;
   const blocked = !!active && !done;
   return (

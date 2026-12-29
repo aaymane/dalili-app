@@ -197,7 +197,10 @@ function Node({
   const done = m.status === 'done';
   const size = current ? NODE + 14 : done ? NODE - 6 : NODE;
   // « Tu es ici » ne rapetisse jamais : c'est le jalon qu'on vient chercher.
-  const labelW = width * 0.6 - NODE / 2 - 12;
+  const start = m.icon === 'start';
+  // Une étape faite tient sur une ligne, plus large : sur un petit iPhone, le trait passait à travers son titre.
+  const passed = done && !start;
+  const labelW = width * (passed ? 0.74 : 0.6) - NODE / 2 - 12;
   const t = useT();
   const open = () => (m.stepId ? router.push({ pathname: '/(app)/etape/[id]', params: { id: m.stepId } }) : router.push('/(app)/parcours'));
 
@@ -217,7 +220,7 @@ function Node({
               done && { backgroundColor: c.electric },
               current && { backgroundColor: c.card, borderWidth: 3, borderColor: c.electric },
               m.status === 'todo' && { backgroundColor: c.card, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.muted },
-              m.icon === 'start' && { backgroundColor: c.navy },
+              start && { backgroundColor: c.navy },
             ]}>
             {m.icon === 'start' ? (
               <MapPin size={18} color={c.card} />
@@ -228,7 +231,7 @@ function Node({
             )}
           </View>
         </View>
-        <View style={{ width: labelW, alignItems: left ? 'flex-start' : 'flex-end', gap: 2 }}>
+        <View style={[{ width: labelW, alignItems: left ? 'flex-start' : 'flex-end', gap: 2 }, start && styles.above]}>
           {current ? (
             <View style={styles.here}>
               <Text variant="caption" color="#fff">
@@ -239,9 +242,12 @@ function Node({
           <Text variant="bodyStrong" color={m.status === 'todo' ? c.subtle : c.navy} align={left ? 'left' : 'right'} numberOfLines={2} style={current ? styles.big : undefined}>
             {m.title}
           </Text>
-          <Text variant={current ? 'smallStrong' : 'caption'} color={current ? c.electric : done && m.icon !== 'start' ? c.success : c.muted} align={left ? 'left' : 'right'}>
-            {m.detail}
-          </Text>
+          {/* La coche dit déjà « Fait » ; le lecteur d'écran, lui, l'entend toujours. */}
+          {passed ? null : (
+            <Text variant={current ? 'smallStrong' : 'caption'} color={current ? c.electric : c.muted} align={left ? 'left' : 'right'}>
+              {m.detail}
+            </Text>
+          )}
         </View>
       </PressableScale>
     </Animated.View>
@@ -278,6 +284,8 @@ const useStyles = makeStyles(({ c }) => ({
   node: { position: 'absolute' },
   row: { alignItems: 'center', gap: 12 },
   dot: { alignItems: 'center', justifyContent: 'center' },
+  // Le départ n'a rien au-dessus de lui : son texte remonte et laisse passer le trait.
+  above: { marginTop: -16 },
   big: { fontFamily: fonts.displayBold, fontSize: 21, lineHeight: 26, letterSpacing: -0.5 },
   halo: { position: 'absolute', width: NODE + 38, height: NODE + 38, borderRadius: (NODE + 38) / 2, backgroundColor: c.electricSoft },
   here: { backgroundColor: c.electric, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, marginBottom: 2 },

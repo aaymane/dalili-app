@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
+import { Missing } from '@/components/feedback/Missing';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Screen } from '@/components/layout/Screen';
 import { ArcSheet } from '@/components/material/ArcSheet';
@@ -35,7 +36,8 @@ export default function GroupPage() {
   const t = useT();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: g } = useGroup(id);
+  const query = useGroup(id);
+  const g = query.data;
   const { data: posts } = usePosts(id);
   const { data: events } = useEvents();
   const profile = useProfile((s) => s.profile);
@@ -46,7 +48,7 @@ export default function GroupPage() {
   const [leaving, setLeaving] = useState(false);
   const cover = useChangeCover('groups', id);
   const [now] = useState(() => Date.now());
-  if (!g) return null;
+  if (!g) return <Missing what="group" query={query} />;
   const groupEvents = events
     .filter((e) => (e.groupId === g.id || e.city === g.city) && new Date(e.startsAt).getTime() > now)
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));

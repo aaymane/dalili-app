@@ -4,6 +4,18 @@
     "text": "Le lien est peut-être ancien. Ton parcours, lui, n’a pas bougé.",
     "cta": "Revenir à l’accueil"
   },
+  "missing": {
+    "loading": "On cherche…",
+    "mentor": "Ce mentor n’est plus sur DALILI.",
+    "group": "Ce groupe n’existe plus.",
+    "event": "Cet événement n’existe plus.",
+    "text": "Le lien est peut-être ancien. Il y en a d’autres pour toi.",
+    "offline": "On n’arrive pas à charger la page.",
+    "offlineText": "Vérifie ta connexion, puis réessaie.",
+    "retry": "Réessayer",
+    "seeMentors": "Voir les mentors",
+    "seeCommunity": "Voir la communauté"
+  },
   "common": {
     "back": "Retour",
     "close": "Fermer",
