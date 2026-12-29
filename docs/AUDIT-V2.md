@@ -176,7 +176,16 @@ Vus en français clair : onglets Guides, Écoles et Hôtes, vues Chemin et Calen
 - **iPhone SE, corrigé** : le ciel de l'accueil mentor s'arrêtait au milieu des boutons « Décliner / Accepter » ; le trait du Chemin traversait les titres ; l'aperçu d'un PDF poussait « Ouvrir » trop bas.
 - **Corrigé** : mentor, groupe ou événement disparu = page blanche sans retour. Écran commun `Missing` (chargement, panne de réseau, introuvable).
 - **À surveiller** : une fois, juste après le premier démarrage du simulateur SE (machine très chargée), le Chemin est resté sans trait. Pas reproduit ensuite.
-- **Reste** : `etape/[id]` a la même page blanche pour une étape inconnue (écran protégé, accord à demander).
+
+## Vague 13 : la fiche d'étape (29/12)
+
+Aymane a donné son accord pour la faire évoluer. Les deux formes (née de la carte, feuille) partagent `StepDetail.tsx`.
+
+- **Gestes à cocher** (`HowTo.tsx`) : le trait se remplit, l'avancée reste sur le téléphone (`ticks` dans le store, jamais envoyé à la base).
+- **Le bouton bleu suit la situation** : aller sur le site (« Payer la CVEC » au lieu de « Site officiel »), puis « C'est fait ! » quand tout est coché, puis « Étape suivante » quand l'étape est faite.
+- **Plus court** : points clés et questions restent dans le guide ; ici, ses affiches et les sources. L'alerte arnaques passe avant les guides.
+- « Fait le 25 décembre » au lieu de la date prévue ; étape inconnue : un message et « Voir mon parcours ».
+- En anglais et en arabe, le bouton garde « Site officiel » : le site ne fournit ses libellés qu'en français.
 
 ## Pas encore vérifié
 iPhone réel, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, tableau du jour J,

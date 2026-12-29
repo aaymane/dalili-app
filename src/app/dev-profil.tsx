@@ -35,6 +35,7 @@ import { useAppearance, type Preference } from '@/theme/scheme';
  *   dans 2 ans, attestation sans date) et déjà ouvert pour cette visite.
  * /dev-profil?p=salma&demandes=1 → étudiante : sa demande attend sur « Tech Étudiants Lyon ». Avec role=mentor : son groupe
  *   sur demande `g-dev`, et deux demandes à lire.
+ * /dev-profil?p=salma&gestes=2 → même profil, les 2 premiers gestes de la CVEC déjà cochés dans sa fiche.
  * /dev-profil?sortie=1 → déconnecte (écran de bienvenue). `theme=light|dark|system` → apparence, avec n'importe quel profil.
  * /dev-profil?p=salma&depuis=30 → même profil, parcours commencé il y a 30 jours (pour voir une étape en retard).
  * Gardé pour les captures de chaque jalon (désactivé hors mode dev). À supprimer après M5.
@@ -80,7 +81,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -97,6 +98,7 @@ export default function DevProfil() {
     depuis?: string;
     appel?: string;
     demandes?: string;
+    gestes?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -122,6 +124,7 @@ export default function DevProfil() {
     done.forEach((id) => useJourneyStore.getState().toggle(id, true));
     // Des tampons datés sur les semaines passées (tous cochés aujourd'hui, le passeport serait d'un seul jour).
     useJourneyStore.setState({ doneAt: Object.fromEntries(done.map((id, i) => [id, addDays(new Date(), -(done.length - i) * 4).toISOString()])) });
+    if (gestes) useJourneyStore.setState({ ticks: { cvec: Array.from({ length: Number(gestes) }, (_, i) => i) } });
     // Le profil arrive avec son visa déjà validé : pas de déblocage, sauf si on veut le tester.
     if (!deblocage) useJourneyStore.getState().markTicketSeen();
     // Le jour J déjà fêté, sauf `arrivee=1` (avec `jours=0` : le tableau des arrivées s'ouvre).
@@ -166,7 +169,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel, demandes, gestes]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

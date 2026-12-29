@@ -1,24 +1,26 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BookOpen, CalendarClock, Check, CircleDot, Clock, Heart, ShieldAlert, Sparkles, UsersRound } from '@/components/icons';
+import { CalendarClock, Check, CircleDot, Clock, ShieldAlert, Sparkles, UsersRound } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 
 import { Button } from '@/components/ui/Button';
-import { ArrowUpRight, ChevronRight } from '@/components/ui/DirIcons';
+import { ArrowRight, ArrowUpRight, ChevronRight } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { StatusPill, Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { readMinutes } from '@/data/content';
 import { useContent, useGuide } from '@/data/hooks';
 import { openTerm } from '@/features/guides/components/GlossarySheet';
-import { DocumentsCard, FaqList, FigureList, KeyFactsCard, SourcesCard } from '@/features/guides/components/GuideParts';
+import { GuideThumb } from '@/features/guides/components/GuideCover';
+import { DocumentsCard, FigureList, SourcesCard } from '@/features/guides/components/GuideParts';
 import { useProfile } from '@/features/profile/store';
-import { useT } from '@/i18n';
+import { currentLanguage, useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, formatLong } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
+import { typo } from '@/lib/typo';
 import { rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
@@ -26,7 +28,11 @@ import { radius } from '@/theme/tokens';
 import { stampLine } from '../passport';
 import { useStep } from '../steps';
 import { useJourney, useJourneyStore } from '../store';
+import { HowTo } from './HowTo';
 import { StampBurst } from './InkStamp';
+
+/** Toujours le même tableau vide : un sélecteur ne doit jamais en créer un nouveau. */
+const NO_TICKS: number[] = [];
 
 /** Refermer la fiche, puis (une fois refermée) aller ailleurs : un guide, l'IA, les mentors. */
 export type CloseSheet = (then?: () => void) => void;
@@ -39,6 +45,9 @@ export function useStepSheet(id: string, close: CloseSheet) {
   const step = useStep(id);
   const j = useJourney();
   const toggle = useJourneyStore((s) => s.toggle);
+  const ticks = useJourneyStore((s) => s.ticks[id] ?? NO_TICKS);
+  const toggleTick = useJourneyStore((s) => s.toggleTick);
+  const doneAt = useJourneyStore((s) => s.doneAt[id]);
   const profile = useProfile((s) => s.profile);
   const [stamp, setStamp] = useState<string | null>(null);
   const stampTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +64,7 @@ export function useStepSheet(id: string, close: CloseSheet) {
   const done = !!item?.done;
   const current = !!item?.current;
   const late = !!item && !done && daysFromToday(item.date) < 0;
+  const next = j.current && j.current.step.id !== step.id ? j.current.step : null;
   const openGuide = (slug: string) => close(() => router.push({ pathname: '/(app)/guide/[id]', params: { id: slug } }));
   const ask = (q: string) => close(() => router.navigate({ pathname: '/(app)/(tabs)/ia', params: { q } }));
 
@@ -62,10 +72,18 @@ export function useStepSheet(id: string, close: CloseSheet) {
     step,
     item,
     done,
+    /** Le jour où l'étape a été cochée (inconnu si l'app l'a déduite du profil). */
+    doneAt: done ? doneAt : undefined,
     current,
     late,
     guide,
     stamp,
+    ticks,
+    tick: (i: number) => toggleTick(step.id, i),
+    /** Tous les gestes sont cochés : il ne reste qu'à valider. */
+    ready: !done && step.howTo.every((_, i) => ticks.includes(i)),
+    /** Étape déjà faite : la suite du parcours. */
+    openNext: next ? () => close(() => router.push({ pathname: '/(app)/etape/[id]', params: { id: next.id } })) : null,
     otherGuides: step.guides
       .slice(1)
       .map((slug) => manifest.guides.find((g) => g.slug === slug))
@@ -74,7 +92,8 @@ export function useStepSheet(id: string, close: CloseSheet) {
     openGuide,
     ask,
     openMentors: () => close(() => router.navigate('/(app)/(tabs)/explorer')),
-    actLabel: step.action.url ? t('step.officialSite') : guide ? t('step.readGuide') : t('step.ai'),
+    // Ce que le site fait faire (« Payer la CVEC ») ; ses libellés n'existent qu'en français.
+    actLabel: step.action.url ? (currentLanguage() === 'fr' ? step.action.label : t('step.officialSite')) : guide ? t('step.readGuide') : t('step.ai'),
     act: () => (step.action.url ? WebBrowser.openBrowserAsync(step.action.url) : guide ? openGuide(guide.slug) : ask(step.title)),
     /**
      * « C'est fait » : le tampon se pose sur la fiche (impact au contact), on le lit, puis la fiche se referme.
@@ -124,7 +143,7 @@ export function StepBody({ s, delay = 0 }: { s: StepSheet; delay?: number }) {
         <View style={[styles.fact, late && { backgroundColor: c.warningSoft }]}>
           <CalendarClock size={14} color={late ? c.warningInk : c.electric} />
           <Text variant="smallStrong" color={late ? c.warningInk : c.electric}>
-            {item ? (late ? t('step.lateOn', { date: formatDayMonth(item.date) }) : t('step.forYou', { date: formatLong(item.date) })) : step.when}
+            {s.doneAt ? t('step.doneOn', { date: formatDayMonth(s.doneAt) }) : item ? (late ? t('step.lateOn', { date: formatDayMonth(item.date) }) : t('step.forYou', { date: formatLong(item.date) })) : step.when}
           </Text>
         </View>
       </Animated.View>
@@ -134,46 +153,16 @@ export function StepBody({ s, delay = 0 }: { s: StepSheet; delay?: number }) {
         <Text variant="body" color={c.subtle}>
           {step.why}
         </Text>
-        <View style={styles.reassure}>
-          <Heart size={14} color={c.electric} />
-          <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
-            <Text variant="smallStrong" color={c.electric}>
-              {t('step.reassureA')}{' '}
-            </Text>
-            {t('step.reassureB')}
-          </Text>
-        </View>
       </Animated.View>
 
       {step.figures.length ? (
         <Animated.View entering={rise(delay + 90)}>
-          <FigureList figures={step.figures} />
+          <FigureList figures={step.figures} short />
         </Animated.View>
       ) : null}
 
-      {/* Comment faire : une frise numérotée, du premier geste au dernier. */}
-      <Animated.View entering={rise(delay + 130)} style={{ gap: 12 }}>
-        <Text variant="h3">{t('step.how')}</Text>
-        <View>
-          {step.howTo.map((h, i) => (
-            <View key={h.title} style={styles.how}>
-              <View style={{ alignItems: 'center' }}>
-                <View style={styles.num}>
-                  <Text variant="smallStrong" color={c.onAccent}>
-                    {i + 1}
-                  </Text>
-                </View>
-                {i < step.howTo.length - 1 ? <View style={styles.rail} /> : null}
-              </View>
-              <View style={{ flex: 1, gap: 2, paddingBottom: i < step.howTo.length - 1 ? 18 : 0 }}>
-                <Text variant="bodyStrong">{h.title}</Text>
-                <Text variant="small" color={c.subtle}>
-                  {h.detail}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
+      <Animated.View entering={rise(delay + 130)}>
+        <HowTo items={step.howTo} ticks={s.ticks} done={s.done} onTick={s.tick} />
       </Animated.View>
 
       {guide?.documents.length ? (
@@ -205,47 +194,6 @@ export function StepBody({ s, delay = 0 }: { s: StepSheet; delay?: number }) {
         </Animated.View>
       ) : null}
 
-      {guide ? (
-        <View style={{ gap: 14 }}>
-          <View style={{ gap: 10 }}>
-            <Text variant="h3">{t('step.fromGuide')}</Text>
-            <PressableScale onPress={() => s.openGuide(guide.slug)} style={styles.guide} accessibilityRole="link">
-              <BookOpen size={18} color={c.electric} />
-              <View style={{ flex: 1 }}>
-                <Text variant="smallStrong">{guide.title}</Text>
-                <Text variant="caption" color={c.muted}>
-                  {t('step.readTime', { n: readMinutes(guide.readTime) })}
-                </Text>
-              </View>
-              <ChevronRight size={16} color={c.muted} />
-            </PressableScale>
-            {!step.hasCountryGuide ? (
-              <Text variant="caption" color={c.subtle}>
-                {t('step.countryGuideSoon')}
-              </Text>
-            ) : null}
-          </View>
-          <KeyFactsCard guide={guide} />
-          <FaqList faq={guide.faq} limit={3} />
-          <SourcesCard guide={guide} />
-        </View>
-      ) : null}
-
-      {s.otherGuides.length ? (
-        <View style={{ gap: 10 }}>
-          <Text variant="h3">{t('step.further')}</Text>
-          {s.otherGuides.map((g) => (
-            <PressableScale key={g.slug} onPress={() => s.openGuide(g.slug)} style={styles.guide} accessibilityRole="link">
-              <BookOpen size={18} color={c.subtle} />
-              <Text variant="smallStrong" style={{ flex: 1 }}>
-                {g.title}
-              </Text>
-              <ChevronRight size={16} color={c.muted} />
-            </PressableScale>
-          ))}
-        </View>
-      ) : null}
-
       {s.safety ? (
         <PressableScale onPress={() => s.openGuide(s.safety!.guide)} style={[styles.guide, { backgroundColor: c.warningSoft, borderColor: c.warningSoft }]}>
           <ShieldAlert size={18} color={c.warningInk} />
@@ -259,6 +207,33 @@ export function StepBody({ s, delay = 0 }: { s: StepSheet; delay?: number }) {
           </View>
           <ChevronRight size={16} color={c.warningInk} />
         </PressableScale>
+      ) : null}
+
+      {/* Le détail vit dans les guides (points clés, questions) : ici, la porte d'entrée et les sources. */}
+      {guide ? (
+        <View style={{ gap: 10 }}>
+          <Text variant="h3">{t('step.fromGuide')}</Text>
+          {[guide, ...s.otherGuides].map((g) => (
+            <PressableScale key={g.slug} scaleTo={0.985} onPress={() => s.openGuide(g.slug)} style={styles.guide} accessibilityRole="link">
+              <GuideThumb slug={g.slug} category={g.category} />
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text variant="bodyStrong" numberOfLines={3}>
+                  {typo(g.title)}
+                </Text>
+                <Text variant="caption" color={c.muted}>
+                  {t('step.readTime', { n: readMinutes(g.readTime) })}
+                </Text>
+              </View>
+              <ChevronRight size={16} color={c.muted} />
+            </PressableScale>
+          ))}
+          {!step.hasCountryGuide ? (
+            <Text variant="caption" color={c.subtle}>
+              {t('step.countryGuideSoon')}
+            </Text>
+          ) : null}
+          <SourcesCard guide={guide} />
+        </View>
       ) : null}
 
       <View style={{ gap: 10 }}>
@@ -276,28 +251,60 @@ export function StepBody({ s, delay = 0 }: { s: StepSheet; delay?: number }) {
   );
 }
 
-/** Toujours visible : faire l'action, et la cocher une fois faite. Le contenu glisse dessous, en fondu. */
+/**
+ * Toujours visible, et toujours la bonne action en bleu : aller sur le site, puis valider quand tous les gestes sont
+ * cochés, puis passer à l'étape suivante quand celle-ci est faite. Le contenu glisse dessous, en fondu.
+ */
 export function StepActions({ s, bottom, onStamped, delay = 0 }: { s: StepSheet; bottom: number; onStamped: () => void; delay?: number }) {
   const { c } = useTheme();
   const styles = useStyles();
   const t = useT();
+  const arrow = <ArrowUpRight size={18} color={c.onAccent} />;
+  const mark = () => s.markDone(onStamped);
+  const act = { label: s.actLabel, onPress: s.act };
+  const [main, side] =
+    s.done && s.openNext
+      ? [{ label: t('step.next'), onPress: s.openNext, icon: <ArrowRight size={18} color={c.onAccent} /> }, { label: t('step.undo'), onPress: mark, iconLeft: undefined }]
+      : s.ready
+        ? [{ label: t('step.markDone'), onPress: mark, icon: <Check size={20} color={c.onAccent} strokeWidth={3} /> }, { ...act, iconLeft: undefined }]
+        : [{ ...act, icon: arrow }, { label: s.done ? t('step.undo') : t('step.markDone'), onPress: mark, iconLeft: s.done ? undefined : <Check size={18} color={c.success} strokeWidth={3} /> }];
   return (
     <Animated.View entering={rise(delay)} style={[styles.footer, { paddingBottom: Math.max(bottom, 14) }]} pointerEvents="box-none">
       <LinearGradient colors={[`${c.card}00`, c.card]} style={styles.fade} pointerEvents="none" />
       <View style={styles.footerRow}>
-        <View style={{ flex: 1.15 }}>
-          <Button label={s.actLabel} onPress={s.act} icon={<ArrowUpRight size={18} color={c.onAccent} />} />
+        <View style={{ flex: 1.5 }}>
+          <Button label={main.label} onPress={main.onPress} icon={main.icon} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button
-            label={s.done ? t('step.undo') : t('step.markDone')}
-            variant="secondary"
-            iconLeft={s.done ? undefined : <Check size={18} color={c.success} strokeWidth={3} />}
-            onPress={() => s.markDone(onStamped)}
-          />
+          <Button label={side.label} variant="secondary" iconLeft={side.iconLeft} onPress={side.onPress} />
         </View>
       </View>
     </Animated.View>
+  );
+}
+
+/** Une étape ouverte par un vieux lien ou une alerte, mais qui n'est plus au programme : on le dit, et on ramène au parcours. */
+export function StepMissing() {
+  const { c } = useTheme();
+  const t = useT();
+  return (
+    <View style={{ flex: 1, padding: 26, paddingTop: 56, gap: 22, backgroundColor: c.card }}>
+      <View style={{ gap: 8 }}>
+        <Text variant="h2" align="center" accessibilityRole="header">
+          {t('step.missing')}
+        </Text>
+        <Text variant="body" color={c.muted} align="center">
+          {t('step.missingText')}
+        </Text>
+      </View>
+      <Button
+        label={t('step.seeAll')}
+        onPress={() => {
+          router.back();
+          setTimeout(() => router.navigate('/(app)/parcours'), 250);
+        }}
+      />
+    </View>
   );
 }
 
@@ -320,12 +327,8 @@ export function StepStampLayer({ s }: { s: StepSheet }) {
 const useStyles = makeStyles(({ c }) => ({
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: c.fill },
-  reassure: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 4 },
-  how: { flexDirection: 'row', gap: 14 },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.electric, alignItems: 'center', justifyContent: 'center' },
-  rail: { flex: 1, width: 2, marginVertical: 4, borderRadius: 1, backgroundColor: c.electricSoft },
   term: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: c.electricSoft },
-  guide: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1.5, borderColor: c.line },
+  guide: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.xl, borderWidth: 1.5, borderColor: c.line },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 22, paddingTop: 10, backgroundColor: c.card },
   fade: { position: 'absolute', left: 0, right: 0, top: -28, height: 28 },
   footerRow: { flexDirection: 'row', gap: 10, maxWidth: 620, width: '100%', alignSelf: 'center' },

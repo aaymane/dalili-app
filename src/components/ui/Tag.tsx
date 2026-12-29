@@ -41,7 +41,7 @@ export function StatusPill({ status, label }: { status: Status; label?: string }
       <Text variant="caption" color={map.fg}>
         {label ?? t(`status.${status}`)}
       </Text>
-      {(status === 'done' || status === 'todo') && <Check size={11} color={map.fg} strokeWidth={3} />}
+      {status === 'done' && <Check size={11} color={map.fg} strokeWidth={3} />}
     </View>
   );
 }

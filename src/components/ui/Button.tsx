@@ -57,7 +57,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'lg', icon,
   ) : (
     <View style={[styles.inner, { height: h, paddingHorizontal: size === 'sm' ? 14 : 22 }, tile && styles.withTile]}>
       {iconLeft}
-      <Text variant="button" color={textColor} numberOfLines={tile ? 2 : 1} adjustsFontSizeToFit={!tile} minimumFontScale={0.8} style={[size === 'sm' && { fontSize: 13 }, tile && { flex: 1 }]}>
+      <Text variant="button" color={textColor} numberOfLines={tile ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.8} style={[size === 'sm' && { fontSize: 13 }, tile && { flex: 1 }]}>
         {label}
       </Text>
       {tile ? (

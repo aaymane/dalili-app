@@ -78,7 +78,8 @@ export function GuideBlockView({ b }: { b: GuideBlock }) {
 }
 
 /** Chiffres officiels d'une étape, chacun avec sa source, ou « À vérifier ». */
-export function FigureList({ figures }: { figures: FigureDisplay[] }) {
+/** `short` : la source tient sur deux lignes (elle reste un lien vers la page officielle). */
+export function FigureList({ figures, short }: { figures: FigureDisplay[]; short?: boolean }) {
   const { c: colors } = useTheme();
   const t = useT();
   const styles = useStyles();
@@ -95,6 +96,7 @@ export function FigureList({ figures }: { figures: FigureDisplay[] }) {
               <Text
                 variant="caption"
                 color={colors.muted}
+                numberOfLines={short ? 2 : undefined}
                 onPress={f.sourceUrl ? () => openLink(f.sourceUrl!) : undefined}
                 accessibilityRole={f.sourceUrl ? 'link' : undefined}>
                 {t('guide.source', { source: f.source })}

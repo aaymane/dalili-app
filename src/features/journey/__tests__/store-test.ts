@@ -25,6 +25,17 @@ describe('parcours', () => {
     expect(useJourneyStore.getState().doneAt[item.id]).toBeUndefined();
   });
 
+  it('retient les gestes cochés de chaque étape, et les oublie à la remise à zéro', () => {
+    const s = useJourneyStore.getState();
+    s.toggleTick('cvec', 0);
+    s.toggleTick('cvec', 2);
+    s.toggleTick('visa', 1);
+    s.toggleTick('cvec', 0);
+    expect(useJourneyStore.getState().ticks).toEqual({ cvec: [2], visa: [1] });
+    s.reset();
+    expect(useJourneyStore.getState().ticks).toEqual({});
+  });
+
   it('cocher le visa ouvre le billet une seule fois', () => {
     const s = useJourneyStore.getState();
     s.toggle('visa', true);

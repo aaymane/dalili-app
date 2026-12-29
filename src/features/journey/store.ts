@@ -38,6 +38,9 @@ type JourneyState = {
   overrides: Record<string, boolean>;
   /** Quand chaque étape (officielle ou perso) a été cochée, en ISO : la date de son tampon dans le passeport. */
   doneAt: Record<string, string>;
+  /** Les gestes cochés dans la fiche d'une étape (leur rang), sur ce téléphone : pour reprendre où on en était. */
+  ticks: Record<string, number[]>;
+  toggleTick: (id: string, i: number) => void;
   custom: CustomStep[];
   /** Phases déjà célébrées (badge débloqué). */
   celebrated: Phase[];
@@ -71,6 +74,12 @@ export const useJourneyStore = create<JourneyState>()(
       },
       overrides: {},
       doneAt: {},
+      ticks: {},
+      toggleTick: (id, i) =>
+        set((s) => {
+          const now = s.ticks[id] ?? [];
+          return { ticks: { ...s.ticks, [id]: now.includes(i) ? now.filter((x) => x !== i) : [...now, i] } };
+        }),
       custom: [],
       celebrated: [],
       ticketPending: false,
@@ -110,7 +119,7 @@ export const useJourneyStore = create<JourneyState>()(
         }),
       markCelebrated: (phase) => set((s) => ({ celebrated: [...new Set([...s.celebrated, phase])] })),
       markTicketSeen: () => set({ ticketPending: false, ticketSeen: true }),
-      reset: () => set({ startedAt: null, overrides: {}, doneAt: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null, arrivalSeen: null }),
+      reset: () => set({ startedAt: null, overrides: {}, doneAt: {}, ticks: {}, custom: [], celebrated: [], ticketPending: false, ticketSeen: false, countdownSeen: null, arrivalSeen: null }),
     }),
     { name: 'dalili.journey', storage: persistStorage, version: 1 },
   ),

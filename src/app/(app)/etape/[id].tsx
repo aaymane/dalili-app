@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { StepActions, StepBody, StepStampLayer, StepTags, useStepSheet } from '@/features/journey/components/StepDetail';
+import { StepActions, StepBody, StepMissing, StepStampLayer, StepTags, useStepSheet } from '@/features/journey/components/StepDetail';
 import { StepMorphHeading } from '@/features/journey/morph/StepMorphHeading';
 import { rise } from '@/theme/motion';
 import { useTheme } from '@/theme/scheme';
@@ -21,7 +21,7 @@ export default function StepSheetRoute() {
     router.back();
     if (then) setTimeout(then, 250);
   });
-  if (!s) return null;
+  if (!s) return <StepMissing />;
 
   return (
     // Deux enfants directs, sans conteneur : la feuille iOS a besoin que la liste qui défile soit le premier.
