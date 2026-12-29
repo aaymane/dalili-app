@@ -1,23 +1,24 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Flag, Mic, MicOff, PhoneOff, RefreshCcw, Video, VideoOff } from '@/components/icons';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Flag, Mic, MicOff, Phone, RefreshCcw, Video, VideoOff } from '@/components/icons';
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NightSky } from '@/components/material/NightSky';
 import { Avatar } from '@/components/ui/Avatar';
+import { ChevronLeft } from '@/components/ui/DirIcons';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { lightPalette } from '@/theme/tokens';
 
-/** Fond nuit de l'écran d'appel (dégradé décoratif). */
 /** La photo de l'autre (lien temporaire et chemin pour le cache), si on la voit. Sinon, ses initiales. */
 export type Face = { uri?: string | null; cacheKey?: string | null };
 
-export function CallBackdrop() {
-  return <LinearGradient colors={['#1B2470', '#0A0F2A']} style={StyleSheet.absoluteFill} />;
+/** Le même ciel que le reste de l'app, du haut en bas. */
+export function CallBackdrop({ role = 'student' }: { role?: 'student' | 'mentor' }) {
+  return <NightSky role={role} part={1} />;
 }
 
 /** En haut : la personne, l'état ou la durée de l'appel, et le drapeau Signaler / Bloquer. */
@@ -48,22 +49,6 @@ export function CallTop({ name, color, face, status, onFlag }: { name: string; c
   );
 }
 
-/** Le grand avatar au centre, avec l'onde qui s'élargit tant qu'on attend. */
-export function CallAvatar({ name, color, face, waiting }: { name: string; color?: string; face?: Face; waiting: boolean }) {
-  const styles = useStyles();
-  const ring = useSharedValue(0);
-  useEffect(() => {
-    ring.set(withRepeat(withTiming(1, { duration: 1600 }), -1));
-  }, [ring]);
-  const ringStyle = useAnimatedStyle(() => ({ opacity: 1 - ring.value, transform: [{ scale: 1 + ring.value * 0.6 }] }));
-  return (
-    <View style={styles.avatar}>
-      {waiting ? <Animated.View style={[styles.ring, ringStyle]} /> : null}
-      <Avatar name={name} color={color} uri={face?.uri} cacheKey={face?.cacheKey} size={150} />
-    </View>
-  );
-}
-
 /** Micro, caméra, raccrocher, changer de caméra. */
 export function CallControls({
   micOn,
@@ -85,17 +70,47 @@ export function CallControls({
   const styles = useStyles();
   return (
     <View style={styles.controls}>
-      <PressableScale onPress={onMic} style={[styles.ctrl, !micOn && styles.ctrlOff]} accessibilityLabel={micOn ? t('call.micOff') : t('call.micOn')}>
+      <Control label={micOn ? t('call.mic') : t('call.off')} onPress={onMic} off={!micOn} a11y={micOn ? t('call.micOff') : t('call.micOn')}>
         {micOn ? <Mic size={22} color={c.white} /> : <MicOff size={22} color={lightPalette.navy} />}
-      </PressableScale>
-      <PressableScale onPress={onCam} style={[styles.ctrl, !camOn && styles.ctrlOff]} accessibilityLabel={camOn ? t('call.camOffA11y') : t('call.camOnA11y')}>
+      </Control>
+      <Control label={camOn ? t('call.cam') : t('call.off')} onPress={onCam} off={!camOn} a11y={camOn ? t('call.camOffA11y') : t('call.camOnA11y')}>
         {camOn ? <Video size={22} color={c.white} /> : <VideoOff size={22} color={lightPalette.navy} />}
-      </PressableScale>
-      <PressableScale haptic="press" onPress={onHangUp} style={[styles.ctrl, styles.hang]} accessibilityLabel={t('call.hangUp')}>
-        <PhoneOff size={26} color={c.white} />
-      </PressableScale>
-      <PressableScale onPress={onFlip} style={styles.ctrl} accessibilityLabel={t('call.flip')}>
+      </Control>
+      <Control label={t('call.flipShort')} onPress={onFlip} a11y={t('call.flip')}>
         <RefreshCcw size={22} color={c.white} />
+      </Control>
+      <Control label={t('call.hangUp')} onPress={onHangUp} hang a11y={t('call.hangUp')}>
+        {/* Le combiné reposé. */}
+        <View style={{ transform: [{ rotate: '135deg' }] }}>
+          <Phone size={24} color={c.white} />
+        </View>
+      </Control>
+    </View>
+  );
+}
+
+/** Un bouton d'appel et son nom : on ne devine pas une icône quand on est stressé. */
+function Control({ label, a11y, onPress, off, hang, children }: { label: string; a11y: string; onPress: () => void; off?: boolean; hang?: boolean; children: ReactNode }) {
+  const styles = useStyles();
+  return (
+    <PressableScale haptic={hang ? 'press' : 'select'} onPress={onPress} style={styles.control} accessibilityLabel={a11y}>
+      <View style={[styles.ctrl, off && styles.ctrlOff, hang && styles.hang]}>{children}</View>
+      <Text variant="caption" color="rgba(255,255,255,0.82)" numberOfLines={1}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
+/** Quand l'appel n'a pas commencé : juste le retour, en haut. */
+export function CallBack() {
+  const t = useT();
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+      <PressableScale onPress={() => router.back()} style={styles.flag} accessibilityLabel={t('common.back')}>
+        <ChevronLeft size={20} color="#fff" />
       </PressableScale>
     </View>
   );
@@ -108,10 +123,9 @@ const useStyles = makeStyles(({ c }) => ({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, zIndex: 2 },
   flag: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', padding: 8, paddingEnd: 16, borderRadius: 999, backgroundColor: 'rgba(10,15,42,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  avatar: { alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: 170, height: 170, borderRadius: 85, borderWidth: 3, borderColor: '#7FA6FF' },
-  controls: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 16, padding: 12, borderRadius: 40, backgroundColor: 'rgba(10,15,42,0.6)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  ctrl: { width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  controls: { flexDirection: 'row', alignSelf: 'center', alignItems: 'flex-start', gap: 6, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 10, borderRadius: 34, backgroundColor: 'rgba(10,15,42,0.62)', borderWidth: 1, borderColor: 'rgba(168,199,255,0.2)' },
+  control: { width: 76, alignItems: 'center', gap: 6 },
+  ctrl: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.13)', alignItems: 'center', justifyContent: 'center' },
   ctrlOff: { backgroundColor: lightPalette.white },
-  hang: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.danger },
+  hang: { backgroundColor: c.danger },
 }));

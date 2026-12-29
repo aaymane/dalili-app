@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { Calendar as CalIcon, Check, ChevronDown, Globe, IdCard, Lock, Mail, User } from '@/components/icons';
-import { useMemo, useState } from 'react';
+import * as WebBrowser from 'expo-web-browser';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Trans } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { BottomSheet } from '@/components/feedback/BottomSheet';
@@ -19,6 +20,7 @@ import { useAuth } from '@/features/auth/store';
 import { useProfile } from '@/features/profile/store';
 import { countries, countryLabel, type Country, type Gender } from '@/features/profile/types';
 import { useIsRTL, useT } from '@/i18n';
+import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme/scheme';
 import { leave, rise } from '@/theme/motion';
@@ -71,7 +73,7 @@ export default function Register() {
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
-  const [gender, setGender] = useState<Gender>('male');
+  const [gender, setGender] = useState<Gender | null>(null);
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [country, setCountry] = useState<Country | null>(null);
@@ -80,6 +82,8 @@ export default function Register() {
   const [countryOpen, setCountryOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+  const pass = useRef<ComponentRef<typeof TextInput>>(null);
+  const family = useRef<ComponentRef<typeof TextInput>>(null);
   const pwStrength = useMemo(() => strength(pw), [pw]);
 
   const next = () => {
@@ -127,7 +131,8 @@ export default function Register() {
       header={
         <StepHeader
           overline={t('auth.register.overline')}
-          title={t('auth.register.title')}
+          title={!step ? t('auth.register.title') : first.trim() ? t('auth.register.hello', { name: first.trim() }) : t('auth.register.who')}
+          animKey={step}
           step={step}
           total={2}
           onBack={() => (step ? setStep(0) : router.back())}
@@ -146,8 +151,8 @@ export default function Register() {
       <View style={{ paddingHorizontal: 22 }}>
         {step === 0 ? (
           <Animated.View key="s0" entering={rise()} exiting={leave} style={{ gap: 12 }}>
-            <Input label={t('auth.email')} icon={<Mail size={16} color={c.electric} />} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder={t('auth.emailPlaceholder')} error={errors.email} />
-            <Input label={t('auth.password')} icon={<Lock size={16} color={c.electric} />} value={pw} onChangeText={setPw} secureTextEntry placeholder={t('auth.register.pwPlaceholder')} autoComplete="new-password" error={errors.pw} />
+            <Input label={t('auth.email')} icon={<Mail size={16} color={c.electric} />} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => pass.current?.focus()} placeholder={t('auth.emailPlaceholder')} error={errors.email} />
+            <Input ref={pass} label={t('auth.password')} icon={<Lock size={16} color={c.electric} />} value={pw} onChangeText={setPw} secureTextEntry placeholder={t('auth.register.pwPlaceholder')} autoComplete="new-password" returnKeyType="next" onSubmitEditing={next} error={errors.pw} />
             <StrengthBar value={pwStrength} />
           </Animated.View>
         ) : (
@@ -165,8 +170,8 @@ export default function Register() {
                 { value: 'other', label: t('auth.register.other') },
               ]}
             />
-            <Input label={t('auth.register.firstName')} icon={<User size={16} color={c.electric} />} value={first} onChangeText={setFirst} autoComplete="given-name" placeholder={t('auth.register.firstNamePlaceholder')} error={errors.first} />
-            <Input label={t('auth.register.lastName')} icon={<IdCard size={16} color={c.electric} />} value={last} onChangeText={setLast} autoComplete="family-name" placeholder={t('auth.register.lastNamePlaceholder')} />
+            <Input label={t('auth.register.firstName')} icon={<User size={16} color={c.electric} />} value={first} onChangeText={setFirst} autoComplete="given-name" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => family.current?.focus()} placeholder={t('auth.register.firstNamePlaceholder')} error={errors.first} />
+            <Input ref={family} label={t('auth.register.lastName')} icon={<IdCard size={16} color={c.electric} />} value={last} onChangeText={setLast} autoComplete="family-name" placeholder={t('auth.register.lastNamePlaceholder')} />
             <PressableScale onPress={() => setCountryOpen(true)} scaleTo={0.99}>
               <View pointerEvents="none">
                 <Input
@@ -194,14 +199,14 @@ export default function Register() {
               haptic="select"
               accessibilityRole="checkbox"
               accessibilityState={{ checked: cgu }}
-              style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 }}>
+              style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 4, minHeight: 52 }}>
               <View style={[{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' }, cgu && { backgroundColor: c.electric, borderColor: c.electric }]}>
                 {cgu && <Check size={14} color="#fff" strokeWidth={3} />}
               </View>
               <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
                 <Trans
                   i18nKey="auth.register.cgu"
-                  components={{ terms: <Text variant="smallStrong" color={c.electric} />, privacy: <Text variant="smallStrong" color={c.electric} /> }}
+                  components={{ terms: <Text variant="smallStrong" />, privacy: <Text variant="smallStrong" color={c.electric} accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${env.siteUrl}/confidentialite`)} /> }}
                 />
               </Text>
             </PressableScale>

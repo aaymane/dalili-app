@@ -231,11 +231,11 @@
     },
     "register": {
       "overline": "Create account",
-      "title": "Let’s start by\ngetting to know you.",
+      "title": "Your account,\nin two steps.",
       "pwMin": "8 characters minimum.",
       "pwPlaceholder": "8 characters minimum",
       "strength": "WEAK,FAIR,GOOD,STRONG",
-      "gender": "Gender",
+      "gender": "Gender (optional)",
       "male": "Man",
       "female": "Woman",
       "other": "Other",
@@ -252,7 +252,9 @@
       "errFirstName": "Your first name?",
       "errCountry": "Choose your country.",
       "errBirth": "Format dd/mm/yyyy.",
-      "errCgu": "Accept the terms to continue."
+      "errCgu": "Accept the terms to continue.",
+      "who": "And you,\nwhat’s your name?",
+      "hello": "Welcome,\n{{name}}."
     },
     "verify": {
       "title": "Let’s check\nit’s really you.",
@@ -1279,7 +1281,19 @@
     "pdfUpdate": "Update the app to send a PDF.",
     "tooBig": "This file is over 10 MB. Send a lighter version.",
     "cameraDenied": "Allow the camera in Settings › DALILI.",
-    "openSlots": "Open my slots"
+    "openSlots": "Open my slots",
+    "callAt": "Call {{when}}",
+    "callNow": "The call is open: join",
+    "starters": {
+      "status": "Say where I am",
+      "statusDone": "I’ve done {{done}} steps out of {{total}}.",
+      "statusNext": "Next one: “{{step}}”.",
+      "statusArrival": "I arrive in France on {{date}}.",
+      "papers": "Ask what to prepare",
+      "papersText": "Which documents should I prepare before our call?",
+      "stuck": "Say what’s blocking me",
+      "stuckText": "What’s blocking me right now: "
+    }
   },
   "call": {
     "endedTitle": "Call ended",
@@ -1298,12 +1312,11 @@
     "demoNote": "Preview: in demo mode, the call isn’t real.",
     "expoGoNote": "Preview: video works in the installed app, not in Expo Go.",
     "opensAt": "The call opens at {{time}}",
-    "earlyText": "You can join 15 minutes before the time. Meanwhile, you can message your contact.",
+    "earlyText": "You can join 15 minutes before the call. Until then, get your questions ready or message {{name}}.",
     "offlineTitle": "No connection",
     "offlineText": "Check your network, then try again.",
     "unavailableTitle": "Call unavailable",
     "unavailableText": "This call isn’t available right now.",
-    "notYet": "Not in a call yet",
     "waiting": "Waiting…",
     "ended": "Call ended",
     "lost": "Connection lost",
@@ -1326,7 +1339,12 @@
     "camOnA11y": "Turn on camera",
     "hangUp": "Hang up",
     "flip": "Switch camera",
-    "mentorOpens": "{{name}} opens the room. Stay here: the call starts on its own, and you get a notification if you leave this screen."
+    "mentorOpens": "{{name}} opens the room. Stay here: the call starts on its own, and you get a notification if you leave this screen.",
+    "mic": "Mic",
+    "cam": "Camera",
+    "off": "Off",
+    "flipShort": "Flip",
+    "write": "Message {{name}}"
   },
   "schools": {
     "missingTitle": "School not found",

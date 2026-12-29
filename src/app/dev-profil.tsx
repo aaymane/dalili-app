@@ -78,7 +78,7 @@ const PROFILES: Record<string, { profile: Partial<Profile>; done: string[] }> = 
     };
 
 export default function DevProfil() {
-  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis } = useLocalSearchParams<{
+  const { p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel } = useLocalSearchParams<{
     p?: string;
     onboarding?: string;
     role?: string;
@@ -93,6 +93,7 @@ export default function DevProfil() {
     theme?: Preference;
     sortie?: string;
     depuis?: string;
+    appel?: string;
   }>();
   useEffect(() => {
     const preset = PROFILES[p ?? 'aymen'];
@@ -125,6 +126,13 @@ export default function DevProfil() {
     if (!arrivee && arrivalDay) useJourneyStore.getState().markArrivalSeen(arrivalDay.slice(0, 10));
     // `veille=1` : l'accueil a été vu hier (un jour de plus au compteur), pour voir les volets du matin tomber.
     if (veille) useJourneyStore.setState({ countdownSeen: daysFromToday(effectiveArrival(useProfile.getState().profile)) + 1 });
+    // `appel=20` : un appel confirmé avec Adnane dans 20 minutes (à moins de 15, la salle est ouverte).
+    useLocalDb.setState((s) => ({
+      bookings: [
+        ...(appel ? [{ id: 'dev-appel', mentorId: 'm-adnane', startsAt: new Date(Date.now() + Number(appel) * 60_000).toISOString(), topic: 'Visa étudiant', status: 'confirmed' as const }] : []),
+        ...s.bookings.filter((b) => b.id !== 'dev-appel'),
+      ],
+    }));
     if (langue) useLanguage.getState().setPreference(langue);
     if (coffre) {
       // Des fiches sans fichier (PDF) : assez pour voir la liste, les badges et la date d'expiration.
@@ -146,7 +154,7 @@ export default function DevProfil() {
     const user = { id: `demo-${p}`, email: preset.profile.email ?? '' };
     useAuth.setState({ demoUser: user, user, status: 'signedIn' });
     setTimeout(() => router.replace(onboarding ? '/(onboarding)' : '/(app)/(tabs)'), 50);
-  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis]);
+  }, [p, onboarding, role, jours, deblocage, faites, langue, coffre, veille, arrivee, nom, theme, sortie, depuis, appel]);
   if (!__DEV__) return <Redirect href="/" />;
   return null;
 }

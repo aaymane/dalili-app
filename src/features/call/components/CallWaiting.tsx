@@ -1,63 +1,62 @@
-import { router } from 'expo-router';
-import { Clock, WifiOff, type Icon } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MessageCircle } from '@/components/icons';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { rise } from '@/theme/motion';
-import { useTheme } from '@/theme/scheme';
+import { aurora } from '@/theme/tokens';
 
-import { CallAvatar, CallBackdrop, CallTop, type Face } from './CallParts';
+import { useCallMe } from '../hooks';
+import { CallLine, type LineState } from './CallLine';
+import { CallBack, CallBackdrop, type Face } from './CallParts';
 
-/** Pas (encore) d'appel : trop tôt, terminé, plus confirmé, ou pas de connexion. On dit pourquoi, simplement. */
-export function CallWaiting({
-  name,
-  color,
-  face,
-  title,
-  text,
-  icon = Clock,
-  onRetry,
-}: {
+type Props = {
   name: string;
   color?: string;
   face?: Face;
+  city?: string | null;
+  line: LineState;
   title: string;
   text: string;
-  icon?: Icon;
   onRetry?: () => void;
-}) {
-  const { c } = useTheme();
+  /** Écrire à l'autre en attendant. */
+  onWrite?: () => void;
+};
+
+/** Pas (encore) d'appel : trop tôt, l'autre n'est pas là, ou pas de connexion. La ligne le montre, la phrase l'explique. */
+export function CallWaiting({ name, color, face, city, line, title, text, onRetry, onWrite }: Props) {
   const t = useT();
-  const Icon = onRetry ? WifiOff : icon;
+  const insets = useSafeAreaInsets();
+  const me = useCallMe();
   return (
     <View style={styles.root}>
       <CallBackdrop />
-      <CallTop name={name} color={color} face={face} status={t('call.notYet')} />
+      <CallBack />
       <View style={styles.center}>
-        <CallAvatar name={name} color={color} face={face} waiting={false} />
-        <Animated.View entering={rise(80)} style={styles.card}>
-          <Icon size={20} color="#7FA6FF" />
-          <Text variant="h2" color={c.white} align="center">
+        <CallLine me={me} peer={{ name, label: name, color, face, city }} state={line} />
+        <Animated.View key={title} entering={rise(80)} style={styles.words} accessibilityLiveRegion="polite">
+          <Text variant="h1" color="#fff" align="center">
             {title}
           </Text>
-          <Text variant="small" color="rgba(255,255,255,0.7)" align="center">
+          <Text variant="body" color="rgba(255,255,255,0.78)" align="center">
             {text}
           </Text>
         </Animated.View>
-        <View style={{ gap: 10, width: 240, marginTop: 8 }}>
-          {onRetry ? <Button label={t('common.retry')} variant="white" onPress={onRetry} /> : null}
-          <Button label={t('common.back')} variant="glass" onPress={() => router.back()} />
-        </View>
+      </View>
+      <View style={[styles.actions, { paddingBottom: insets.bottom + 16 }]}>
+        {onRetry ? <Button label={t('common.retry')} variant="white" onPress={onRetry} /> : null}
+        {onWrite ? <Button label={t('call.write', { name })} variant="glass" iconLeft={<MessageCircle size={18} color="#fff" />} onPress={onWrite} /> : null}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A0F2A' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 24 },
-  card: { alignItems: 'center', gap: 6, maxWidth: 320 },
+  root: { flex: 1, backgroundColor: aurora.abyss },
+  center: { flex: 1, justifyContent: 'center', gap: 22, paddingHorizontal: 16 },
+  words: { alignItems: 'center', alignSelf: 'center', gap: 8, maxWidth: 340 },
+  actions: { gap: 10, paddingHorizontal: 22 },
 });

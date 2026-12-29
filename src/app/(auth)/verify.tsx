@@ -16,7 +16,7 @@ import { isDemoMode, useAuth } from '@/features/auth/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { makeStyles, SchemeContext, useTheme } from '@/theme/scheme';
-import { radius, studentNight } from '@/theme/tokens';
+import { aurora, radius, studentNight } from '@/theme/tokens';
 import { pop, rise } from '@/theme/motion';
 
 const LEN = 6;
@@ -136,10 +136,10 @@ function VerifyNight() {
           </Text>
         ) : null}
 
-        <PressableScale disabled={seconds > 0} onPress={resend}>
+        <PressableScale disabled={seconds > 0} dim={false} onPress={resend} style={styles.link}>
           <Text variant="small" color={c.muted}>
             {t('auth.verify.notReceived')}{' '}
-            <Text variant="smallStrong" color={c.electric}>
+            <Text variant="smallStrong" color={seconds > 0 ? c.subtle : aurora.glacier}>
               {seconds > 0 ? t('auth.verify.resendIn', { s: String(seconds).padStart(2, '0') }) : t('auth.verify.resend')}
             </Text>
           </Text>
@@ -149,7 +149,7 @@ function VerifyNight() {
             {t('auth.verify.demo')}
           </Text>
         ) : null}
-        <PressableScale onPress={() => router.back()}>
+        <PressableScale onPress={() => router.back()} style={styles.link}>
           <Text variant="smallStrong" color={c.subtle}>
             {t('auth.verify.changeEmail')}
           </Text>
@@ -186,5 +186,6 @@ const useStyles = makeStyles(({ c }) => ({
   boxes: { flexDirection: 'row', direction: 'ltr', gap: 9, marginTop: 8 },
   box: { width: 48, height: 60, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
   caret: { width: 2, height: 24, backgroundColor: c.electric, borderRadius: 1 },
+  link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 }));

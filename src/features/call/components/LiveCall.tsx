@@ -14,20 +14,22 @@ import { SafetySheet } from '@/features/safety/components/SafetySheet';
 import { useT } from '@/i18n';
 import { pop, rise } from '@/theme/motion';
 import { useTheme } from '@/theme/scheme';
-import { radius } from '@/theme/tokens';
+import { aurora, radius } from '@/theme/tokens';
 
 import type { CallInfo } from '../api';
 import { loadDaily } from '../daily';
-import { useEndCall } from '../hooks';
+import { useCallMe, useEndCall } from '../hooks';
 import { audioTrack, useDailyCall, videoTrack } from '../useDailyCall';
-import { CallAvatar, CallBackdrop, CallControls, CallTop, duration, type Face } from './CallParts';
+import { CallLine } from './CallLine';
+import { CallBackdrop, CallControls, CallTop, duration, type Face } from './CallParts';
 
 /** Le vrai appel : la vidéo de l'autre en plein écran, la tienne en vignette, les commandes en bas. */
-export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId: string; info: CallInfo; color?: string; face?: Face; onRetry: () => void }) {
+export function LiveCall({ bookingId, info, color, face, city, onRetry }: { bookingId: string; info: CallInfo; color?: string; face?: Face; city?: string | null; onRetry: () => void }) {
   const { c } = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
   const profile = useProfile((s) => s.profile);
+  const me = useCallMe();
   const call = useDailyCall(info);
   const MediaView = loadDaily()?.DailyMediaView;
   const [reporting, setReporting] = useState(false);
@@ -84,7 +86,7 @@ export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId:
 
   return (
     <View style={styles.root}>
-      <CallBackdrop />
+      <CallBackdrop role={info.role} />
       {MediaView && call.remote ? (
         <MediaView videoTrack={remoteVideo} audioTrack={audioTrack(call.remote)} objectFit="cover" zOrder={0} style={StyleSheet.absoluteFill} />
       ) : null}
@@ -93,8 +95,14 @@ export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId:
 
       {!remoteVideo ? (
         <View style={styles.center}>
-          <CallAvatar name={name} color={color} face={face} waiting={call.phase === 'joining' || (call.phase === 'joined' && !call.remote)} />
-          <Animated.View key={status} entering={rise()} style={{ alignItems: 'center', gap: 4, marginTop: 18 }}>
+          <CallLine
+            me={me}
+            peer={{ name, label: name, color, face, city }}
+            state={call.phase === 'error' ? 'cut' : call.phase === 'left' ? 'off' : call.remote ? 'linked' : 'searching'}
+            micOn={call.micOn}
+            camOn={call.camOn}
+          />
+          <Animated.View key={status} entering={rise()} style={{ alignItems: 'center', gap: 6, marginTop: 22, paddingHorizontal: 24 }}>
             <Text variant="h1" color={c.white} align="center">
               {call.phase === 'error'
                 ? t('call.cutTitle')
@@ -106,7 +114,7 @@ export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId:
                       ? t('call.waitingFor', { name })
                       : t('call.joining')}
             </Text>
-            <Text variant="small" color="rgba(255,255,255,0.6)" align="center">
+            <Text variant="body" color="rgba(255,255,255,0.78)" align="center">
               {call.phase === 'joined' && !call.remote ? t('call.startsWhen', { name }) : t('call.topic', { topic: info.topic })}
             </Text>
           </Animated.View>
@@ -120,15 +128,18 @@ export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId:
         <View style={{ flex: 1 }} />
       )}
 
-      <Animated.View entering={pop(200)} style={[styles.self, { top: insets.top + 70 }]}>
-        {MediaView && localVideo ? (
-          <MediaView videoTrack={localVideo} audioTrack={null} mirror objectFit="cover" zOrder={1} style={styles.selfVideo} />
-        ) : (
-          <View style={[styles.selfVideo, styles.selfOff]}>
-            <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={56} />
-          </View>
-        )}
-      </Animated.View>
+      {/* Sans ta caméra ni la sienne, la ligne te montre déjà : pas de deuxième toi. */}
+      {localVideo || remoteVideo ? (
+        <Animated.View entering={pop(200)} style={[styles.self, { top: insets.top + 70 }]}>
+          {MediaView && localVideo ? (
+            <MediaView videoTrack={localVideo} audioTrack={null} mirror objectFit="cover" zOrder={1} style={styles.selfVideo} />
+          ) : (
+            <View style={[styles.selfVideo, styles.selfOff]}>
+              <Avatar name={`${profile.firstName} ${profile.lastName}`} uri={profile.avatarUri} size={56} />
+            </View>
+          )}
+        </Animated.View>
+      ) : null}
 
       <View style={{ marginBottom: insets.bottom + 24 }}>
         <CallControls micOn={call.micOn} camOn={call.camOn} onMic={call.toggleMic} onCam={call.toggleCam} onHangUp={info.role === 'mentor' ? () => setEnding(true) : hangUp} onFlip={call.flipCamera} />
@@ -151,8 +162,8 @@ export function LiveCall({ bookingId, info, color, face, onRetry }: { bookingId:
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A0F2A' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  root: { flex: 1, backgroundColor: aurora.abyss },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   self: { position: 'absolute', end: 16, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', zIndex: 3 },
   selfVideo: { width: 104, height: 148 },
   selfOff: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },

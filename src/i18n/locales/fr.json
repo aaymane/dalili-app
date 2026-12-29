@@ -231,11 +231,11 @@
     },
     "register": {
       "overline": "Création de compte",
-      "title": "On commence par\nte connaître.",
+      "title": "Ton compte,\nen deux étapes.",
       "pwMin": "8 caractères minimum.",
       "pwPlaceholder": "8 caractères minimum",
       "strength": "FAIBLE,MOYEN,BON,FORT",
-      "gender": "Genre",
+      "gender": "Genre (facultatif)",
       "male": "Homme",
       "female": "Femme",
       "other": "Autre",
@@ -252,7 +252,9 @@
       "errFirstName": "Ton prénom ?",
       "errCountry": "Choisis ton pays.",
       "errBirth": "Format jj/mm/aaaa.",
-      "errCgu": "Accepte les conditions pour continuer."
+      "errCgu": "Accepte les conditions pour continuer.",
+      "who": "Et toi,\ncomment tu t’appelles ?",
+      "hello": "Bienvenue,\n{{name}}."
     },
     "verify": {
       "title": "Vérifions que c’est\nbien toi.",
@@ -1279,7 +1281,19 @@
     "pdfUpdate": "Mets l’app à jour pour envoyer un PDF.",
     "tooBig": "Ce fichier dépasse 10 Mo. Envoie une version plus légère.",
     "cameraDenied": "Autorise l’appareil photo dans Réglages › DALILI.",
-    "openSlots": "Ouvrir mes créneaux"
+    "openSlots": "Ouvrir mes créneaux",
+    "callAt": "Appel {{when}}",
+    "callNow": "L’appel est ouvert : rejoindre",
+    "starters": {
+      "status": "Dire où j’en suis",
+      "statusDone": "J’ai fait {{done}} étapes sur {{total}}.",
+      "statusNext": "La prochaine : « {{step}} ».",
+      "statusArrival": "J’arrive en France le {{date}}.",
+      "papers": "Demander quoi préparer",
+      "papersText": "Quels papiers je dois préparer avant notre appel ?",
+      "stuck": "Dire ce qui me bloque",
+      "stuckText": "Ce qui me bloque en ce moment : "
+    }
   },
   "call": {
     "endedTitle": "Appel terminé",
@@ -1298,12 +1312,11 @@
     "demoNote": "Aperçu : en mode démo, l’appel n’est pas réel.",
     "expoGoNote": "Aperçu : la vidéo marche dans l’app installée, pas dans Expo Go.",
     "opensAt": "L’appel s’ouvre à {{time}}",
-    "earlyText": "Tu pourras rejoindre 15 minutes avant l’heure. En attendant, tu peux écrire à ton contact.",
+    "earlyText": "Tu pourras rejoindre 15 minutes avant l’heure. D’ici là, prépare tes questions ou écris à {{name}}.",
     "offlineTitle": "Pas de connexion",
     "offlineText": "Vérifie ton réseau, puis réessaie.",
     "unavailableTitle": "Appel indisponible",
     "unavailableText": "Cet appel n’est pas disponible pour le moment.",
-    "notYet": "Pas encore en appel",
     "waiting": "En attente…",
     "ended": "Appel terminé",
     "lost": "Connexion perdue",
@@ -1326,7 +1339,12 @@
     "camOnA11y": "Rallumer la caméra",
     "hangUp": "Raccrocher",
     "flip": "Changer de caméra",
-    "mentorOpens": "{{name}} ouvre le salon. Reste ici : l’appel démarre tout seul, et tu reçois une notification si tu quittes l’écran."
+    "mentorOpens": "{{name}} ouvre le salon. Reste ici : l’appel démarre tout seul, et tu reçois une notification si tu quittes l’écran.",
+    "mic": "Micro",
+    "cam": "Caméra",
+    "off": "Coupé",
+    "flipShort": "Tourner",
+    "write": "Écrire à {{name}}"
   },
   "schools": {
     "missingTitle": "Fiche introuvable",

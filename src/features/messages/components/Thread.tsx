@@ -227,8 +227,8 @@ export function Composer({
   onAttach?: () => void;
   /** L'éclair : tes réponses prêtes (mentor). */
   onReplies?: () => void;
-  /** Un texte à poser dans le champ ; un nouvel `id` le pose à nouveau. */
-  draft?: { id: number; text: string };
+  /** Un texte à poser dans le champ ; un nouvel `id` le pose à nouveau. Il s'ajoute à ce qui est écrit, ou le remplace. */
+  draft?: { id: number; text: string; replace?: boolean };
   disabled?: boolean;
   placeholder?: string;
   label?: string;
@@ -241,7 +241,7 @@ export function Composer({
   const [seen, setSeen] = useState(draft?.id);
   if (draft && draft.id !== seen) {
     setSeen(draft.id);
-    setText(text.trim() ? `${text.trimEnd()}\n${draft.text}` : draft.text);
+    setText(text.trim() && !draft.replace ? `${text.trimEnd()}\n${draft.text}` : draft.text);
   }
   const ready = !disabled && text.trim().length > 0;
   const send = () => {

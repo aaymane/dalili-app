@@ -12,7 +12,8 @@ import { Text } from './Text';
 
 type Props<T extends string> = {
   options: { value: T; label: string }[];
-  value: T;
+  /** `null` : rien de choisi, le curseur attend. */
+  value: T | null;
   onChange: (v: T) => void;
   accent?: string;
   /** « pills » = pastilles séparées (Mes étapes / Calendrier), « track » = rail gris (Homme/Femme/Autre). */
@@ -61,7 +62,7 @@ export function Segmented<T extends string>({ options, value, onChange, accent, 
 
   return (
     <View style={styles.track} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-      {w > 0 && <Animated.View style={[styles.thumb, thumb]} />}
+      {w > 0 && value !== null && <Animated.View style={[styles.thumb, thumb]} />}
       {options.map((o) => (
         <PressableScale
           key={o.value}

@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { CircleCheck } from '@/components/icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -10,10 +9,12 @@ import { useMyReviewedBookings } from '@/features/mentors/hooks';
 import { ReviewSheet } from '@/features/mentors/components/ReviewSheet';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
-import { pop, rise } from '@/theme/motion';
-import { useTheme } from '@/theme/scheme';
+import { rise } from '@/theme/motion';
+import { aurora } from '@/theme/tokens';
 
-import { CallAvatar, CallBackdrop, type Face } from './CallParts';
+import { useCallMe } from '../hooks';
+import { CallLine } from './CallLine';
+import { CallBackdrop, type Face } from './CallParts';
 
 /**
  * L'appel est fini (le mentor l'a terminé, ou la salle a fermé). L'étudiant est invité à noter son mentor — la
@@ -26,6 +27,7 @@ export function CallEnded({
   name,
   color,
   face,
+  city,
   mentorId,
 }: {
   bookingId: string;
@@ -33,9 +35,10 @@ export function CallEnded({
   name: string;
   color?: string;
   face?: Face;
+  city?: string | null;
   mentorId?: string;
 }) {
-  const { c } = useTheme();
+  const me = useCallMe();
   const t = useT();
   const { data: reviewed = [] } = useMyReviewedBookings();
   const canRate = role === 'student' && !!mentorId && !reviewed.includes(bookingId);
@@ -50,17 +53,14 @@ export function CallEnded({
 
   return (
     <View style={styles.root}>
-      <CallBackdrop />
+      <CallBackdrop role={role} />
       <View style={styles.center}>
-        <CallAvatar name={name} color={color} face={face} waiting={false} />
-        <Animated.View entering={pop(120)}>
-          <CircleCheck size={28} color={c.mentorGlow} />
-        </Animated.View>
+        <CallLine me={me} peer={{ name, label: name, color, face, city }} state="linked" />
         <Animated.View entering={rise(180)} style={styles.card}>
-          <Text variant="h1" color={c.white} align="center">
+          <Text variant="h1" color="#fff" align="center">
             {t('call.endedTitle')}
           </Text>
-          <Text variant="small" color="rgba(255,255,255,0.7)" align="center">
+          <Text variant="body" color="rgba(255,255,255,0.78)" align="center">
             {role === 'student' ? t('call.endedStudent', { name }) : t('call.endedMentor', { name })}
           </Text>
         </Animated.View>
@@ -82,8 +82,8 @@ export function CallEnded({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A0F2A' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 24 },
-  card: { alignItems: 'center', gap: 6, maxWidth: 320 },
-  actions: { gap: 10, width: 260, marginTop: 8 },
+  root: { flex: 1, backgroundColor: aurora.abyss },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, paddingHorizontal: 16 },
+  card: { alignItems: 'center', gap: 6, maxWidth: 340 },
+  actions: { gap: 10, width: '100%', maxWidth: 360, marginTop: 8 },
 });

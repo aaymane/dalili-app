@@ -144,7 +144,7 @@ export function MarkSlot({ size, onMeasure }: { size: number; onMeasure: (p: { x
 /** « DALILI » qui s'écrit lettre par lettre. */
 export function Wordmark({ play, style }: { play: boolean; style: object }) {
   return (
-    <View style={{ flexDirection: 'row' }} accessible accessibilityRole="header" accessibilityLabel="DALILI">
+    <View style={{ flexDirection: 'row', direction: 'ltr' }} accessible accessibilityRole="header" accessibilityLabel="DALILI">
       {WORD.split('').map((l, i) => (
         <Animated.View key={i} entering={rise(play ? INTRO.word + i * INTRO.letter : 0)}>
           <Text variant="h1" color="#fff" style={style}>

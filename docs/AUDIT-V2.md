@@ -140,6 +140,14 @@ mode sombre et de l'arabe.
 - **Petit iPhone (SE)** : le bouton de la carte principale passait sous la barre du bas ; « Étudiant » touchait le code-barres du billet. Corrigés.
 - Espaces insécables dans les textes et les titres de guides.
 
+## Vague 8 : connexion, conversation, appel (29/12)
+
+- **Appel** : une ligne entre vos deux villes (`CallLine`), la même dans tous les états. Pointillés = pas ouvert, lumière qui voyage = on cherche l'autre, ligne allumée = reliés, ligne rompue = réseau coupé. Chaque commande porte son nom, et tes coupures (micro, caméra) se voient sur ton portrait.
+- Avant l'heure ou en salle d'attente : « Écrire à … » ouvre la conversation (le texte le proposait sans bouton).
+- **Conversation** : tant que tu n'as rien écrit, trois débuts de message à relire ; « Dire où j'en suis » reprend ton vrai parcours. Rien ne part tout seul. Le prochain appel est en haut, et devient « rejoindre » à l'ouverture de la salle.
+- **Connexion** : tout sur la nuit ; chaque erreur sous son champ. **Inscription** : l'étape 2 t'accueille par ton prénom ; aucun genre coché d'avance ; « politique de confidentialité » s'ouvre vraiment.
+- Pour les captures : `/dev-appel?etat=early|waiting|offline|ended`, et `appel=20` sur `/dev-profil` (appel confirmé dans 20 minutes).
+
 ## Pas encore vérifié
 iPhone réel, petit écran, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, onglets Guides, Écoles et
 Hôtes, vues Chemin et Calendrier, page « Découvrir » d'une école, tableau du jour J, page d'un étudiant (mentor).

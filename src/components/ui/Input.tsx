@@ -3,7 +3,7 @@ import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
-import { useT } from '@/i18n';
+import { useIsRTL, useT } from '@/i18n';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { fonts, radius } from '@/theme/tokens';
 
@@ -25,6 +25,7 @@ export function Input({ label, icon, right, error, dark, multiline, style, onFoc
   const { c } = useTheme();
   const styles = useStyles();
   const t = useT();
+  const rtl = useIsRTL();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
   const EyeIcon = shown ? EyeOff : Eye;
@@ -61,7 +62,7 @@ export function Input({ label, icon, right, error, dark, multiline, style, onFoc
               setFocused(false);
               onBlur?.(e);
             }}
-            style={[styles.input, multiline && { textAlignVertical: 'top', minHeight: 70 }, style]}
+            style={[styles.input, { textAlign: rtl ? 'right' : 'left' }, multiline && { textAlignVertical: 'top', minHeight: 70 }, style]}
             {...rest}
             secureTextEntry={secureTextEntry && !shown}
           />

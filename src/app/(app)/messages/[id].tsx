@@ -18,7 +18,9 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { MAX_ATTACHMENT_BYTES } from '@/data/media';
 import { canStillEdit, MessageRefused, prepareAttachment, type Attachment, type Message, type PickedFile } from '@/features/messages/api';
+import { CallStrip } from '@/features/messages/components/CallStrip';
 import { nameOf } from '@/features/messages/components/ConversationRow';
+import { Starters } from '@/features/messages/components/Starters';
 import { Bubble, Composer, DaySeparator, TrustNote, TypingBubble } from '@/features/messages/components/Thread';
 import { isSameDay } from '@/lib/date';
 import { threadKey, useConversation, useDeleteMessage, useEditMessage, useSendMessage, useThread } from '@/features/messages/hooks';
@@ -60,7 +62,7 @@ export default function Thread() {
   const [safety, setSafety] = useState(false);
   const [attaching, setAttaching] = useState(false);
   const [replies, setReplies] = useState(false);
-  const [draft, setDraft] = useState<{ id: number; text: string }>();
+  const [draft, setDraft] = useState<{ id: number; text: string; replace?: boolean }>();
   // Choix en attente : iOS ignore un écran système ouvert pendant que la feuille se ferme.
   const pendingAttach = useRef<AttachSource | null>(null);
   const list = useRef<FlatList<Message>>(null);
@@ -171,25 +173,31 @@ export default function Thread() {
     );
   }
 
+  const put = (text: string, replace = false) => setDraft((d) => ({ id: (d?.id ?? 0) + 1, text, replace }));
+  const silent = c?.asRole === 'student' && thread.isSuccess && !messages.some((m) => m.mine);
+
   const header = (
-    <View style={styles.header}>
-      <PressableScale onPress={() => router.back()} style={[styles.round, styles.onNight]} accessibilityLabel={t('common.back')}>
-        <ChevronLeft size={20} color={night.navy} />
-      </PressableScale>
-      <Avatar name={name || '?'} size={38} color={c?.asRole === 'student' ? night.mentor : night.electricLight} uri={c?.otherAvatarUrl} cacheKey={c?.otherAvatarPath} />
-      <View style={{ flex: 1 }}>
-        <Text variant="h3" color="#fff" numberOfLines={1}>
-          {name}
-        </Text>
-        <Text variant="caption" color={thread.typing ? aurora.dawnSoft : night.muted}>
-          {thread.typing ? t('messages.typing') : c?.asRole === 'student' ? t('messages.yourMentor') : t('messages.student')}
-        </Text>
-      </View>
-      {c?.bookingId || c?.asRole === 'student' ? (
-        <PressableScale onPress={() => setSafety(true)} style={[styles.round, styles.onNight]} accessibilityLabel={t('messages.reportA11y', { name: first })}>
-          <Flag size={16} color={night.subtle} />
+    <View>
+      <View style={styles.header}>
+        <PressableScale onPress={() => router.back()} style={[styles.round, styles.onNight]} accessibilityLabel={t('common.back')}>
+          <ChevronLeft size={20} color={night.navy} />
         </PressableScale>
-      ) : null}
+        <Avatar name={name || '?'} size={38} color={c?.asRole === 'student' ? night.mentor : night.electricLight} uri={c?.otherAvatarUrl} cacheKey={c?.otherAvatarPath} />
+        <View style={{ flex: 1 }}>
+          <Text variant="h3" color="#fff" numberOfLines={1}>
+            {name}
+          </Text>
+          <Text variant="caption" color={thread.typing ? aurora.dawnSoft : night.muted}>
+            {thread.typing ? t('messages.typing') : c?.asRole === 'student' ? t('messages.yourMentor') : t('messages.student')}
+          </Text>
+        </View>
+        {c?.bookingId || c?.asRole === 'student' ? (
+          <PressableScale onPress={() => setSafety(true)} style={[styles.round, styles.onNight]} accessibilityLabel={t('messages.reportA11y', { name: first })}>
+            <Flag size={16} color={night.subtle} />
+          </PressableScale>
+        ) : null}
+      </View>
+      {c ? <CallStrip c={c} /> : null}
     </View>
   );
 
@@ -200,7 +208,10 @@ export default function Thread() {
       </Text>
     </View>
   ) : (
-    <Composer onSend={(body) => post(body)} onTyping={thread.notifyTyping} onAttach={() => setAttaching(true)} onReplies={c?.asRole === 'mentor' ? () => setReplies(true) : undefined} draft={draft} disabled={!c} />
+    <View>
+      {silent ? <Starters onPick={(text) => put(text, true)} /> : null}
+      <Composer onSend={(body) => post(body)} onTyping={thread.notifyTyping} onAttach={() => setAttaching(true)} onReplies={c?.asRole === 'mentor' ? () => setReplies(true) : undefined} draft={draft} disabled={!c} />
+    </View>
   );
 
   return (
@@ -256,7 +267,7 @@ export default function Thread() {
           onClose={() => setReplies(false)}
           name={first}
           onPick={(text) => {
-            setDraft((d) => ({ id: (d?.id ?? 0) + 1, text }));
+            put(text);
             setReplies(false);
           }}
         />
