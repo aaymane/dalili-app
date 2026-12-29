@@ -33,7 +33,6 @@ const ROWS = 3;
 const PER_PAGE = COLS * ROWS;
 const EDGE = 6;
 const RADIUS = 18;
-const LENS = depth.perspective * 1.6;
 /** L'espace entre l'en-tête et le livret, en haut de page (voir `StudentProfile`). */
 const TOP_GAP = 6;
 /** Le livret ne s'ouvre sous les yeux qu'une fois par lancement ; ensuite, il est déjà ouvert. */
@@ -224,7 +223,7 @@ function StampPage({ i, count, pos, dir, front, slots, w, h, stamped }: { i: num
 
 /**
  * Ton passeport, ouvert à plat : en haut qui tu es, en bas une case par étape de ton parcours. Il s'ouvre à la
- * première visite ; quand on descend, la page d'identité se couche et laisse monter les tampons. La page du bas se
+ * première visite ; quand on descend, la page d'identité se referme et laisse monter les tampons. La page du bas se
  * tourne au doigt. On peut en partager l'image.
  */
 export function PassportBook({ onPhoto }: { onPhoto: () => void }) {
@@ -285,23 +284,26 @@ export function PassportBook({ onPhoto }: { onPhoto: () => void }) {
       pos.set(reduce ? withTiming(to, { duration: 1 }) : withSpring(to, { ...motion.springFirm, velocity: v }));
     });
 
-  // Au défilement, la page d'identité se couche vers le fond : son bord haut reste posé juste sous l'en-tête pendant que
-  // les tampons montent. Elle n'est jamais coupée, et rien ne dépasse de l'écran. L'angle est la solution exacte de
-  // « hauteur vue en perspective = place qui reste ».
+  // Un œil assez loin pour que la page, dressée vers toi, ne dépasse jamais des bords de l'écran (≈ 9 % plus large au plus).
+  const lens = (h + EDGE) * 12;
+  // Comme un vrai livret, la page d'identité se referme vers toi quand on descend et se rouvre vers toi quand on remonte.
+  // Son bord haut reste sous l'en-tête : l'angle est la solution exacte de « hauteur vue en perspective = place qui reste »,
+  // rejointe en douceur sur les premiers points de défilement.
   const upper = useAnimatedStyle(() => {
     const o = open.get();
-    if (o < 1) return { opacity: o > 0.5 ? 1 : 0, transform: [{ perspective: LENS }, { rotateX: `${-(1 - o) * 180}deg` }] };
-    const left = reduce ? 1 : 1 - Math.max(0, Math.min(1, ((scrollY?.get() ?? 0) - TOP_GAP) / (h + EDGE)));
-    const q = (left * (h + EDGE)) / LENS;
-    const angle = Math.acos(left / Math.sqrt(1 + q * q)) - Math.atan(q);
-    return { opacity: left > 0.01 ? 1 : 0, transform: [{ perspective: LENS }, { rotateX: `${angle}rad` }] };
+    if (o < 1) return { opacity: o > 0.5 ? 1 : 0, transform: [{ perspective: lens }, { rotateX: `${-(1 - o) * 180}deg` }] };
+    const y = reduce ? 0 : Math.max(0, scrollY?.get() ?? 0);
+    const left = 1 - Math.max(0, Math.min(1, (y - TOP_GAP) / (h + EDGE)));
+    const q = left / 12;
+    const angle = (Math.atan(q) + Math.acos(left / Math.sqrt(1 + q * q))) * interpolate(y, [0, 24], [0, 1], 'clamp');
+    return { opacity: left > 0.01 ? 1 : 0, transform: [{ perspective: lens }, { rotateX: `${-angle}rad` }] };
   });
-  // Plus la page se couche, moins elle prend la lumière.
+  // Plus la page se referme, moins elle prend la lumière.
   const dusk = useAnimatedStyle(() => ({ opacity: reduce ? 0 : interpolate(scrollY?.get() ?? 0, [TOP_GAP, h], [0, 0.55], 'clamp') }));
   // La couverture ne sert qu'à l'ouverture du livret, à la première visite.
   const cover = useAnimatedStyle(() => {
     const o = open.get();
-    return { opacity: o > 0.5 ? 0 : 1, transform: [{ perspective: LENS }, { rotateX: `${o * 180}deg` }] };
+    return { opacity: o > 0.5 ? 0 : 1, transform: [{ perspective: lens }, { rotateX: `${o * 180}deg` }] };
   });
 
   const share = async () => {
