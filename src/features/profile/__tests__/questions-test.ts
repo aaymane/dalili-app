@@ -1,4 +1,7 @@
+import { useJourneyStore } from '@/features/journey/store';
+
 import { hasPlace, HOME_CITIES, MAIN_COUNTRIES, questionsFor } from '../questions';
+import { alignSteps } from '../campus-stage';
 import { effectiveArrival } from '../store';
 import { countries, emptyProfile } from '../types';
 
@@ -21,6 +24,21 @@ describe('questions du départ', () => {
 
   it('propose la ville par défaut de chaque pays principal', () => {
     MAIN_COUNTRIES.forEach((id) => expect(HOME_CITIES[id]).toContain(countries.find((c) => c.id === id)!.city));
+  });
+});
+
+describe('stade du dossier', () => {
+  const done = () => Object.entries(useJourneyStore.getState().overrides).filter(([, v]) => v).map(([k]) => k);
+
+  it('« j’attends » coche le début du parcours, une correction le décoche, une acceptation le garde', () => {
+    useJourneyStore.getState().reset();
+    alignSteps('in_progress', 'waiting');
+    expect(done()).toEqual(['tcf', 'ecole', 'documents']);
+    expect(useJourneyStore.getState().ticks['campus-france']).toEqual([0, 1]);
+    alignSteps('waiting', 'accepted');
+    expect(done()).toHaveLength(3);
+    alignSteps('waiting', 'in_progress');
+    expect(done()).toEqual([]);
   });
 });
 

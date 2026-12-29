@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Text } from '@/components/ui/Text';
+import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { daysFromToday, formatDayMonth, relativeDays } from '@/lib/date';
 import { aurora } from '@/theme/tokens';
@@ -14,6 +15,8 @@ import { useJourney } from '../store';
 export function JourneySummary({ onEditArrival, onReplan }: { onEditArrival: () => void; onReplan: () => void }) {
   const t = useT();
   const j = useJourney();
+  // Sans date donnée, on ne compte pas les jours : ce serait une fausse certitude.
+  const dated = useProfile((s) => !!s.profile.arrivalDate);
   const late = j.all.filter((i) => i.kind === 'official' && !i.done && daysFromToday(i.date) < 0).length;
   return (
     <View style={styles.card}>
@@ -27,7 +30,7 @@ export function JourneySummary({ onEditArrival, onReplan }: { onEditArrival: () 
           </Text>
         ) : null}
         <Text variant="small" color="rgba(255,255,255,0.8)">
-          {t('journey.arrivalOn', { date: formatDayMonth(j.arrival), rel: relativeDays(j.arrival) })}
+          {dated ? t('journey.arrivalOn', { date: formatDayMonth(j.arrival), rel: relativeDays(j.arrival) }) : t('journey.arrivalGuess', { year: j.arrival.getFullYear() })}
         </Text>
       </View>
       <PressableScale onPress={onEditArrival} style={styles.edit} accessibilityLabel={t('journey.editArrival')}>

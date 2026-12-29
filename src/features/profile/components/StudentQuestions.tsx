@@ -12,14 +12,15 @@ import { ArrowRight } from '@/components/ui/DirIcons';
 import { GlassChoice } from '@/components/ui/GlassChoice';
 import { IconGlass } from '@/components/ui/IconGlass';
 import { Text } from '@/components/ui/Text';
-import { useJourney, useJourneyStore } from '@/features/journey/store';
+import { useJourney } from '@/features/journey/store';
+import { alignSteps, statusOf, useCampusStage, type CampusStage } from '@/features/profile/campus-stage';
 import { CityPicker } from '@/features/profile/components/CityPicker';
 import { CountryPicker, HomeCityPicker } from '@/features/profile/components/HomePicker';
 import { QuestionScreen } from '@/features/profile/components/QuestionScreen';
 import { CONCERN_ICON } from '@/features/profile/concern-icons';
-import { ANSWER_QUESTIONS, questionsFor, WAITING_DONE, type Question } from '@/features/profile/questions';
+import { ANSWER_QUESTIONS, questionsFor, type Question } from '@/features/profile/questions';
 import { useProfile } from '@/features/profile/store';
-import { concernLabel, CONCERNS, type CampusStatus, type Concern, type HousingStatus, type Profile, type StudyLevel } from '@/features/profile/types';
+import { concernLabel, CONCERNS, type Concern, type HousingStatus, type Profile, type StudyLevel } from '@/features/profile/types';
 import { useIsRTL, useT } from '@/i18n';
 import { relativeDays, toISODate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -66,11 +67,10 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
   const questions = answer ? ANSWER_QUESTIONS : questionsFor(profile, !!ville);
   // La proposition de rappels, à la fin du départ, ne compte pas comme une question.
   const total = answer ? questions.length : questions.length - 1;
-  const markDone = useJourneyStore((s) => s.toggle);
-  const doneSteps = useJourneyStore((s) => s.overrides);
-  // « J'attends mes réponses » n'existe pas en base : c'est un dossier en cours dont tout le début est fait.
-  const [waiting, setWaiting] = useState(() => profile.campusStatus === 'in_progress' && WAITING_DONE.every((id) => doneSteps[id]));
-  const [before] = useState(profile.campusStatus);
+  // Le stade d'avant, et celui qu'on vient de choisir : les démarches ne s'alignent qu'à la fin.
+  const saved = useCampusStage();
+  const [before] = useState(saved);
+  const [stage, setStage] = useState(saved);
   const q = questions[Math.min(i, questions.length - 1)];
   const j = useJourney();
 
@@ -81,11 +81,11 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
     void AccessibilityInfo.isScreenReaderEnabled().then(setReader);
   }, []);
   const settle = () => {
-    if (waiting) WAITING_DONE.filter((id) => !doneSteps[id]).forEach((id) => markDone(id, true));
+    if (!here) alignSteps(before, stage);
   };
   const close = () => {
     settle();
-    if (profile.campusStatus === 'accepted' && before !== 'accepted') {
+    if (stage === 'accepted' && before !== 'accepted') {
       haptics.success();
       celebrate();
     }
@@ -208,19 +208,19 @@ export function StudentQuestions({ answer = false }: { /** Ouvert depuis l'accue
       )}
 
       {q === 'campus' && (
-        <Tiles<CampusStatus | 'waiting'>
-          value={waiting && profile.campusStatus === 'in_progress' ? 'waiting' : profile.campusStatus === 'enrolled' ? 'accepted' : profile.campusStatus}
+        <Tiles<CampusStage>
+          value={stage}
           onChange={(v) => {
-            setWaiting(v === 'waiting');
-            const campusStatus = v === 'waiting' ? 'in_progress' : v;
+            setStage(v);
+            const campusStatus = v === saved ? profile.campusStatus : statusOf(v);
             // Au départ, sans réponse d'une école, on ne garde pas une ville choisie avant de changer d'avis.
             choose(answer || v === 'accepted' ? { campusStatus } : { campusStatus, destinationCity: null, arrivalDate: null, housing: null });
           }}
           options={[
-            ['not_started', t('onboarding.student.notStarted'), t('onboarding.student.notStartedText'), ExploreIcon],
-            ['in_progress', t('onboarding.student.inProgress'), t('onboarding.student.inProgressText'), DocumentsIcon],
-            ['waiting', t('onboarding.student.waiting'), t('onboarding.student.waitingText'), Hourglass],
-            ['accepted', t('onboarding.student.accepted'), t('onboarding.student.acceptedText'), BadgeCheck],
+            ['not_started', t('campusStatus.not_started'), t('onboarding.student.notStartedText'), ExploreIcon],
+            ['in_progress', t('campusStatus.in_progress'), t('onboarding.student.inProgressText'), DocumentsIcon],
+            ['waiting', t('campusStatus.waiting'), t('onboarding.student.waitingText'), Hourglass],
+            ['accepted', t('campusStatus.accepted'), t('onboarding.student.acceptedText'), BadgeCheck],
           ]}
         />
       )}

@@ -84,8 +84,6 @@ export const concernLabel = (c: Concern) => t(`concerns.${c}`);
 export const STUDY_LEVELS: StudyLevel[] = ['bac', 'licence', 'master', 'doctorat'];
 export const studyLevelLabel = (l: StudyLevel) => t(`studyLevels.${l}`);
 
-export const CAMPUS_STATUSES: CampusStatus[] = ['not_started', 'in_progress', 'accepted', 'enrolled'];
-export const campusStatusLabel = (s: CampusStatus) => t(`campusStatus.${s}`);
 
 export const HOUSING_STATUSES: HousingStatus[] = ['none', 'searching', 'found'];
 export const housingLabel = (h: HousingStatus) => t(`housingStatus.${h}`);

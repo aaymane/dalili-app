@@ -18,12 +18,11 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { ArrivalSheet } from '@/features/journey/components/ArrivalSheet';
 import { useJourney } from '@/features/journey/store';
+import { alignSteps, CAMPUS_STAGES, statusOf, useCampusStage } from '@/features/profile/campus-stage';
 import { CityPicker } from '@/features/profile/components/CityPicker';
 import { CONCERN_ICON } from '@/features/profile/concern-icons';
 import { useProfile } from '@/features/profile/store';
 import {
-  CAMPUS_STATUSES,
-  campusStatusLabel,
   concernLabel,
   CONCERNS,
   HOUSING_STATUSES,
@@ -67,6 +66,7 @@ export default function ProfilIA() {
   const profile = useProfile((s) => s.profile);
   const update = useProfile((s) => s.update);
   const j = useJourney();
+  const stage = useCampusStage();
   const [field, setField] = useState<Field>(null);
   const [arrival, setArrival] = useState(false);
   const t = useT();
@@ -77,7 +77,7 @@ export default function ProfilIA() {
         who: t(`aiProfile.who.${profile.studyLevel ?? 'default'}`),
         from: profile.originCity || t('aiProfile.fromHome'),
         to: profile.destinationCity ?? t('aiProfile.toUnknown'),
-        when: relativeDays(j.arrival),
+        when: profile.arrivalDate ? relativeDays(j.arrival) : t('aiProfile.whenGuess', { year: j.arrival.getFullYear() }),
       }),
     ),
     j.current ? t('aiProfile.priority', { step: j.current.step.title }) : t('aiProfile.allDone'),
@@ -119,9 +119,9 @@ export default function ProfilIA() {
         </Animated.View>
 
         <Fact delay={40} label={t('aiProfile.destination')} value={profile.destinationCity ?? t('cityPicker.unknown')} onEdit={() => setField('city')} />
-        <Fact delay={70} label={t('aiProfile.arrival')} value={`${formatLong(j.arrival)} · ${relativeDays(j.arrival)}`} onEdit={() => setArrival(true)} />
+        <Fact delay={70} label={t('aiProfile.arrival')} value={profile.arrivalDate ? `${formatLong(j.arrival)} · ${relativeDays(j.arrival)}` : t('journey.arrivalGuess', { year: j.arrival.getFullYear() })} onEdit={() => setArrival(true)} />
         <Fact delay={100} label={t('aiProfile.level')} value={profile.studyLevel ? studyLevelLabel(profile.studyLevel) : '—'} onEdit={() => setField('level')} />
-        <Fact delay={130} label={t('aiProfile.campus')} value={profile.campusStatus ? campusStatusLabel(profile.campusStatus) : '—'} onEdit={() => setField('campus')} />
+        <Fact delay={130} label={t('aiProfile.campus')} value={stage ? t(`campusStatus.${stage}`) : '—'} onEdit={() => setField('campus')} />
         <Fact delay={160} label={t('aiProfile.housing')} value={profile.housing ? housingLabel(profile.housing) : '—'} onEdit={() => setField('housing')} />
         <Fact
           delay={190}
@@ -161,8 +161,8 @@ export default function ProfilIA() {
               <OptionCard key={k} title={studyLevelLabel(k)} selected={profile.studyLevel === k} onPress={() => { update({ studyLevel: k }); setField(null); }} />
             ))}
           {field === 'campus' &&
-            CAMPUS_STATUSES.map((k) => (
-              <OptionCard key={k} title={campusStatusLabel(k)} selected={profile.campusStatus === k} onPress={() => { update({ campusStatus: k }); setField(null); }} />
+            CAMPUS_STAGES.map((k) => (
+              <OptionCard key={k} title={t(`campusStatus.${k}`)} selected={stage === k} onPress={() => { if (k !== stage) { update({ campusStatus: statusOf(k) }); alignSteps(stage, k); } setField(null); }} />
             ))}
           {field === 'housing' &&
             HOUSING_STATUSES.map((k) => (

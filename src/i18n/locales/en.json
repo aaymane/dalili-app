@@ -119,10 +119,10 @@
     "doctorat": "PhD / Research"
   },
   "campusStatus": {
-    "not_started": "Not started yet",
-    "in_progress": "Application in progress",
-    "accepted": "Application accepted",
-    "enrolled": "Enrolled at university"
+    "not_started": "Just looking",
+    "in_progress": "In progress",
+    "waiting": "I’m waiting",
+    "accepted": "I’m accepted"
   },
   "housingStatus": {
     "none": "Haven’t looked yet",
@@ -380,7 +380,6 @@
       "licenceText": "2nd or 3rd year",
       "masterText": "Or engineering, business school",
       "doctoratText": "Thesis, research",
-      "notStarted": "Just looking",
       "notStartedText": "No application yet",
       "inProgressText": "TCF, papers, choices",
       "acceptedText": "University, private school",
@@ -399,17 +398,14 @@
       "homeCityOther": "Another city…",
       "homeCityPlaceholder": "Type your city",
       "skip": "Skip",
-      "qCountry": "Where are you from?",
+      "qCountry": "Where are you\nleaving from?",
       "qCountryText": "Each country has its own paperwork.",
       "qCountryHere": "Where are you from?",
       "qCountryHereText": "To show you the right guides and your community.",
       "licence": "Bachelor’s",
       "master": "Master’s",
       "doctorat": "PhD",
-      "inProgress": "In progress",
-      "waiting": "I’m waiting",
-      "waitingText": "My choices are sent",
-      "accepted": "I’m accepted"
+      "waitingText": "My choices are sent"
     }
   },
   "aiProfile": {
@@ -436,7 +432,8 @@
     "housing": "Housing",
     "concerns": "What worries you",
     "privacy": "Dalili never sells your data. When you ask a question, only your question, the latest messages, your country and your current step are sent. Questions are kept without your name or email, to improve our guides.",
-    "ask": "Ask Dalili a question"
+    "ask": "Ask Dalili a question",
+    "whenGuess": "for the {{year}} intake"
   },
   "home": {
     "hello": "Hi {{name}}.",
@@ -664,7 +661,8 @@
     "replanText": "We start again from today, in order, one step at a time.",
     "replanWarn": "Official deadlines don’t move: check them in each step.",
     "replanGo": "Start again from today",
-    "replanDone": "Off you go, at your own pace"
+    "replanDone": "Off you go, at your own pace",
+    "arrivalGuess": "{{year}} intake, date to confirm"
   },
   "thread": {
     "statement": "{{name}}, <em>just one thing</em> to do.",

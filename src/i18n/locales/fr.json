@@ -119,10 +119,10 @@
     "doctorat": "Doctorat / Recherche"
   },
   "campusStatus": {
-    "not_started": "Pas encore commencé",
+    "not_started": "Je me renseigne",
     "in_progress": "Dossier en cours",
-    "accepted": "Dossier accepté",
-    "enrolled": "Inscrit à l’université"
+    "waiting": "J’attends",
+    "accepted": "Je suis accepté·e"
   },
   "housingStatus": {
     "none": "Pas encore cherché",
@@ -380,7 +380,6 @@
       "licenceText": "2e ou 3e année",
       "masterText": "Ou école d’ingénieur, de commerce",
       "doctoratText": "Thèse, recherche",
-      "notStarted": "Je me renseigne",
       "notStartedText": "Pas encore de dossier",
       "inProgressText": "TCF, pièces, choix",
       "acceptedText": "Université, école privée",
@@ -400,16 +399,13 @@
       "homeCityPlaceholder": "Écris ta ville",
       "skip": "Passer",
       "qCountry": "D’où pars-tu ?",
-      "qCountryText": "Chaque pays a ses démarches. Voici les tiennes.",
+      "qCountryText": "Chaque pays a ses propres démarches.",
       "qCountryHere": "D’où viens-tu ?",
       "qCountryHereText": "Pour te montrer les bons guides et ta communauté.",
       "licence": "Licence",
       "master": "Master",
       "doctorat": "Doctorat",
-      "inProgress": "Dossier en cours",
-      "waiting": "J’attends",
-      "waitingText": "Mes choix sont envoyés",
-      "accepted": "Je suis accepté·e"
+      "waitingText": "Mes choix sont envoyés"
     }
   },
   "aiProfile": {
@@ -436,7 +432,8 @@
     "housing": "Logement",
     "concerns": "Ce qui t’inquiète",
     "privacy": "Dalili ne vend jamais tes données. Quand tu poses une question, seuls ta question, les derniers messages, ton pays et ton étape en cours sont envoyés. Les questions sont gardées sans ton nom ni ton email, pour améliorer nos guides.",
-    "ask": "Poser une question à Dalili"
+    "ask": "Poser une question à Dalili",
+    "whenGuess": "à la rentrée {{year}}"
   },
   "home": {
     "hello": "Salut {{name}}.",
@@ -664,7 +661,8 @@
     "replanText": "On repart d’aujourd’hui, dans l’ordre, une étape à la fois.",
     "replanWarn": "Les dates limites officielles, elles, ne bougent pas : vérifie-les dans chaque étape.",
     "replanGo": "Repartir d’aujourd’hui",
-    "replanDone": "C’est reparti, à ton rythme"
+    "replanDone": "C’est reparti, à ton rythme",
+    "arrivalGuess": "Rentrée {{year}}, date à confirmer"
   },
   "thread": {
     "statement": "{{name}}, <em>une seule chose</em> à faire.",

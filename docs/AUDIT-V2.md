@@ -196,6 +196,12 @@ Aymane a donné son accord pour la faire évoluer. Les deux formes (née de la c
 - **Matière** : les icônes au trait de l'accueil dans leur carré de verre (`IconGlass`, choix d'Aymane : elles sont préférées aux objets colorés `GlassIcon`), plaques `GlassChoice`, champs `glass`, bouton à lentille. L'espace mentor suit le même gabarit (`QuestionScreen`).
 - **Corrigé** : sur petit iPhone, les trajets passaient derrière le titre de bienvenue.
 
+### Oublis réparés ensuite
+
+- Sans date donnée, on écrit « Rentrée 2027, date à confirmer » (parcours, « Ce que Dalili sait de toi ») au lieu d'un compte à rebours inventé.
+- `campus-stage.ts` : un seul endroit pour les 4 stades du dossier. « J'attends » existe aussi dans le profil, et une correction décoche ce qu'il avait coché.
+- Pour celui qui attend, « Une réponse ? » passe juste sous sa démarche ; dans la fiche Campus France, il ne reste que l'entretien.
+
 ## Pas encore vérifié
 iPhone réel, Android, VoiceOver, fluidité au doigt, appel vidéo, réponse de Dalili, tableau du jour J,
 document ouvert dans la visionneuse, panne de réseau de l'écran `Missing`.

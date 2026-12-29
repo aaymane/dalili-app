@@ -24,6 +24,7 @@ import { useJourney, useJourneyStore } from '@/features/journey/store';
 import { useMorningCountdown, useTicket } from '@/features/journey/ticket';
 import { splitAppointments } from '@/features/mentors/appointments';
 import { BookingCard } from '@/features/mentors/components/BookingCard';
+import { useCampusStage } from '@/features/profile/campus-stage';
 import { hasPlace } from '@/features/profile/questions';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
@@ -87,12 +88,24 @@ function Home() {
   const seen = held.items[Math.min(rest, held.items.length - 1)];
 
   const city = profile.destinationCity;
+  const stage = useCampusStage();
   // Prochaine demande en attente ou prochain appel (le plus proche d'abord) ; un appel terminé disparaît d'ici.
   const booking = splitAppointments(allBookings).upcoming[0];
   const bookingMentor = booking ? mentors.find((m) => m.id === booking.mentorId) : null;
   const cityGroups = groups.filter((g) => !city || g.city === city).slice(0, 2);
   const nextEvent = events.find((e) => (!city || e.city === city) && e.startsAt > openedAt);
   const to = ticket.data.dateKnown && days > 0 ? t('voyage.end', { to: ticket.data.to, n: days }) : ticket.data.to;
+
+  const askFirst = !city && stage === 'waiting';
+  const place = (
+    <PressableScale onPress={() => (city ? setArrivalOpen(true) : router.push(hasPlace(profile) ? '/(app)/(tabs)/profil' : '/(app)/ma-reponse'))} scaleTo={0.98} style={styles.arrival} accessibilityRole="button" accessibilityHint={city ? t('ticket.hint') : undefined}>
+      {city ? <Plane size={18} color={aurora.dawn} /> : <MapPin size={18} color={aurora.dawn} />}
+      <Text variant="bodyStrong" color="#fff" style={{ flex: 1 }}>
+        {!city ? t(hasPlace(profile) ? 'voyage.chooseCity' : 'voyage.gotAnswer') : ticket.data.dateKnown ? t('thread.arrival', { date: ticket.data.date }) : t('thread.arrivalUnknown')}
+      </Text>
+      <ChevronRight size={18} color={aurora.glacier} />
+    </PressableScale>
+  );
 
   return (
     <Screen
@@ -115,6 +128,8 @@ function Home() {
         <View style={{ paddingHorizontal: 20, paddingBottom: 44 }}>
           <VoyageDeck v={held} pos={pos} from={ticket.data.from} to={to} onRest={setRest} />
           <View style={{ gap: 40, marginTop: 32 }}>
+            {/* Il attend ses réponses : c'est la première chose qu'il viendra dire. */}
+            {askFirst ? place : null}
             {booking && bookingMentor ? <BookingCard booking={booking} mentor={bookingMentor} /> : null}
             <Reveal>
               <Guide stepId={seen?.kind === 'official' ? seen.step.id : undefined} />
@@ -132,15 +147,7 @@ function Home() {
       <Landing city={city ?? null} arrived={arrived}>
         {ticket.onHome ? (
           <Ticket data={{ ...ticket.data, days }} onPress={() => setArrivalOpen(true)} />
-        ) : (
-          <PressableScale onPress={() => (city ? setArrivalOpen(true) : router.push(hasPlace(profile) ? '/(app)/(tabs)/profil' : '/(app)/ma-reponse'))} scaleTo={0.98} style={styles.arrival} accessibilityLabel={t('ticket.hint')}>
-            {city ? <Plane size={18} color={aurora.dawn} /> : <MapPin size={18} color={aurora.dawn} />}
-            <Text variant="bodyStrong" color="#fff" style={{ flex: 1 }}>
-              {!city ? t(hasPlace(profile) ? 'voyage.chooseCity' : 'voyage.gotAnswer') : ticket.data.dateKnown ? t('thread.arrival', { date: ticket.data.date }) : t('thread.arrivalUnknown')}
-            </Text>
-            <ChevronRight size={18} color={aurora.glacier} />
-          </PressableScale>
-        )}
+        ) : askFirst ? null : place}
         {nextEvent || cityGroups.length ? (
           <View>
             <SectionHeader title={city ? t('home.communitiesCity', { city }) : t('home.communities')} subtitle={t('home.communitiesSub')} action={t('common.see')} onAction={() => router.navigate('/(app)/(tabs)/communaute')} />
