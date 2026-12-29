@@ -25,6 +25,9 @@ import { persistOptions, queryClient } from '@/lib/query';
 import { useHydrated } from '@/lib/useHydrated';
 import { useTheme } from '@/theme/scheme';
 
+/** expo-router l'affiche si un écran plante. */
+export { CrashScreen as ErrorBoundary } from '@/components/feedback/CrashScreen';
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {

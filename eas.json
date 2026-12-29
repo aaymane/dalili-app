@@ -34,6 +34,15 @@
         }
       },
       "channel": "preview"
+    },
+    "production": {
+      "environment": "production",
+      "node": "24.13.0",
+      "autoIncrement": true,
+      "channel": "production"
     }
+  },
+  "submit": {
+    "production": {}
   }
 }

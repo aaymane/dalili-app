@@ -49,6 +49,8 @@ import { specialtyLabel } from '@/features/mentors/specialties';
 /** La bibliothèque commence courte : 78 lignes d'un coup, c'est lourd à lire et à dessiner. */
 const FIRST_GUIDES = 10;
 
+/** Les hôtes arrivent en V2. L'onglet reste caché tant qu'il n'y a rien à y faire : Apple refuse les écrans « bientôt ». */
+const HOSTS: boolean = false;
 const TABS = ['mentors', 'guides', 'schools', 'hosts'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -78,7 +80,7 @@ export default function Explorer() {
   const params = useLocalSearchParams<{ tab?: Tab }>();
   // L'onglet suit le paramètre d'URL (?tab=guides) tant que l'utilisateur ne change pas d'onglet.
   const [picked, setPicked] = useState<{ from?: string; tab: Tab } | null>(null);
-  const tab: Tab = picked && picked.from === params.tab ? picked.tab : TABS.includes(params.tab as Tab) ? (params.tab as Tab) : 'mentors';
+  const tab: Tab = picked && picked.from === params.tab ? picked.tab : TABS.includes(params.tab as Tab) && (HOSTS || params.tab !== 'hosts') ? (params.tab as Tab) : 'mentors';
   const setTab = (next: Tab) => setPicked({ from: params.tab, tab: next });
   const profile = useProfile((s) => s.profile);
   const [q, setQ] = useState('');
@@ -158,7 +160,7 @@ export default function Explorer() {
         <TabPill label={t('explorer.tabMentors')} icon={Sparkles} active={tab === 'mentors'} onPress={() => setTab('mentors')} color={colors.electric} />
         <TabPill label={t('explorer.tabGuides')} icon={BookOpen} active={tab === 'guides'} onPress={() => setTab('guides')} color={colors.electric} />
         <TabPill label={t('explorer.tabSchools')} icon={GraduationCap} active={tab === 'schools'} onPress={() => setTab('schools')} color={colors.electric} />
-        <TabPill label={t('explorer.tabHosts')} icon={House} active={tab === 'hosts'} onPress={() => setTab('hosts')} color={colors.host} />
+        {HOSTS ? <TabPill label={t('explorer.tabHosts')} icon={House} active={tab === 'hosts'} onPress={() => setTab('hosts')} color={colors.host} /> : null}
       </ScrollView>
     </>
   );

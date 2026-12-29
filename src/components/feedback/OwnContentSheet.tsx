@@ -11,6 +11,7 @@ import { ListRow } from '@/components/ui/ListRow';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
+import { refuseHurtful } from '@/lib/moderation';
 import { useTheme } from '@/theme/scheme';
 
 /** Ce que tu as écrit : son texte, et ce que tu peux en faire. */
@@ -98,7 +99,7 @@ export function OwnContentSheet({
   const empty = !trimmed && !current?.allowEmpty;
 
   const save = async () => {
-    if (unchanged || empty || saving) return;
+    if (unchanged || empty || saving || refuseHurtful(trimmed)) return;
     setSaving(true);
     try {
       await onSave(trimmed);

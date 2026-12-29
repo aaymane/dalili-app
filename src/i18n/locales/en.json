@@ -177,9 +177,7 @@
     "signOut": "Sign out",
     "signOutTitle": "Sign out?",
     "signOutText": "You can sign back in any time.",
-    "footer": "DALILI v0.1 · {{mode}} · Made by students, for students",
-    "modeDemo": "Demo mode",
-    "modeOnline": "Connected to Supabase",
+    "footer": "DALILI {{version}} · Made by students, for students",
     "modeA11y": "{{role}} mode",
     "mentorIn": "Verified mentor in {{city}}",
     "mentorRating": "rating",
@@ -203,7 +201,9 @@
     "dockCalls": "Calls",
     "dockDocs": "Documents",
     "dockGuides": "Saved guides",
-    "dockAi": "AI profile"
+    "dockAi": "AI profile",
+    "terms": "Terms of use",
+    "termsSub": "The rules of the app and the community"
   },
   "auth": {
     "welcomeA": "Your arrival in France",
@@ -279,10 +279,20 @@
       "text": "This is final: we can’t recover anything. What will be erased:",
       "community": "Groups and events you created stay for the community, without your name.",
       "confirm": "Delete for good",
-      "keep": "Keep my account"
+      "keep": "Keep my account",
+      "appleNote": "Afterwards, you can also remove DALILI from your Apple account: Settings › your name › Sign in with Apple."
     },
     "backTitle": "Welcome back.",
-    "passwordPlaceholder": "Your password"
+    "passwordPlaceholder": "Your password",
+    "reset": {
+      "title": "A new password.",
+      "text": "We sent a code to {{email}}. Check your spam folder too.",
+      "code": "6-digit code",
+      "password": "New password",
+      "cta": "Change my password",
+      "done": "Password changed"
+    },
+    "legal": "By continuing, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
   },
   "avatar": {
     "cameraPermission": "Allow the camera in Settings.",
@@ -913,7 +923,20 @@
     "greet": "Hi {{name}}",
     "ask": "What’s holding you up today?",
     "promise": "I answer from our {{count}} verified guides, with the source, in your language. If I don’t know, I tell you.",
-    "cityCost": "How much does it cost to live in {{city}}?"
+    "cityCost": "How much does it cost to live in {{city}}?",
+    "consent": {
+      "title": "Before your first question",
+      "sent": "What is sent",
+      "sentText": "Your question, your latest messages, your country and your current step.",
+      "who": "To whom",
+      "whoText": "To Anthropic, which writes the answer, and to Voyage AI, which finds the right guides. Both companies are in the United States.",
+      "never": "What never leaves",
+      "neverText": "Your name, your email and your documents. Don’t type your passport number or bank details.",
+      "accept": "I agree",
+      "later": "Not now",
+      "row": "Dalili AI",
+      "rowText": "Send your questions to Anthropic and Voyage AI to answer you."
+    }
   },
   "community": {
     "title": "Communities",
@@ -2171,5 +2194,59 @@
     "chooseCity": "Choose your city",
     "sameTime": "Same time as home: {{time}}",
     "gotAnswer": "Got an answer? Tell me where you’re going"
+  },
+  "crash": {
+    "title": "A small problem on our side",
+    "text": "This screen couldn’t be displayed. Your journey is saved.",
+    "retry": "Try again"
+  },
+  "moderation": {
+    "refused": "This message contains hurtful words. Please rewrite it."
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "The simple rules for using DALILI. By creating an account, you accept them.",
+    "items": {
+      "who": {
+        "title": "Who we are",
+        "text": "DALILI is a free app for students coming to study in France. Write to us at bonjour@dalili.study."
+      },
+      "account": {
+        "title": "Your account",
+        "text": "You give true information and keep your password to yourself. An account is personal. You can delete it whenever you want, in Profile › Privacy."
+      },
+      "limits": {
+        "title": "What DALILI is not",
+        "text": "DALILI is not a government service, nor Campus France, a consulate or the CAF. Our guides cite their sources, and amounts with “≈” are estimates. The official source is always right. We don’t guarantee a visa, an enrolment or housing."
+      },
+      "ai": {
+        "title": "Dalili AI",
+        "text": "It is an artificial intelligence: it can be wrong. Check anything important at the source. Don’t type your passport number, bank details or health information."
+      },
+      "mentors": {
+        "title": "Mentors",
+        "text": "They are volunteer students, checked by the team. Their help is free: a mentor never asks for money or gifts. If it happens, report it. Recording a call without the other person’s consent is forbidden."
+      },
+      "community": {
+        "title": "The community",
+        "text": "Zero tolerance for harassment, hate, sexual or violent content, scams, fake profiles, advertising, or someone else’s personal data."
+      },
+      "report": {
+        "title": "Report and block",
+        "text": "You can report content or block someone from the app: they are not told. The team removes what breaks these rules and may close the account. In danger, call 112."
+      },
+      "content": {
+        "title": "Your content and documents",
+        "text": "What you write and your photos stay yours. You only allow us to show them in the app. Always keep your original papers and another copy."
+      },
+      "partners": {
+        "title": "Partner schools",
+        "text": "Some schools are partners, and we may receive a commission, at no cost to you. Your request is never sent to a school without your consent."
+      },
+      "law": {
+        "title": "Changes and law",
+        "text": "If these rules change in an important way, we tell you in the app. French law applies, and nothing here removes the rights the law gives you."
+      }
+    }
   }
 }

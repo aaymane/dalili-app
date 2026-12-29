@@ -20,6 +20,7 @@ import { useLocalDb } from '@/data/local-db';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { pickPhoto } from '@/lib/pick';
+import { refuseHurtful } from '@/lib/moderation';
 import { useRoleTheme } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
@@ -47,6 +48,7 @@ export default function NewPost() {
 
   const publish = async () => {
     if (!photo && body.trim().length < 3) return toast(t('community.newPost.tooShort'), 'info');
+    if (refuseHurtful(body)) return;
     setSending(true);
     try {
       const sent = await remoteCreatePost(groupId, body.trim(), photo);

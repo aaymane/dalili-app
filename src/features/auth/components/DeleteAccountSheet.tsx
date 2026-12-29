@@ -21,6 +21,7 @@ export function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onC
     ? [t('auth.delete.goneDemo')]
     : [t('auth.delete.goneAccount'), t('auth.delete.goneProfile'), t('auth.delete.goneMessages'), t('auth.delete.goneMentor')];
   const deleteAccount = useAuth((s) => s.deleteAccount);
+  const apple = useAuth((s) => !!s.user?.apple);
   const [busy, setBusy] = useState(false);
 
   const confirm = async () => {
@@ -57,6 +58,11 @@ export function DeleteAccountSheet({ visible, onClose }: { visible: boolean; onC
             {t('auth.delete.community')}
           </Text>
         )}
+        {apple ? (
+          <Text variant="caption" color={c.muted}>
+            {t('auth.delete.appleNote')}
+          </Text>
+        ) : null}
         <Button label={t('auth.delete.confirm')} variant="danger" loading={busy} onPress={confirm} />
         <Button label={t('auth.delete.keep')} variant="secondary" disabled={busy} onPress={onClose} />
       </View>

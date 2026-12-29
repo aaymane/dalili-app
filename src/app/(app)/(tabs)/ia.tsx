@@ -13,8 +13,10 @@ import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useContent } from '@/data/hooks';
+import { AiConsentSheet } from '@/features/ai/components/AiConsentSheet';
 import { AiSky } from '@/features/ai/components/AiSky';
 import { AnswerText, AnswerTools, FeedbackSheet, RefusalOptions, RetryButton, SafetyNotes, SourcePills, StepActions } from '@/features/ai/components/ChatParts';
+import { useAiConsent } from '@/features/ai/consent';
 import { useSuggestions } from '@/features/ai/suggestions';
 import { stopSpeaking } from '@/features/ai/speech';
 import { useAssistant, type ChatMessage } from '@/features/ai/useAssistant';
@@ -103,6 +105,7 @@ function Assistant() {
   useFocusEffect(useCallback(() => stopSpeaking, []));
   const suggestions = useSuggestions();
   const t = useT();
+  const [waiting, setWaiting] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [keys, setKeys] = useState(0);
   const list = useRef<ComponentRef<typeof FlatList<ChatMessage>>>(null);
@@ -113,6 +116,8 @@ function Assistant() {
 
   const send = (q: string) => {
     if (busy || !q.trim()) return;
+    // Rien ne part vers l'IA avant l'accord ; la question attend, puis part toute seule.
+    if (!useAiConsent.getState().accepted) return setWaiting(q);
     setText('');
     follow.current = true;
     void ask(q);
@@ -259,6 +264,20 @@ function Assistant() {
           </PressableScale>
         </View>
       </KeyboardAvoidingView>
+      <AiConsentSheet
+        visible={waiting !== null}
+        onClose={() => {
+          // Elle revient dans le champ : on ne la perd pas.
+          if (waiting) setText(waiting);
+          setWaiting(null);
+        }}
+        onAccept={() => {
+          useAiConsent.getState().setAccepted(true);
+          const q = waiting;
+          setWaiting(null);
+          if (q) send(q);
+        }}
+      />
       <FeedbackSheet visible={reporting !== null} onClose={() => setReporting(null)} onSend={(reason, comment) => report(reporting ?? '', reason, comment)} />
     </View>
   );

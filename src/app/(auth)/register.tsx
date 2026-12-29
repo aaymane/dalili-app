@@ -159,7 +159,7 @@ function RegisterNight() {
               <Text variant="small" color={c.subtle} style={{ flex: 1 }}>
                 <Trans t={t}
                   i18nKey="auth.register.cgu"
-                  components={{ terms: <Text variant="smallStrong" />, privacy: <Text variant="smallStrong" color={aurora.glacier} accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${env.siteUrl}/confidentialite`)} /> }}
+                  components={{ terms: <Text variant="smallStrong" color={aurora.glacier} accessibilityRole="link" onPress={() => router.push('/conditions')} />, privacy: <Text variant="smallStrong" color={aurora.glacier} accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${env.siteUrl}/confidentialite`)} /> }}
                 />
               </Text>
             </PressableScale>

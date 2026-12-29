@@ -14,6 +14,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { daysFromToday, formatLong, formatTime } from '@/lib/date';
+import { refuseHurtful } from '@/lib/moderation';
 import { useRoleTheme } from '@/theme';
 import { pop, reflow, rise } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
@@ -244,7 +245,7 @@ export function Composer({
   }
   const ready = !disabled && text.trim().length > 0;
   const send = () => {
-    if (!ready) return;
+    if (!ready || refuseHurtful(text)) return;
     onSend(text);
     setText('');
   };

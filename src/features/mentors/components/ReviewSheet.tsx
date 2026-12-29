@@ -12,6 +12,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
+import { refuseHurtful } from '@/lib/moderation';
 import { pop } from '@/theme/motion';
 import { makeStyles, useTheme } from '@/theme/scheme';
 
@@ -29,7 +30,7 @@ export function ReviewSheet({ visible, onClose, bookingId, mentorId, name }: Pro
   const [comment, setComment] = useState('');
 
   const submit = () => {
-    if (!bookingId || !mentorId || !rating) return;
+    if (!bookingId || !mentorId || !rating || refuseHurtful(comment)) return;
     send.mutate(
       { bookingId, mentorId, rating, comment },
       {

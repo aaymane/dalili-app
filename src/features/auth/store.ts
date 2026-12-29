@@ -17,7 +17,7 @@ import { deleteOnlineAccount, forgetAccountQueries, refreshFromServer, resetLoca
 
 WebBrowser.maybeCompleteAuthSession();
 
-export type AuthUser = { id: string; email: string };
+export type AuthUser = { id: string; email: string; /** Compte ouvert avec Apple. */ apple?: boolean };
 type Status = 'loading' | 'signedOut' | 'signedIn';
 type Result = { ok: true; needsVerification?: boolean } | { ok: false; error: string };
 
@@ -33,6 +33,9 @@ type AuthState = {
   signUp: (email: string, password: string) => Promise<Result>;
   verifyOtp: (email: string, token: string) => Promise<Result>;
   resendOtp: (email: string) => Promise<Result>;
+  /** Mot de passe oublié : envoie un code par email, puis l'échange contre un nouveau mot de passe. */
+  requestReset: (email: string) => Promise<Result>;
+  resetPassword: (email: string, token: string, password: string) => Promise<Result>;
   signInWithProvider: (provider: 'google' | 'apple') => Promise<Result>;
   signOut: () => Promise<void>;
   /** Supprime définitivement le compte (en ligne puis sur le téléphone). */
@@ -73,7 +76,7 @@ export const useAuth = create<AuthState>()(
         // Compte déjà relu depuis ce lancement : une fois par session, pas à chaque rafraîchissement du jeton.
         let pulled: string | null = null;
         let latest = 0;
-        const apply = async (u: { id: string; email?: string } | undefined) => {
+        const apply = async (u: { id: string; email?: string; app_metadata?: { providers?: string[] } } | undefined) => {
           const call = ++latest;
           if (u && u.id !== get().ownerId) {
             // L'inscription vient de remplir prénom, pays… pour CE compte (même email) : on les garde,
@@ -104,7 +107,7 @@ export const useAuth = create<AuthState>()(
           if (!u) pulled = null;
           if (u && restoring) await restoring;
           if (call !== latest) return; // un événement plus récent (déconnexion…) a déjà tranché
-          set({ status: u ? 'signedIn' : 'signedOut', user: u ? { id: u.id, email: u.email ?? '' } : null });
+          set({ status: u ? 'signedIn' : 'signedOut', user: u ? { id: u.id, email: u.email ?? '', apple: u.app_metadata?.providers?.includes('apple') } : null });
         };
         supabase.auth.getSession().then(({ data }) => apply(data.session?.user));
         // Reporté au tour suivant : appeler supabase.auth dans ce rappel peut bloquer la session.
@@ -150,6 +153,21 @@ export const useAuth = create<AuthState>()(
         if (!supabase) return { ok: true };
         const { error } = await supabase.auth.resend({ type: 'signup', email });
         return error ? { ok: false, error: frError(error.message) } : { ok: true };
+      },
+
+      requestReset: async (email) => {
+        if (!supabase) return { ok: true };
+        const { error } = await supabase.auth.resetPasswordForEmail(email);
+        return error ? { ok: false, error: frError(error.message) } : { ok: true };
+      },
+
+      resetPassword: async (email, token, password) => {
+        if (!supabase) return get().verifyOtp(email, token);
+        const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
+        if (error) return { ok: false, error: frError(error.message) };
+        const { error: pwError } = await supabase.auth.updateUser({ password });
+        // Le même mot de passe qu'avant : il marche déjà, ce n'est pas un échec.
+        return pwError && pwError.code !== 'same_password' ? { ok: false, error: frError(pwError.message) } : { ok: true };
       },
 
       signInWithProvider: async (provider) => {

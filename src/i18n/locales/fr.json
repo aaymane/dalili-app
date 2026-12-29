@@ -177,9 +177,7 @@
     "signOut": "Se déconnecter",
     "signOutTitle": "Se déconnecter ?",
     "signOutText": "Tu pourras te reconnecter à tout moment.",
-    "footer": "DALILI v0.1 · {{mode}} · Fait par des étudiants, pour des étudiants",
-    "modeDemo": "Mode démo",
-    "modeOnline": "Connecté à Supabase",
+    "footer": "DALILI {{version}} · Fait par des étudiants, pour des étudiants",
     "modeA11y": "Mode {{role}}",
     "mentorIn": "Mentor vérifié·e à {{city}}",
     "mentorRating": "note",
@@ -203,7 +201,9 @@
     "dockCalls": "Rendez-vous",
     "dockDocs": "Documents",
     "dockGuides": "Guides gardés",
-    "dockAi": "Profil IA"
+    "dockAi": "Profil IA",
+    "terms": "Conditions d’utilisation",
+    "termsSub": "Les règles de l’app et de la communauté"
   },
   "auth": {
     "welcomeA": "Ton arrivée en France",
@@ -279,10 +279,20 @@
       "text": "C’est définitif : on ne pourra rien récupérer. Ce qui sera effacé :",
       "community": "Les groupes et événements que tu as créés restent pour la communauté, sans ton nom.",
       "confirm": "Supprimer définitivement",
-      "keep": "Garder mon compte"
+      "keep": "Garder mon compte",
+      "appleNote": "Ensuite, tu peux aussi retirer DALILI de ton compte Apple : Réglages › ton nom › Se connecter avec Apple."
     },
     "backTitle": "Te revoilà.",
-    "passwordPlaceholder": "Ton mot de passe"
+    "passwordPlaceholder": "Ton mot de passe",
+    "reset": {
+      "title": "Un nouveau mot de passe.",
+      "text": "On a envoyé un code à {{email}}. Regarde aussi dans les spams.",
+      "code": "Code à 6 chiffres",
+      "password": "Nouveau mot de passe",
+      "cta": "Changer mon mot de passe",
+      "done": "Mot de passe changé"
+    },
+    "legal": "En continuant, tu acceptes les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "avatar": {
     "cameraPermission": "Autorise l’appareil photo dans les réglages.",
@@ -913,7 +923,20 @@
     "greet": "Salut {{name}}",
     "ask": "Qu’est-ce qui te bloque aujourd’hui ?",
     "promise": "Je réponds avec nos {{count}} guides vérifiés, source à l’appui, dans ta langue. Si je ne sais pas, je te le dis.",
-    "cityCost": "Combien coûte la vie à {{city}} ?"
+    "cityCost": "Combien coûte la vie à {{city}} ?",
+    "consent": {
+      "title": "Avant ta première question",
+      "sent": "Ce qui est envoyé",
+      "sentText": "Ta question, tes derniers messages, ton pays et ton étape en cours.",
+      "who": "À qui",
+      "whoText": "À Anthropic, qui rédige la réponse, et à Voyage AI, qui cherche les bons guides. Ces deux sociétés sont aux États-Unis.",
+      "never": "Ce qui ne part jamais",
+      "neverText": "Ton nom, ton email et tes documents. N’écris pas ton numéro de passeport ni tes coordonnées bancaires.",
+      "accept": "J’accepte",
+      "later": "Pas maintenant",
+      "row": "Dalili IA",
+      "rowText": "Envoyer tes questions à Anthropic et à Voyage AI pour te répondre."
+    }
   },
   "community": {
     "title": "Communautés",
@@ -2171,5 +2194,59 @@
     "chooseCity": "Choisis ta ville",
     "sameTime": "Même heure que chez toi : {{time}}",
     "gotAnswer": "Une réponse ? Dis-moi où tu vas"
+  },
+  "crash": {
+    "title": "Petit souci de notre côté",
+    "text": "Cet écran n’a pas pu s’afficher. Ton parcours est bien enregistré.",
+    "retry": "Réessayer"
+  },
+  "moderation": {
+    "refused": "Ce message contient des mots blessants. Réécris-le autrement."
+  },
+  "terms": {
+    "title": "Conditions d’utilisation",
+    "intro": "Les règles simples pour utiliser DALILI. En créant un compte, tu les acceptes.",
+    "items": {
+      "who": {
+        "title": "Qui nous sommes",
+        "text": "DALILI est une application gratuite pour les étudiants qui viennent étudier en France. Écris-nous à bonjour@dalili.study."
+      },
+      "account": {
+        "title": "Ton compte",
+        "text": "Tu donnes des informations vraies et tu gardes ton mot de passe pour toi. Un compte est personnel. Tu peux le supprimer quand tu veux, dans Profil › Confidentialité."
+      },
+      "limits": {
+        "title": "Ce que DALILI n’est pas",
+        "text": "DALILI n’est pas un service de l’État, ni Campus France, ni un consulat, ni la CAF. Nos guides citent leurs sources et les montants avec « ≈ » sont des estimations. La source officielle a toujours raison. Nous ne garantissons ni visa, ni inscription, ni logement."
+      },
+      "ai": {
+        "title": "Dalili IA",
+        "text": "C’est une intelligence artificielle : elle peut se tromper. Vérifie toute information importante à la source. N’y écris pas ton numéro de passeport, tes coordonnées bancaires ni tes informations de santé."
+      },
+      "mentors": {
+        "title": "Les mentors",
+        "text": "Ce sont des étudiants bénévoles, vérifiés par l’équipe. Leur aide est gratuite : un mentor ne demande jamais d’argent ni de cadeau. Si cela arrive, signale-le. Il est interdit d’enregistrer un appel sans l’accord de l’autre."
+      },
+      "community": {
+        "title": "La communauté",
+        "text": "Aucune tolérance pour le harcèlement, la haine, les contenus sexuels ou violents, les arnaques, les faux profils, la publicité, ou les données d’une autre personne."
+      },
+      "report": {
+        "title": "Signaler et bloquer",
+        "text": "Tu peux signaler un contenu ou bloquer une personne depuis l’app : elle n’est pas prévenue. L’équipe retire ce qui ne respecte pas ces règles et peut fermer le compte. En danger, appelle le 112."
+      },
+      "content": {
+        "title": "Tes contenus et tes documents",
+        "text": "Ce que tu écris et tes photos restent à toi. Tu nous autorises seulement à les afficher dans l’app. Garde toujours tes papiers originaux et une autre copie."
+      },
+      "partners": {
+        "title": "Écoles partenaires",
+        "text": "Certaines écoles sont partenaires, et nous pouvons recevoir une commission, sans coût pour toi. Ta demande n’est jamais transmise à une école sans ton accord."
+      },
+      "law": {
+        "title": "Changements et loi",
+        "text": "Si ces règles changent de façon importante, on te prévient dans l’app. Le droit français s’applique, et rien ici ne retire les droits que la loi te donne."
+      }
+    }
   }
 }

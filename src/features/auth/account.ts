@@ -1,3 +1,4 @@
+import { useAiConsent } from '@/features/ai/consent';
 import { t } from '@/i18n';
 import { useLocalDb } from '@/data/local-db';
 import { env } from '@/lib/env';
@@ -35,6 +36,7 @@ export function resetLocalData() {
   useJourneyStore.getState().reset();
   useLocalDb.getState().reset();
   useNotebook.getState().reset();
+  useAiConsent.getState().setAccepted(false);
   useFeedStore.getState().reset();
   useShortlist.getState().reset();
   useProfile.getState().reset();

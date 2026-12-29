@@ -26,6 +26,7 @@ import { CoverPicker } from '@/features/community/cover';
 import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
+import { refuseHurtful } from '@/lib/moderation';
 import { useRoleTheme } from '@/theme';
 import { useTheme } from '@/theme/scheme';
 
@@ -74,6 +75,7 @@ function NewGroup() {
     const e = { name: name.trim().length < 2 ? t('community.newGroup.needName') : undefined, city: city.trim() ? undefined : t('community.newGroup.needCity') };
     setErrors(e);
     if (e.name || e.city) return haptics.warning();
+    if (refuseHurtful(name, desc)) return;
     setLoading(true);
     const base = { name: name.trim(), city: city.trim(), description: desc.trim(), tags: [], privacy, cover: COVERS[cover].colors, emoji: COVERS[cover].emoji };
     try {

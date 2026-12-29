@@ -1,5 +1,6 @@
+import { nativeApplicationVersion } from 'expo-application';
 import { router, type Href } from 'expo-router';
-import { Ban, Bell, Languages, LogOut, RefreshCw, ShieldCheck, Siren, SunMoon } from '@/components/icons';
+import { Ban, Bell, Languages, LogOut, RefreshCw, Scale, ShieldCheck, Siren, SunMoon } from '@/components/icons';
 import { useState } from 'react';
 import { Alert, Platform, Switch, View } from 'react-native';
 
@@ -88,6 +89,7 @@ export function Settings() {
       <ListSection title={t('profile.sectionHelp')} delay={180}>
         <ListRow icon={Siren} label={t('profile.sos')} sub={t('profile.sosSub')} onPress={go('/(app)/outils/sos')} />
         <ListRow icon={ShieldCheck} label={t('profile.privacy')} sub={t('profile.privacySub')} onPress={go('/(app)/confidentialite')} />
+        <ListRow icon={Scale} label={t('profile.terms')} sub={t('profile.termsSub')} onPress={go('/conditions')} />
         <ListRow icon={Ban} label={t('profile.blocked')} sub={t('profile.blockedSub')} onPress={go('/(app)/bloques')} />
       </ListSection>
 
@@ -108,7 +110,7 @@ export function Settings() {
         <ListRow icon={LogOut} label={t('profile.signOut')} danger onPress={() => confirm(t('profile.signOutTitle'), t('profile.signOutText'), () => signOut())} />
       </ListSection>
       <Text variant="caption" color={c.muted} align="center">
-        {t('profile.footer', { mode: isDemoMode ? t('profile.modeDemo') : t('profile.modeOnline') })}
+        {t('profile.footer', { version: nativeApplicationVersion ?? '' })}
       </Text>
       <LanguageSheet visible={languageOpen} onClose={() => setLanguageOpen(false)} />
     </>

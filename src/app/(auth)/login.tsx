@@ -17,7 +17,6 @@ import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/store';
 import { useT } from '@/i18n';
 import { haptics } from '@/lib/haptics';
-import { supabase } from '@/lib/supabase';
 import { SchemeContext, useTheme } from '@/theme/scheme';
 import { rise } from '@/theme/motion';
 import { aurora, studentNight } from '@/theme/tokens';
@@ -35,6 +34,7 @@ function LoginNight() {
   const { c } = useTheme();
   const t = useT();
   const signIn = useAuth((s) => s.signIn);
+  const requestReset = useAuth((s) => s.requestReset);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   // Chaque erreur s'affiche sous le champ qu'elle concerne.
@@ -60,8 +60,12 @@ function LoginNight() {
   const forgot = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return fail({ email: t('auth.errors.emailForReset') });
     setErrors({});
-    if (supabase) await supabase.auth.resetPasswordForEmail(email.trim());
+    setLoading(true);
+    const res = await requestReset(email.trim());
+    setLoading(false);
+    if (!res.ok) return fail({ email: res.error });
     toast(t('auth.resetSent'), 'info');
+    router.push({ pathname: '/(auth)/nouveau-mot-de-passe', params: { email: email.trim() } });
   };
 
   return (

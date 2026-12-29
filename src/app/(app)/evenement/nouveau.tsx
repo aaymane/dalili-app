@@ -26,6 +26,7 @@ import { useProfile } from '@/features/profile/store';
 import { useT } from '@/i18n';
 import { formatDayMonth, formatTime } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
+import { refuseHurtful } from '@/lib/moderation';
 import { useRoleTheme } from '@/theme';
 import { makeStyles, useTheme } from '@/theme/scheme';
 import { radius } from '@/theme/tokens';
@@ -92,6 +93,7 @@ function NewEvent() {
       haptics.warning();
       return toast(Object.values(e).find(Boolean)!, 'info');
     }
+    if (refuseHurtful(title, place)) return;
     setLoading(true);
     const base = {
       title: title.trim(),

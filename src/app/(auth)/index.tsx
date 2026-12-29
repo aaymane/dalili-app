@@ -1,3 +1,5 @@
+import * as WebBrowser from 'expo-web-browser';
+import { Trans } from 'react-i18next';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -132,6 +134,16 @@ export default function Welcome() {
               </Text>
             </PressableScale>
           </Animated.View>
+          <Text variant="caption" color="rgba(255,255,255,0.66)" align="center">
+            <Trans
+              t={t}
+              i18nKey="auth.legal"
+              components={{
+                terms: <Text variant="caption" color={aurora.glacier} accessibilityRole="link" onPress={() => router.push('/conditions')} />,
+                privacy: <Text variant="caption" color={aurora.glacier} accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(`${env.siteUrl}/confidentialite`)} />,
+              }}
+            />
+          </Text>
           {isDemoMode && (
             <Text variant="caption" color="rgba(255,255,255,0.6)" align="center">
               {t('auth.demoMode')}

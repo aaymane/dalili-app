@@ -10,6 +10,7 @@ import { ChevronRight } from '@/components/ui/DirIcons';
 import { IconGlass } from '@/components/ui/IconGlass';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
+import { useAiConsent } from '@/features/ai/consent';
 import { DeleteAccountSheet } from '@/features/auth/components/DeleteAccountSheet';
 import { isDemoMode } from '@/features/auth/store';
 import { useT } from '@/i18n';
@@ -65,6 +66,8 @@ export default function Confidentialite() {
   const [deleting, setDeleting] = useState(false);
   const consent = useAnalyticsConsent((s) => s.consent);
   const setConsent = useAnalyticsConsent((s) => s.setConsent);
+  const ai = useAiConsent((s) => s.accepted);
+  const setAi = useAiConsent((s) => s.setAccepted);
 
   return (
     <Screen sky="student" title={t('privacy.title')} text={isDemoMode ? t('privacy.introDemo') : t('privacy.intro')} padded={false} header={<AppHeader back />}>
@@ -87,6 +90,16 @@ export default function Confidentialite() {
           {NEVER.map(({ icon, key }) => (
             <Item key={key} icon={icon} text={t(`privacy.never.${key}`)} />
           ))}
+        </Animated.View>
+
+        <Animated.View entering={rise(75)} style={[styles.group, styles.stats]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="bodyStrong">{t('ai.consent.row')}</Text>
+            <Text variant="caption" color={c.muted}>
+              {t('ai.consent.rowText')}
+            </Text>
+          </View>
+          <Switch value={ai} onValueChange={setAi} trackColor={{ true: c.electric, false: c.lineStrong }} thumbColor="#fff" accessibilityLabel={t('ai.consent.row')} />
         </Animated.View>
 
         {analyticsAvailable ? (
