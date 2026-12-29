@@ -134,7 +134,7 @@ mode sombre et de l'arabe.
 - **Un seul gabarit** : `Screen sky="…"` pose l'en-tête et le titre (`title`, `text`) sur la nuit, le contenu sur la feuille courbe. Plus aucun écran pastel.
 - **Budget** : ton mois est une ville la nuit, chaque dépense un immeuble (`BudgetCity`). Toucher un immeuble l'éclaire et donne sa part.
 - **SOS** : la seule nuit rouge. Le 112 est le plus gros bouton de l'app.
-- **Guides** : les miniatures du site, embarquées sans leur titre gravé (`npm run content:covers`, à relancer quand le site publie un guide ; sinon l'icône de la catégorie prend la place).
+- **Guides** : les miniatures du site, embarquées sans leur titre gravé (`node scripts/miniatures.mjs`, à relancer quand le site publie un guide ; sinon l'icône de la catégorie prend la place).
 - **Icônes** : 150 icônes à nous à la place de lucide. **Boutons** : l'horizon dans l'épaisseur, une lumière qui suit le doigt, l'avion pendant l'attente.
 - **Onglets** : l'icône ouverte fait un seul geste, le sien.
 - **Petit iPhone (SE)** : le bouton de la carte principale passait sous la barre du bas ; « Étudiant » touchait le code-barres du billet. Corrigés.

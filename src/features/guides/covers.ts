@@ -1,4 +1,4 @@
-// Fichier généré par `npm run content:covers` : ne pas modifier à la main.
+// Fichier généré par `node scripts/miniatures.mjs` : ne pas modifier à la main.
 /** L'image de chaque guide, reprise du site et embarquée (elle marche hors ligne). Un guide plus récent n'en a pas encore. */
 const COVERS: Record<string, number> = {
   'alternance-etudiant-etranger-france': require('@/assets/guides/alternance.webp'),

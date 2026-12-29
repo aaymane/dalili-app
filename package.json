@@ -89,7 +89,6 @@
     "check": "tsc --noEmit && expo lint && jest",
     "doctor": "npx expo-doctor",
     "content:snapshot": "node scripts/snapshot-content.mjs",
-    "content:covers": "node scripts/miniatures.mjs",
     "check:budget": "npx -y tsx scripts/check-budget.ts",
     "test:migrations": "bash scripts/test-migrations.sh",
     "test": "jest",

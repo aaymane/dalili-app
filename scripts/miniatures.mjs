@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Les miniatures des guides, reprises du site : `npm run content:covers`
+// Les miniatures des guides, reprises du site : `node scripts/miniatures.mjs`
 // Le titre de l'image d'origine est coupé (illisible en petit, seulement en français) : l'app l'écrit elle-même.
 // Source : SITE_DIR (défaut ~/Developer/dalili-next), champ `thumbnail` de chaque guide. Demande `cwebp`.
 import { execFileSync } from 'node:child_process';
@@ -45,6 +45,6 @@ for (const thumb of new Set(Object.values(covers))) {
 const lines = Object.entries(covers).map(([slug, t]) => `  '${slug}': require('@/assets/guides/${path.basename(t)}'),`);
 fs.writeFileSync(
   path.join(process.cwd(), 'src', 'features', 'guides', 'covers.ts'),
-  `// Fichier généré par \`npm run content:covers\` : ne pas modifier à la main.\n/** L'image de chaque guide, reprise du site et embarquée (elle marche hors ligne). Un guide plus récent n'en a pas encore. */\nconst COVERS: Record<string, number> = {\n${lines.join('\n')}\n};\n\nexport const coverOf = (slug: string): number | undefined => COVERS[slug];\n`,
+  `// Fichier généré par \`node scripts/miniatures.mjs\` : ne pas modifier à la main.\n/** L'image de chaque guide, reprise du site et embarquée (elle marche hors ligne). Un guide plus récent n'en a pas encore. */\nconst COVERS: Record<string, number> = {\n${lines.join('\n')}\n};\n\nexport const coverOf = (slug: string): number | undefined => COVERS[slug];\n`,
 );
 console.log(`${lines.length} guides, ${Math.round(bytes / 1024)} Ko`);
