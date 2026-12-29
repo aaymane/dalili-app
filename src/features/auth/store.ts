@@ -135,6 +135,8 @@ export const useAuth = create<AuthState>()(
         if (!supabase) return { ok: true, needsVerification: true };
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) return { ok: false, error: frError(error.message) };
+        // Email déjà utilisé : Supabase répond « ok » sans envoyer de code, avec une liste d'identités vide.
+        if (!data.session && data.user?.identities?.length === 0) return { ok: false, error: t('auth.errors.alreadyExists') };
         return { ok: true, needsVerification: !data.session };
       },
 

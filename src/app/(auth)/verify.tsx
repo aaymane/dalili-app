@@ -43,6 +43,7 @@ function VerifyNight() {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const sending = useRef(false);
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
 
@@ -53,9 +54,12 @@ function VerifyNight() {
   }, [seconds]);
 
   const submit = async (value = code) => {
-    if (value.length !== LEN) return;
+    // Le clavier peut remplir le champ deux fois : le code ne part qu'une fois.
+    if (value.length !== LEN || sending.current) return;
+    sending.current = true;
     setLoading(true);
     const res = await verifyOtp(email, value);
+    sending.current = false;
     setLoading(false);
     if (!res.ok) {
       setError(res.error);

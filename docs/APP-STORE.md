@@ -12,10 +12,12 @@
 - [x] Suppression du compte : explique comment retirer DALILI du compte Apple
 - [x] Vrai numéro de version en bas du profil
 - [x] Profil `production` dans `eas.json`
+- [x] Inscription avec un email déjà utilisé : l'app le dit, au lieu d'annoncer un code qui n'arrive jamais
 
 ## Supabase (Aymane)
-- [ ] Authentication › Emails › Reset password : mettre `{{ .Token }}` dans le message. Sans lui, l'email ne contient pas le code
-- [ ] Vérifier qu'un vrai serveur d'envoi (SMTP) est branché
+- [x] Authentication › Emails › Reset password : le message contient le code (29/12). Reste à essayer avec un vrai email
+- [ ] URL Configuration › Site URL : encore `http://localhost:3000`, à remplacer par `https://dalili.study`
+- [x] Serveur d'envoi branché (Resend, noreply@dalili.study)
 - [ ] Activer la protection contre les mots de passe volés, si l'offre le permet
 
 ## Décisions (équipe)
@@ -36,7 +38,7 @@ Un testeur d'Apple ne doit pas voir une app vide. Au 29/12 en ligne : 1 mentor, 
 - [ ] Rafraîchir le contenu hors ligne : `npm run content:snapshot`
 
 ## App Store Connect (Aymane)
-- [ ] Fiche : nom, sous-titre, description, mots-clés, captures
+- [ ] Fiche : textes prêts dans `APP-STORE-FICHE.md`, captures à faire
 - [ ] Assistance : `https://dalili.study/contact` ; confidentialité : `https://dalili.study/confidentialite`
 - [ ] Confidentialité de l'app, classification par âge, statut de professionnel (DSA)
 - [ ] Deux comptes de test pour Apple, étudiant et mentor, avec un mot de passe. Jamais dans le dépôt
